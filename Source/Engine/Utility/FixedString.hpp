@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <format>
 
 namespace CLX
 {
@@ -112,4 +113,27 @@ namespace CLX
 	template<std::size_t Size>
 	FixedString(const char(&)[Size]) -> FixedString<Size - 1>;
 
+    using FixedString32 = FixedString<32>;
+    using FixedString64 = FixedString<64>;
+    using FixedString128 = FixedString<128>;
+
 }
+
+template<size_t N>
+struct std::hash<CLX::FixedString<N>>
+{
+    std::size_t operator()(const CLX::FixedString<N>& str) const noexcept
+    {
+        return std::hash<std::string_view>()(str.View());
+    }
+};
+
+template<size_t N>
+struct std::formatter<CLX::FixedString<N>> : std::formatter<std::string_view>
+{
+    template<typename FormatContext>
+    auto format(const CLX::FixedString<N>& str, FormatContext& ctx)
+    {
+        return std::formatter<std::string_view>::format(str.View(), ctx);
+    }
+};

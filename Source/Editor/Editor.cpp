@@ -110,6 +110,7 @@ namespace CLX
     Editor::Editor(Engine* engine)
         : mECSBuffer(engine->GetECSRegistry(), engine->GetEntityIDGenerator())
         , mEngine(engine)
+        , mAssetFileWatcher(engine->GetOperatingSystem().CreateFileWatcher())
     {
     }
 
@@ -147,6 +148,8 @@ namespace CLX
             });
 
         mImGuiStyleManager.Init();
+
+        mAssetFileWatcher.Listen(GetAbsoluteAssetPath());
     }
 
     void HandleWindowResizing(const InputState& input, const WindowView& windowView)
@@ -181,6 +184,7 @@ namespace CLX
         PROFILER_FUNCTION(profiler::colors::Amber300);
         const InputState& input = mEngine->GetInputState();
 
+        mAssetFileWatcher.UpdateBufferedEvents();
 
         HandleWindowResizing(input, mEngine->GetMainWindow());
         HandleCommandInputs(input, mCommandTracker);

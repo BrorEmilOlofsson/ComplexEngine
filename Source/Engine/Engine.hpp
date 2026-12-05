@@ -1,5 +1,9 @@
 #pragma once
 #include <memory>
+#include <cstdint>
+#include <string>
+#include <type_traits>
+#include <atomic>
 #include "Engine/Utility/Win/WinConsole.hpp"
 #include "Engine/Utility/SystemTimer.hpp"
 #include "Engine/OperatingSystem/OperatingSystem.hpp"
@@ -95,7 +99,7 @@ namespace CLX
 
 		[[no_unique_address]] SimpleNodeScript mNodeScript;
 
-		std::size_t mFrameCounter = 0;
+		uint64_t mFrameCounter = 0;
 		std::filesystem::path mCurrentDropPath;
 		std::atomic_bool mShouldExit;
 		std::shared_ptr<Blackboard> mBlackboard;

@@ -19,14 +19,14 @@ namespace CLX
     template<typename T>
     constexpr T*& operator+=(T*& ptr, const ByteOffset offset)
     {
-        ptr = static_cast<T*>(static_cast<char*>(ptr) + offset.value);
+        ptr = reinterpret_cast<T*>(reinterpret_cast<char*>(ptr) + offset.value);
         return ptr;
     }
 
-    template<typename T>
+    template<typename T>    
     constexpr const T*& operator+=(const T*& ptr, const ByteOffset offset)
     {
-        ptr = static_cast<const T*>(static_cast<const char*>(ptr) + offset.value);
+        ptr = reinterpret_cast<const T*>(reinterpret_cast<const char*>(ptr) + offset.value);
         return ptr;
     }
 

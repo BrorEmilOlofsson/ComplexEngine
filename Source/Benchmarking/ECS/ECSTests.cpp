@@ -187,7 +187,7 @@ ECSNew CreateECSNew(const ECSRegistryNew& registry, EntitySerializationIDGenerat
 
 TEST_CASE("ECS Benchmarking")
 {
-    size_t entityCount = 1000;
+    size_t entityCount = 100000;
     const ECSRegistry registry = CreateECSRegistry();
     const ECSRegistryNew newRegistry = CreateECSRegistryNew();
 
@@ -217,17 +217,17 @@ TEST_CASE("ECS Benchmarking")
 
     BENCHMARK("Iterate Old ECS")
     {
-        ecs.ForEach([](NameComponent& nameComponent)
+        ecs.ForEach([](TransformComponent& transformComponent)
             {
-                nameComponent.name += " Updated";
+                transformComponent.transform.SetPosition(Point3f::One());
             });
     };
 
     BENCHMARK("Iterate New ECS")
     {
-        for (auto& nameComponent : ecsNew.ForEach<NameComponent>())
+        for (auto& transformComponent : ecsNew.ForEach<TransformComponent>())
         {
-            nameComponent.name += " Updated";
+            transformComponent.transform.SetPosition(Point3f::One());
         };
 
     };

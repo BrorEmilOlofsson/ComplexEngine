@@ -22,6 +22,9 @@ namespace CLX
         static constexpr uint32_t InvalidComponentIndex = std::numeric_limits<uint32_t>::max();
 
         template<typename T>
+        using ComponentRangeT = std::vector<T>;
+
+        template<typename T>
         constexpr explicit ComponentPoolNew(std::type_identity<T>)
             : mType(std::type_index(typeid(T)))
         {
@@ -157,6 +160,14 @@ namespace CLX
         }
 
         template<typename T>
+        [[nodiscard]] std::span<T> GetComponents()
+        {
+            ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponents: Type mismatch");
+            static_assert(std::same_as<ComponentRangeT<T>, std::vector<T>>, "ComponentRangeT<T> must be std::vector<T>");
+            return std::span<T>(reinterpret_cast<T*>(GetConcept()->Data()), GetConcept()->GetComponentCount());
+        }
+
+        template<typename T>
         [[nodiscard]] const std::vector<T>& GetComponents() const
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponents: Type mismatch");
@@ -179,6 +190,42 @@ namespace CLX
             return mType;
         }
 
+        template<typename T>
+        [[nodiscard]] static T* GetComponentPtr(std::span<const uint32_t> entityIDToComponentIndex, std::span<T> components, EntityID entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
+            if (componentIndex == InvalidComponentIndex)
+            {
+                return nullptr;
+            }
+            return &components[componentIndex];
+        }
+
+        template<typename T>
+        [[nodiscard]] static const T* GetComponentPtr(std::span<const uint32_t> entityIDToComponentIndex, std::span<const T> components, EntityID entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
+            if (componentIndex == InvalidComponentIndex)
+            {
+                return nullptr;
+            }
+            return &components[componentIndex];
+        }
+
+        template<typename T>
+        [[nodiscard]] static T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<T> components, EntityID entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
+            return components[componentIndex];
+        }
+
+        template<typename T>
+        [[nodiscard]] static const T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<const T> components, EntityID entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
+            return &components[componentIndex];
+        }
+
         [[nodiscard]] bool IsMovedFrom() const
         {
             return mType == std::type_index(typeid(void));
@@ -194,93 +241,11 @@ namespace CLX
         }
 
         template<typename T>
-        using ComponentRangeT = std::vector<T>;
-
-
-        struct ComponentSentinel
-        {};
-
-        template<typename T>
-        class ComponentIterator
-        {
-        public:
-
-            ComponentIterator() = default;
-            ComponentIterator(void* beginPtr, size_t componentCount, size_t componentSize)
-                : mStartPtr(beginPtr)
-                , mCurrentPtr(beginPtr)
-                , mEndPtr(beginPtr + ByteOffset{ componentCount * componentSize })
-                , mComponentSize(componentSize)
-            {}
-
-            T& operator*() const
-            {
-                return *reinterpret_cast<T*>(mCurrentPtr);
-            }
-
-            ComponentIterator& operator++()
-            {
-                mCurrentPtr += ByteOffset{ mComponentSize };
-                return *this;
-            }
-
-            [[nodiscard]] friend bool operator==(const ComponentIterator& a, const ComponentIterator& b)
-            {
-                return a.mCurrentPtr == b.mCurrentPtr;
-            }
-
-            [[nodiscard]] friend bool operator==(const ComponentIterator& it, const ComponentSentinel&)
-            {
-                return  it.mCurrentPtr == it.mEndPtr;
-            }
-
-            [[nodiscard]] size_t GetIndex() const
-            {
-                return (static_cast<char*>(mCurrentPtr) - static_cast<char*>(mStartPtr)) / mComponentSize;
-            }
-
-        private:
-
-            void* mStartPtr = nullptr;
-            void* mCurrentPtr = nullptr;
-            void* mEndPtr = nullptr;
-            size_t mComponentSize = 0;
-        };
-
-
-        template<typename T>
-        class ComponentIteratorHelper
-        {
-        public:
-
-            ComponentIteratorHelper(void* dataPtr, size_t componentCount, size_t componentSize)
-                : mDataPtr(dataPtr)
-                , mComponentCount(componentCount)
-                , mComponentSize(componentSize)
-            {}
-
-            ComponentIterator<T> begin()
-            {
-                return ComponentIterator<T>(mDataPtr, mComponentCount, mComponentSize);
-            }
-
-            ComponentSentinel end()
-            {
-                return ComponentSentinel();
-            }
-        private:
-
-            void* mDataPtr = nullptr;
-            size_t mComponentCount = 0;
-            size_t mComponentSize = 0;
-        };
-
-        template<typename T>
-        ComponentIteratorHelper<T> Iterate()
+        constexpr std::span<T> Iterate()
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolSBO::Iterate: Type mismatch");
             auto c = GetConcept();
-            return ComponentIteratorHelper<T>(c->Data(), c->GetComponentCount(), sizeof(T));
+            return std::span<T>(reinterpret_cast<T*>(c->Data()), c->GetComponentCount());
         }
 
     private:
@@ -371,22 +336,12 @@ namespace CLX
 
             [[nodiscard]] void* GetComponent(const EntityID entityID) override
             {
-                const uint32_t componentIndex = mEntityIDToComponentIndex[entityID.id];
-                if (componentIndex == InvalidComponentIndex)
-                {
-                    return nullptr;
-                }
-                return &mComponents[componentIndex];
+                return ComponentPoolNew::GetComponentPtr(mEntityIDToComponentIndex, std::span<T>(mComponents), entityID);
             }
 
             [[nodiscard]] const void* GetComponent(const EntityID entityID) const override
             {
-                const uint32_t componentIndex = mEntityIDToComponentIndex[entityID.id];
-                if (componentIndex == InvalidComponentIndex)
-                {
-                    return nullptr;
-                }
-                return &mComponents[componentIndex];
+                return ComponentPoolNew::GetComponentPtr(mEntityIDToComponentIndex, std::span<const T>(mComponents), entityID);
             }
 
             void RemoveComponent(const EntityID entityID) override

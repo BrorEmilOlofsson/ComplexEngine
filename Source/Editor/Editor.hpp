@@ -15,6 +15,7 @@
 #include "Editor/PopUps/Editor/AssetBrowserPopUp.hpp"
 #include "Editor/EntityCompositionInstantiationManager.hpp"
 #include "Editor/EditorWindows/EditorWindowManager.hpp"
+#include "Engine/Utility/File/FileWatcher.hpp"
 
 namespace CLX
 {
@@ -53,5 +54,6 @@ namespace CLX
 		SceneWindowPopUp mSceneWindow;
 		AssetBrowserPopUp mAssetBrowserWindow;
 		EntityCompositionInstantiationManager mEntityCompositionInstantiationManager;
+		FileWatcher mAssetFileWatcher;
 	};
 }

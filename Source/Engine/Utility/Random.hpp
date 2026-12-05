@@ -180,7 +180,7 @@ namespace CLX
     template<typename RangeT, typename WeightRangeT>
     [[nodiscard]] constexpr decltype(auto) GetRandomValue(RangeT&& range, const WeightRangeT& weights, auto&& randomEngine)
     {
-        const auto size = std::ranges::size(range);
+        [[maybe_unused]] const auto size = std::ranges::size(range);
         ASSERT(size > 0, "Cannot get a random value from an empty range.");
         ASSERT(size == std::ranges::size(weights), "Range and weights must be of the same size.");
         using WeightType = std::remove_cvref_t<std::ranges::range_value_t<WeightRangeT>>;

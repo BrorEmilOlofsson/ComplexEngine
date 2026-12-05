@@ -231,6 +231,7 @@ namespace CLX
         const WindowFrameBuffer& windowFrameBuffer = mOperatingSystem.get().GetFrameBuffer();
         if (windowFrameBuffer.hasQuit)
         {
+            SetShouldExit(true);
             return false;
         }
 
@@ -278,6 +279,7 @@ namespace CLX
         {
             SyncToFPSCap(mFrameTimer.GetLastTimepoint(), mGraphicsSettings->fPSCap);
         }
+        mFrameCounter++;
     }
 
     void Engine::Update()

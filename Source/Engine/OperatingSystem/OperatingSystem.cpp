@@ -68,4 +68,9 @@ namespace CLX
 	{
 		mConcept->HideCursor();
 	}
+
+    FileWatcher OperatingSystem::CreateFileWatcher()
+    {
+        return mConcept->CreateFileWatcher();
+    }
 }

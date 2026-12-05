@@ -16,6 +16,8 @@
 #include "Engine/Utility/Win/WinUtility.hpp"
 #include "Engine/Win/WinInputProcessor.hpp"
 #include "Engine/Math/Dimension2.hpp"
+#include "Engine/Utility/File/FileWatcher.hpp"
+#include "Engine/Win/WinFileWatcher.hpp"
 
 #include "Engine/Win/WinDefines.hpp"
 #include <Windows.h>
@@ -138,6 +140,11 @@ namespace CLX
 	[[nodiscard]] inline void* OSGetForegroundWindow(const Win_OperatingSystem&)
 	{
 		return GetForegroundWindow();
+	}
+
+	inline FileWatcher OSCreateFileWatcher(const Win_OperatingSystem&)
+	{
+		return FileWatcher::Create<WinFileWatcher>();
 	}
 }
 

@@ -27,6 +27,14 @@ namespace CLX
 
     };
 
+    template<typename T>
+    struct ECSIteratorData
+    {
+        std::span<T> components;
+        std::span<const EntityID> entityIDs;
+        std::span<const uint32_t> entityIDToComponentIndex;
+    };
+
     template<typename... Types>
     class MultiComponentIterator final
     {
@@ -41,11 +49,22 @@ namespace CLX
 
         MultiComponentIterator() = default;
 
-        constexpr MultiComponentIterator(ECSArchetype* archetype, std::array<size_t, TypeCount> componentIndices)
-            : mArchetype(archetype)
-            , mComponentIndices(componentIndices)
-            , mEntityIDs(GetFirstPool().GetComponentIndexToEntityIDList())
-            , mIterator(archetype->pools[GetFirstComponentIndex()]->Iterate<PrimaryType>().begin())
+        static std::tuple<ECSIteratorData<Types>...> CreateDataTuple(ECSArchetype& archetype, const std::array<size_t, TypeCount>& componentIndices)
+        {
+            return std::tuple<ECSIteratorData<Types>...>(
+                ECSIteratorData<Types>{ 
+                    .components = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetComponents<Types>(), 
+                    .entityIDs = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetComponentIndexToEntityIDList(), 
+                    .entityIDToComponentIndex = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetEntityIDsToComponentIndexList() 
+                }...
+            );
+        }
+
+        constexpr MultiComponentIterator(ECSArchetype& archetype, std::array<size_t, TypeCount> componentIndices)
+            : mIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().begin())
+            , mBeginIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().begin())
+            , mEndIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().end())
+            , mData(CreateDataTuple(archetype, componentIndices))
         {}
 
         MultiComponentIterator& operator++()
@@ -57,10 +76,25 @@ namespace CLX
         [[nodiscard]] ValueType operator*() const
         {
             const EntityID entityID = GetCurrentEntityID();
-            return ValueType
-            (
-                (*reinterpret_cast<Types*>(GetComponentPtrFromPool(*mArchetype->pools[GetComponentIndex<Types>()], entityID)))...
-            );
+
+            auto getAt = [this, entityID]<std::size_t I>() -> decltype(auto)
+            {
+                using T = std::tuple_element_t<I, std::tuple<Types...>>;
+                const auto& d = std::get<I>(mData);
+                return ComponentPoolNew::GetComponentUnsafe<T>(d.entityIDToComponentIndex, d.components, entityID);
+            };
+
+            if constexpr (TypeCount == 1)
+            {
+                return getAt.template operator() < 0 > ();
+            }
+            else
+            {
+                return[&]<std::size_t... I>(std::index_sequence<I...>) -> ValueType
+                {
+                    return ValueType(getAt.template operator() < I > ()...);
+                }(std::make_index_sequence<TypeCount>{});
+            }
         }
 
         [[nodiscard]] constexpr bool operator==(const MultiComponentIterator& other) const
@@ -70,41 +104,26 @@ namespace CLX
 
         [[nodiscard]] constexpr bool operator==(const MultiComponentSentinel&) const
         {
-            return mIterator == typename ComponentPoolNew::ComponentSentinel{};
-        }
-
-        static void* GetComponentPtrFromPool(ComponentPoolNew& pool, EntityID entityID)
-        {
-            return pool.GetComponent(entityID);
+            return mIterator == mEndIterator;
         }
 
         [[nodiscard]] constexpr EntityID GetCurrentEntityID() const
         {
-            return mEntityIDs[mIterator.GetIndex()];
+            const size_t index = std::distance(mBeginIterator, mIterator);
+            return std::get<0>(mData).entityIDs[index];
         }
 
-        [[nodiscard]] constexpr size_t GetFirstComponentIndex() const
+        [[nodiscard]] static constexpr ComponentPoolNew& GetFirstPool(ECSArchetype& archetype, std::array<size_t, TypeCount> componentIndices)
         {
-            return mComponentIndices[0];
-        }
-
-        [[nodiscard]] constexpr ComponentPoolNew& GetFirstPool()
-        {
-            return *mArchetype->pools[GetFirstComponentIndex()];
-        }
-
-        template<typename T>
-        [[nodiscard]] constexpr size_t GetComponentIndex() const
-        {
-            return mComponentIndices[TypeListIndex<T, Types...>::value];
+            return *archetype.pools[componentIndices[0]];
         }
 
     private:
 
-        ECSArchetype* mArchetype = nullptr;
-        std::array<size_t, TypeCount> mComponentIndices{};
-        std::span<const EntityID> mEntityIDs;
-        typename ComponentPoolNew::ComponentIterator<PrimaryType> mIterator;
+        std::span<PrimaryType>::iterator mIterator;
+        std::span<PrimaryType>::iterator mBeginIterator;
+        std::span<PrimaryType>::iterator mEndIterator;
+        std::tuple<ECSIteratorData<Types>...> mData = {};
     };
 
     template<typename... Types>
@@ -125,12 +144,12 @@ namespace CLX
             return { ECSRegisterComponentHelperNew::ComponentPoolID<Types>... };
         }
 
-        [[nodiscard]] MultiComponentIterator<Types...> begin()
+        [[nodiscard]] constexpr MultiComponentIterator<Types...> begin()
         {
-            return MultiComponentIterator<Types...>(mArchetype, mComponentIndices);
+            return MultiComponentIterator<Types...>(*mArchetype, mComponentIndices);
         }
 
-        [[nodiscard]] MultiComponentSentinel end()
+        [[nodiscard]] constexpr MultiComponentSentinel end()
         {
             return MultiComponentSentinel{};
         }

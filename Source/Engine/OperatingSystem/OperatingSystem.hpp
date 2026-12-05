@@ -3,11 +3,11 @@
 #include <memory>
 #include "Engine/OperatingSystem/WindowView.hpp"
 #include "Engine/OperatingSystem/WindowHandle.hpp"
-#include "Engine/Utility/GraphicsBufferData.hpp"
 #include "Engine/Graphics/GraphicsFoundation.hpp"
 #include "Engine/Math/Dimension2.hpp"
 #include "Engine/OperatingSystem/WindowFrameBuffer.hpp"
 #include "Engine/Input/InputState.hpp"
+#include "Engine/Utility/File/FileWatcher.hpp"
 
 namespace CLX
 {
@@ -39,6 +39,7 @@ namespace CLX
 		[[nodiscard]] Point2i GetCursorScreenPosition() const;
         void ShowCursor();
 		void HideCursor();
+		[[nodiscard]] FileWatcher CreateFileWatcher();
 
 		template<typename T>
 		[[nodiscard]] T* Cast()
@@ -73,6 +74,7 @@ namespace CLX
 			virtual Point2i GetCursorScreenPosition() const = 0;
             virtual void ShowCursor() = 0;
             virtual void HideCursor() = 0;
+            virtual FileWatcher CreateFileWatcher() = 0;
 
 		};
 
@@ -156,6 +158,11 @@ namespace CLX
 			void HideCursor() override
 			{
 				OSHideCursor(mObject);
+            }
+
+            FileWatcher CreateFileWatcher() override
+            {
+                return OSCreateFileWatcher(mObject);
             }
 
 			T& Get()
