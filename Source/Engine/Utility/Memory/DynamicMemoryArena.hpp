@@ -150,8 +150,8 @@ namespace CLX
 		MemoryObject memoryObject
 		{
 			.handle = memoryHandle,
-			.destroy = CreateDestructorInterface<T>(),
-			.copy = CreateCopyInterface<T>(),
+			.destroy = CreateDestroyFunction<T>(),
+			.copyAssign = CreateCopyAssignFunction<T>(),
 #ifdef _DEBUG
 			.typeInfo = &typeid(T)
 #endif

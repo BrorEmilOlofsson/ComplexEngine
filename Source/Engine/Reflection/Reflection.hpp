@@ -259,12 +259,12 @@ namespace CLX
 
 #define REGISTER_MEMBER(VARIABLE, ...) \
 	static bool COMBINE_FOR_UNIQUE_NAME(Reflection_ECS_Registered_Property_, __COUNTER__) = \
-		CLX::TypeRegistration::RegisterMember(&VARIABLE, CLX::ExtractVariableNameFromDataTypeName(CONVERT_TO_STRING(VARIABLE)), __VA_ARGS__);
+		CLX::TypeRegistration::RegisterMember(&VARIABLE, CLX::ExtractVariableNameFromDataTypeName(CONVERT_TO_STRING(VARIABLE)) __VA_OPT__(,) __VA_ARGS__);
 
 
 #define REGISTER_MEMBER_2(VARIABLE_DATA, ...) \
 	static bool COMBINE_FOR_UNIQUE_NAME(Reflection_ECS_Registered_Property_, __COUNTER__) = \
-		CLX::TypeRegistration::RegisterMember2(VARIABLE_DATA, __VA_ARGS__);
+		CLX::TypeRegistration::RegisterMember2(VARIABLE_DATA __VA_OPT__(,) __VA_ARGS__);
 
 #define REGISTER_DATATYPE_CONST_POINTER(DATATYPE) inline bool Reflection_ECS_Registered_Datatype_Const_Pointer_##DATATYPE = CLX::TypeRegistration::RegisterType<const DATATYPE*>();
 #define REGISTER_DATATYPE_POINTER(DATATYPE) inline bool Reflection_ECS_Registered_Datatype_Pointer_##DATATYPE = CLX::TypeRegistration::RegisterType<DATATYPE*>();

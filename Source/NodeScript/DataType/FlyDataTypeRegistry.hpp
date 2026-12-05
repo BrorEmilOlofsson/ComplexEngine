@@ -11,7 +11,7 @@ namespace FLY_NAMESPACE
 	{
 	public:
 
-		template<typename T, eNodeOperatorType Operators = eNodeOperatorType::All, bool Container = false>
+		template<typename T, eNodeOperatorType Operators = eNodeOperatorType::All, bool Container = false, typename VectorPolicy = FlyCustomVectorType>
 		static void Register(const TypeParameters& aTypeParameters);
 
 		template<typename ClassType, typename MemberType>
@@ -19,7 +19,7 @@ namespace FLY_NAMESPACE
 
 	};
 
-	template<typename T, eNodeOperatorType Operators, bool Container>
+	template<typename T, eNodeOperatorType Operators, bool Container, typename VectorPolicy>
 	inline void DataTypeRegistry::Register(const TypeParameters& aTypeParameters)
 	{
 		DataTypeManager& dataTypeManager = Internal::GetDataTypeManager();
@@ -52,9 +52,9 @@ namespace FLY_NAMESPACE
 		if constexpr (!Container)
 		{
 
-			if constexpr (TypeDefined<FlyCustomVectorType>)
+			if constexpr (TypeDefined<VectorPolicy>)
 			{
-				using VectorType = FlyCustomVectorType::template type<T>;
+				using VectorType = typename VectorPolicy::template type<T>;
 
 				VectorType v{};
 				v;
@@ -69,7 +69,7 @@ namespace FLY_NAMESPACE
 					containerTypeParams.mIsTargetable = false;
 					containerTypeParams.mRegisterPointer = true;
 
-					Register<VectorType, eNodeOperatorType::None, true>(containerTypeParams);
+					Register<VectorType, eNodeOperatorType::None, true, VectorPolicy>(containerTypeParams);
 
 
 					RegisterSystemNodeType(ForEachNode<VectorType>, NodeCreationData{ .mName = "Execution/For Each " + typeName });
@@ -188,7 +188,7 @@ namespace FLY_NAMESPACE
 	};
 }
 
-#define FLY_POINTERTYPE(Type, ...) inline FLY_NAMESPACE::RegisterType FLY_UNIQUE_NAME(fly_pointertype) = FLY_NAMESPACE::RegisterType::PointerType<Type>(#Type, __VA_ARGS__);
-#define FLY_VALUETYPE(Type, ...) inline FLY_NAMESPACE::RegisterType FLY_UNIQUE_NAME(fly_valuetype) = FLY_NAMESPACE::RegisterType::ValueType<Type>(#Type, __VA_ARGS__);
+#define FLY_POINTERTYPE(Type, ...) inline FLY_NAMESPACE::RegisterType FLY_UNIQUE_NAME(fly_pointertype) = FLY_NAMESPACE::RegisterType::PointerType<Type>(#Type __VA_OPT__(,) __VA_ARGS__);
+#define FLY_VALUETYPE(Type, ...) inline FLY_NAMESPACE::RegisterType FLY_UNIQUE_NAME(fly_valuetype) = FLY_NAMESPACE::RegisterType::ValueType<Type>(#Type __VA_OPT__(,) __VA_ARGS__);
 
 #define FLY_MEMBER(member) inline static FLY_NAMESPACE::RegisterMemberVariable FLY_UNIQUE_NAME(fly_member) = FLY_NAMESPACE::RegisterMemberVariable::Member(&member, #member);

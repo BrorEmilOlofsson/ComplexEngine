@@ -2,6 +2,7 @@
 #include "SoundEngine.h"
 
 #include <utility>
+#include <cmath>
 #include "SoundEngineImpl.hpp"
 
  std::unordered_map<unsigned int, std::string> SoundEngine::myEventAccelMap;

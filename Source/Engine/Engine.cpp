@@ -254,12 +254,12 @@ namespace CLX
         PROFILER_FUNCTION(profiler::colors::LightGreenA100);
         if (fpsCap != 0)
         {
-            const auto frameDuration = std::chrono::duration_cast<std::chrono::high_resolution_clock::duration>(
+            const auto frameDuration = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                 std::chrono::duration<double>(1.0 / fpsCap)
             );
 
             const auto targetTimepoint = lastTimePoint + frameDuration;
-            while (std::chrono::high_resolution_clock::now() < targetTimepoint)
+            while (std::chrono::steady_clock::now() < targetTimepoint)
             {
                 // Busy-wait until the target frame time is reached
             }

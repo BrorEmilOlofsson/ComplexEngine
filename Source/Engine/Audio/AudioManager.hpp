@@ -3,8 +3,8 @@
 #include <filesystem>
 #include <optional>
 
-#include <fmod/core/fmod.hpp>
-#include <fmod/studio/fmod_studio.hpp>
+#include <fmod/core/fmod.h>
+#include <fmod/studio/fmod_studio.h>
 
 #include "Engine/Math/Point3.hpp"
 #include "Engine/Asset/AssetTypes/AudioAsset.hpp"
@@ -14,7 +14,7 @@ namespace CLX
 {
     class AudioManager
     {
-        AudioManager(FMOD::Studio::System* studioSystem, FMOD::System* coreSystem);
+        AudioManager(FMOD_STUDIO_SYSTEM* studioSystem, FMOD_SYSTEM* coreSystem);
     public:
 
         static AudioManager Create();
@@ -31,10 +31,10 @@ namespace CLX
 
     private:
 
-        FMOD::Studio::System* mFMODStudioSystem = nullptr;
-        FMOD::System* mFMODSystem = nullptr;
-        std::unordered_map<std::filesystem::path, FMOD::Sound*> mSounds;
-        std::unordered_map<AudioChannelID, FMOD::Channel*> mChannels;
+        FMOD_STUDIO_SYSTEM* mFMODStudioSystem = nullptr;
+        FMOD_SYSTEM* mFMODSystem = nullptr;
+        std::unordered_map<std::filesystem::path, FMOD_SOUND*> mSounds;
+        std::unordered_map<AudioChannelID, FMOD_CHANNEL*> mChannels;
         uint32_t mNextChannelID = 0;
     };
 }

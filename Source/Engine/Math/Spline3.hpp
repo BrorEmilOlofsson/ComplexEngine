@@ -19,16 +19,16 @@ namespace CLX
     {
     public:
 
-        template<typename T>
+        template<typename U>
         class Spline3Iterator
         {
         public:
 
-            using value_type = std::tuple<Point3<T>&, Point3<T>&, Point3<T>&, Point3<T>&>;
+            using value_type = std::tuple<Point3<U>&, Point3<U>&, Point3<U>&, Point3<U>&>;
 
-            constexpr Spline3Iterator(Spline3<T>* spline, std::size_t index = 0) : mSpline(spline), mIndex(index) {}
+            constexpr Spline3Iterator(Spline3<U>* spline, std::size_t index = 0) : mSpline(spline), mIndex(index) {}
 
-            constexpr Spline3Iterator<T> operator++()
+            constexpr Spline3Iterator<U> operator++()
             {
                 ++mIndex;
                 return *this;
@@ -44,12 +44,12 @@ namespace CLX
                 );
             }
 
-            constexpr bool operator==(const Spline3Iterator<T>& other) const
+            constexpr bool operator==(const Spline3Iterator<U>& other) const
             {
                 return mIndex == other.mIndex && mSpline == other.mSpline;
             }
 
-            constexpr bool operator!=(const Spline3Iterator<T>& other) const
+            constexpr bool operator!=(const Spline3Iterator<U>& other) const
             {
                 return !(*this == other);
             }
@@ -57,7 +57,7 @@ namespace CLX
         private:
 
             std::size_t mIndex = 0;
-            Spline3<T>* mSpline = nullptr;
+            Spline3<U>* mSpline = nullptr;
         };
     public:
 

@@ -6,6 +6,7 @@
 #include "Engine/Utility/Intersection.hpp"
 
 #include <cassert>
+#include <cfloat>
 #include <limits>
 
 namespace CLX

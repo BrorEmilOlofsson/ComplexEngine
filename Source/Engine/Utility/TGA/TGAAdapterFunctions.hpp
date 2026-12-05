@@ -1,19 +1,19 @@
 #pragma once
+#include <span>
+
 #include "Engine/Utility/MeshData.hpp"
-#include <External/TheGameAssembly/FBXImporter/Source/Importer.h>
+#include <External/TheGameAssembly/FBXImporter/Source/TgaFbxStructs.h>
 
 namespace CLX
 {
 
-	inline MeshData<Vertex> LoadMeshData(const TGA::FBX::Mesh& tgaMesh)
+	inline MeshData<Vertex> LoadMeshData(std::span<const TGA::FBX::Vertex> vertices, std::span<const std::uint32_t> indices)
 	{
 		MeshData<Vertex> meshData;
-		meshData.vertices.reserve(tgaMesh.Elements[0].Vertices.size());
-		meshData.indices.reserve(tgaMesh.Elements[0].Indices.size());
+		meshData.vertices.reserve(vertices.size());
 
-		for (size_t i = 0; i < tgaMesh.Elements[0].Vertices.size(); ++i)
+		for (const TGA::FBX::Vertex& currentVertex : vertices)
 		{
-			const TGA::FBX::Vertex& currentVertex = tgaMesh.Elements[0].Vertices[i];
 			Vertex vertex;
 
 			vertex.position.x = currentVertex.Position[0];
@@ -51,7 +51,7 @@ namespace CLX
 			meshData.vertices.push_back(vertex);
 		}
 
-		meshData.indices = tgaMesh.Elements[0].Indices;
+		meshData.indices.assign(indices.begin(), indices.end());
 		return meshData;
 	}
 }

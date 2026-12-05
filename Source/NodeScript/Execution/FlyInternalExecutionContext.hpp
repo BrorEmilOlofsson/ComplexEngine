@@ -3,11 +3,12 @@
 #include "../Node/FlyNodeRef.hpp"
 #include "../Graph/FlyNodeGraphVariant.hpp"
 #include <queue>
+#include <cstdint>
 
 namespace FLY_NAMESPACE
 {
 
-	enum class eNodeTriggerReason : uint8_t
+	enum class eNodeTriggerReason : std::uint8_t
 	{
 		Flow,
 		Event,

@@ -143,14 +143,14 @@ namespace CLX
 		{
 		public:
 
-			template<typename T>
-			explicit Model(const T& object)
+			template<typename U>
+			explicit Model(const U& object)
 				: mObject(object)
 			{
 			}
 
-			template<typename T>
-			explicit Model(T&& object)
+			template<typename U>
+			explicit Model(U&& object)
 				: mObject(std::move(object))
 			{
 			}

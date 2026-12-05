@@ -16,6 +16,7 @@
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
 #include "Engine/Math/Shapes/Shape.hpp"
 #include "Engine/Asset/AssetManager.hpp"
+#include "Engine/Utility/BlackboardKeys.hpp"
 #include <External/nlohmann/json.hpp>
 #include <string>
 #include <array>

@@ -7,6 +7,7 @@
 #include "Engine/Math/VectorMath.hpp"
 #include "Engine/Math/Point3.hpp"
 #include <utility>
+#include <stdexcept>
 
 namespace CLX
 {
@@ -217,7 +218,7 @@ namespace CLX
 	{
 		cylinder1;
 		cylinder2;
-		throw std::exception("DetectCollision for Cylinder-Cylinder not implemented yet.");
+		throw std::runtime_error("DetectCollision for Cylinder-Cylinder not implemented yet.");
 		//return false;
 	}
 

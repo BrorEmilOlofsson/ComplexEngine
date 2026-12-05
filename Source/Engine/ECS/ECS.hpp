@@ -778,10 +778,10 @@ public:
 
         void UpdateEntityMask(const EntityID entityID, const ComponentMask newMask);
 
-        template<typename Func, typename... Args> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+        template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>);
 
-        template<typename Func> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+        template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponents(EntityID id, const Func& func);
 
         template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
@@ -790,10 +790,10 @@ public:
         template<typename Func> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
         void CallWithComponents(EntityID id, const Func& func);
 
-        template<typename Func, typename... Args> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+        template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const;
 
-        template<typename Func> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+        template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponents(EntityID id, const Func& func) const;
 
         template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
@@ -1098,14 +1098,14 @@ public:
         return ConstComponentView<true, Ts...>(this, std::move(list));
     }*/
 
-    template<typename Func, typename... Args> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+    template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
     void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>)
     {
         // Expand parameter pack: GetComponent<Arg>(id) for each Arg
         std::invoke(func, (*GetComponent<std::decay_t<Args>>(id))...);
     }
 
-    template<typename Func> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+    template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
     void ECS::CallWithComponents(EntityID id, const Func& func)
     {
         using ArgsTypeList = typename FunctionTraits<std::decay_t<Func>>::Args_TypeList;
@@ -1130,14 +1130,14 @@ public:
         CallWithComponentsImpl(id, func, ArgsTypeList{});
     }
 
-    template<typename Func, typename... Args> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+    template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
     void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const
     {
         // Expand parameter pack: GetComponent<Arg>(id) for each Arg
         std::invoke(func, (*GetComponent<std::decay_t<Args>>(id))...);
     }
 
-    template<typename Func> requires not std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
+    template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
     void ECS::CallWithComponents(EntityID id, const Func& func) const
     {
         using ArgsTypeList = typename FunctionTraits<std::decay_t<Func>>::Args_TypeList;
@@ -1174,7 +1174,10 @@ public:
             {
                 if (!ids.empty())
                 {
-                    entities.insert(end(entities), begin(ids), end(ids));
+                    for (const auto id : ids)
+                    {
+                        entities.push_back(EntityID{id});
+                    }
                 }
             }
         }
@@ -1197,7 +1200,10 @@ public:
             {
                 if (!ids.empty())
                 {
-                    entities.insert(end(entities), begin(ids), end(ids));
+                    for (const auto id : ids)
+                    {
+                        entities.push_back(EntityID{id});
+                    }
                 }
             }
         }

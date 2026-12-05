@@ -1,5 +1,6 @@
 #pragma once
 #include "../FlyDefines.hpp"
+#include "../DataType/FlyFundamentalTypeFunctions.hpp"
 #include <iostream>
 #include <variant>
 
@@ -102,7 +103,7 @@ namespace FLY_NAMESPACE
 	constexpr bool is_specialization_of_v = is_specialization_of<Template, T>::value;
 
 	template<typename T, template<typename...>  typename TemplateType>
-	concept SpecializationOf = is_specialization_of_v<T, TemplateType>;
+	concept SpecializationOf = is_specialization_of_v<TemplateType, T>;
 
 	template<int Value, int Min, int Max>
 	concept InRange = Value >= Min && Value <= Max;
@@ -495,7 +496,7 @@ namespace FLY_NAMESPACE
 	template<typename Type, typename... Types>
 	[[nodiscard]] constexpr bool PackContains()
 	{
-		return std::_Is_any_of_v<Type, Types...>;
+		return (std::same_as<Type, Types> || ...);
 	}
 
 	template<typename ClassType, typename PropertyType>

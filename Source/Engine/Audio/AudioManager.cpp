@@ -1,12 +1,11 @@
 #include <Engine/Precompiled/EnginePch.hpp>
 #include "AudioManager.hpp"
-#include <External/fmod/studio/fmod_studio.hpp>
 #include "FMODUtility.hpp"
 #include "Engine/Utility/Assert.hpp"
 
 namespace CLX
 {
-    [[nodiscard]] std::optional<FMOD::Sound*> LoadSoundFile(FMOD::System& system, const std::filesystem::path& path, bool enable3d, bool shouldStream, bool shouldLoop)
+    [[nodiscard]] std::optional<FMOD_SOUND*> LoadSoundFile(FMOD_SYSTEM* system, const std::filesystem::path& path, bool enable3d, bool shouldStream, bool shouldLoop)
     {
         // We always load looping to avoid click at the end of the file
         // if it's toggled later.
@@ -14,15 +13,15 @@ namespace CLX
         loadMode |= enable3d ? FMOD_3D : FMOD_2D;
         loadMode |= shouldStream ? FMOD_CREATESTREAM : FMOD_CREATECOMPRESSEDSAMPLE;
 
-        FMOD::Sound* ptr = nullptr;
-        [[maybe_unused]] auto result = system.createSound((path.string()).c_str(), loadMode, nullptr, &ptr);
+        FMOD_SOUND* ptr = nullptr;
+        [[maybe_unused]] auto result = FMOD_System_CreateSound(system, path.string().c_str(), loadMode, nullptr, &ptr);
         ASSERT(result == FMOD_OK, "Failed to create sound");
         if (ptr)
         {
             // Reset looping
             if (!shouldLoop)
             {
-                result = ptr->setMode(FMOD_LOOP_OFF);
+                result = FMOD_Sound_SetMode(ptr, FMOD_LOOP_OFF);
                 ASSERT(result == FMOD_OK, "Failed to set sound mode");
             }
 
@@ -32,7 +31,7 @@ namespace CLX
         return std::nullopt;
     }
 
-    AudioManager::AudioManager(FMOD::Studio::System* studioSystem, FMOD::System* coreSystem)
+    AudioManager::AudioManager(FMOD_STUDIO_SYSTEM* studioSystem, FMOD_SYSTEM* coreSystem)
         : mFMODStudioSystem(studioSystem)
         , mFMODSystem(coreSystem)
     {
@@ -40,13 +39,13 @@ namespace CLX
 
     AudioManager AudioManager::Create()
     {
-        FMOD::Studio::System* studioSystem = nullptr;
-        FMOD::System* coreSystem = nullptr;
-        [[maybe_unused]] auto result = FMOD::Studio::System::create(&studioSystem);
+        FMOD_STUDIO_SYSTEM* studioSystem = nullptr;
+        FMOD_SYSTEM* coreSystem = nullptr;
+        [[maybe_unused]] auto result = FMOD_Studio_System_Create(&studioSystem, FMOD_VERSION);
         ASSERT(result == FMOD_OK, "Failed to create FMOD Studio system");
-        result = studioSystem->initialize(512, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, nullptr);
+        result = FMOD_Studio_System_Initialize(studioSystem, 512, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, nullptr);
         ASSERT(result == FMOD_OK, "Failed to initialize FMOD Studio system");
-        result = studioSystem->getCoreSystem(&coreSystem);
+        result = FMOD_Studio_System_GetCoreSystem(studioSystem, &coreSystem);
         ASSERT(result == FMOD_OK, "Failed to get FMOD core system");
         return AudioManager(studioSystem, coreSystem);
     }
@@ -55,22 +54,22 @@ namespace CLX
     {
         ASSERT(handle, "Invalid audio asset handle");
 
-        FMOD::Channel* soundChannel = nullptr;
-        [[maybe_unused]] auto errorCode = mFMODSystem->playSound(handle->soundPtr, nullptr, true, &soundChannel);
+        FMOD_CHANNEL* soundChannel = nullptr;
+        [[maybe_unused]] auto errorCode = FMOD_System_PlaySound(mFMODSystem, handle->soundPtr, nullptr, true, &soundChannel);
         ASSERT(errorCode == FMOD_OK, "Failed to play sound");
 
         if (soundChannel)
         {
             FMOD_MODE currentMode;
-            handle->soundPtr->getMode(&currentMode);
+            FMOD_Sound_GetMode(handle->soundPtr, &currentMode);
             if (currentMode & FMOD_3D)
             {
                 FMOD_VECTOR relativePos = ToFmodVector(position);
-                soundChannel->set3DAttributes(&relativePos, nullptr);
+                FMOD_Channel_Set3DAttributes(soundChannel, &relativePos, nullptr);
             }
 
-            soundChannel->setVolume(volume);
-            soundChannel->setPaused(false);
+            FMOD_Channel_SetVolume(soundChannel, volume);
+            FMOD_Channel_SetPaused(soundChannel, false);
 
             const AudioChannelID chId = AudioChannelID{ mNextChannelID++ };
             mChannels[chId] = soundChannel;
@@ -82,7 +81,7 @@ namespace CLX
 
     void AudioManager::Update()
     {
-        [[maybe_unused]] auto result = mFMODStudioSystem->update();
+        [[maybe_unused]] auto result = FMOD_Studio_System_Update(mFMODStudioSystem);
         ASSERT(result == FMOD_OK, "Failed to update FMOD Studio system");
     }
 
@@ -95,7 +94,7 @@ namespace CLX
         }
 
         FMOD_VECTOR relativePos = ToFmodVector(position);
-        [[maybe_unused]] auto result = channelIt->second->set3DAttributes(&relativePos, nullptr);
+        [[maybe_unused]] auto result = FMOD_Channel_Set3DAttributes(channelIt->second, &relativePos, nullptr);
         ASSERT(result == FMOD_OK, "Failed to set channel 3D attributes");
     }
 
@@ -107,7 +106,7 @@ namespace CLX
             return;
         }
 
-        [[maybe_unused]] auto result = channelIt->second->setVolume(volume);
+        [[maybe_unused]] auto result = FMOD_Channel_SetVolume(channelIt->second, volume);
         ASSERT(result == FMOD_OK, "Failed to set channel volume");
     }
 
@@ -118,13 +117,13 @@ namespace CLX
         {
             return;
         }
-        [[maybe_unused]] auto result = channelIt->second->setPaused(paused);
+        [[maybe_unused]] auto result = FMOD_Channel_SetPaused(channelIt->second, paused);
         ASSERT(result == FMOD_OK, "Failed to set channel paused state");
     }
 
     std::optional<Audio> AudioManager::LoadAudio(const std::filesystem::path& path)
     {
-        if (auto sound = ::CLX::LoadSoundFile(*mFMODSystem, path, true, false, false))
+        if (auto sound = ::CLX::LoadSoundFile(mFMODSystem, path, true, false, false))
         {
             mSounds[path] = *sound;
             return Audio{ *sound };

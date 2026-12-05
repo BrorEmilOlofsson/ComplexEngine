@@ -53,7 +53,7 @@ namespace CLX
         {
             return std::tuple<ECSIteratorData<Types>...>(
                 ECSIteratorData<Types>{ 
-                    .components = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetComponents<Types>(), 
+                    .components = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->template GetComponents<Types>(),
                     .entityIDs = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetComponentIndexToEntityIDList(), 
                     .entityIDToComponentIndex = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetEntityIDsToComponentIndexList() 
                 }...
@@ -61,9 +61,9 @@ namespace CLX
         }
 
         constexpr MultiComponentIterator(ECSArchetype& archetype, std::array<size_t, TypeCount> componentIndices)
-            : mIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().begin())
-            , mBeginIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().begin())
-            , mEndIterator(GetFirstPool(archetype, componentIndices).Iterate<PrimaryType>().end())
+            : mIterator(GetFirstPool(archetype, componentIndices).template Iterate<PrimaryType>().begin())
+            , mBeginIterator(GetFirstPool(archetype, componentIndices).template Iterate<PrimaryType>().begin())
+            , mEndIterator(GetFirstPool(archetype, componentIndices).template Iterate<PrimaryType>().end())
             , mData(CreateDataTuple(archetype, componentIndices))
         {}
 

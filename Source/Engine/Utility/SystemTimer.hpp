@@ -17,11 +17,11 @@ namespace CLX
 
 		[[nodiscard]] constexpr std::chrono::duration<T> GetDeltaTime() const noexcept;
 		[[nodiscard]] constexpr std::chrono::duration<T> GetTimeSinceLastMeasurement() const;
-		[[nodiscard]] constexpr std::chrono::high_resolution_clock::time_point GetLastTimepoint() const noexcept;
+		[[nodiscard]] constexpr std::chrono::steady_clock::time_point GetLastTimepoint() const noexcept;
 
 	private:
 
-		std::chrono::high_resolution_clock::time_point mLastTimePoint;
+		std::chrono::steady_clock::time_point mLastTimePoint;
 		std::chrono::duration<T> mDeltaTime = std::chrono::duration<T>::zero();
 	};
 
@@ -38,13 +38,13 @@ namespace CLX
 	constexpr void SystemTimer<T>::Start()
 	{
 		mDeltaTime = std::chrono::duration<float>::zero();
-		mLastTimePoint = std::chrono::high_resolution_clock::now();
+		mLastTimePoint = std::chrono::steady_clock::now();
 	}
 
 	template<std::floating_point T>
 	constexpr void SystemTimer<T>::Update()
 	{
-		const auto now = std::chrono::high_resolution_clock::now();
+		const auto now = std::chrono::steady_clock::now();
 		mDeltaTime = now - mLastTimePoint;
 		mLastTimePoint = now;
 	}
@@ -56,7 +56,7 @@ namespace CLX
 	}
 
 	template<std::floating_point T>
-	constexpr std::chrono::high_resolution_clock::time_point SystemTimer<T>::GetLastTimepoint() const noexcept
+	constexpr std::chrono::steady_clock::time_point SystemTimer<T>::GetLastTimepoint() const noexcept
 	{
 		return mLastTimePoint;
 	}
@@ -64,6 +64,6 @@ namespace CLX
 	template<std::floating_point T>
 	constexpr std::chrono::duration<T> SystemTimer<T>::GetTimeSinceLastMeasurement() const
 	{
-		return std::chrono::high_resolution_clock::now() - mLastTimePoint;
+		return std::chrono::steady_clock::now() - mLastTimePoint;
 	}
 }

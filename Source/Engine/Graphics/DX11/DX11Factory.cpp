@@ -2,7 +2,7 @@
 #include "DX11Factory.hpp"
 #include "Engine/Utility/Win/WinException.hpp"
 #include <fstream>
-#include <DirectXTK/DDSTextureLoader.h>
+#include <DDSTextureLoader.h>
 #include <stb/stb_image.h>
 
 #ifdef _WIN32

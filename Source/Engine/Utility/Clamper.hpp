@@ -6,7 +6,13 @@ namespace CLX
 {
 
     template<typename T, T Min, T Max>
-    using Clamper = decltype([](const T& value) -> T { return Clamp(value, Min, Max); });
+    struct Clamper
+    {
+        constexpr T operator()(const T& value) const
+        {
+            return Clamp(value, Min, Max);
+        }
+    };
 
     template<int Min, int Max>
     using Clamper_i = Clamper<int, Min, Max>;
@@ -37,12 +43,15 @@ namespace CLX
     using NegativeOrZeroChecker = MinF<T, 0>;
 
     template<typename T>
-    using PositiveOrZeroAsserter = decltype([](const T& value) -> void
+    struct PositiveOrZeroAsserter
+    {
+        constexpr void operator()(const T& value) const
         {
             if (value < 0)
             {
                 ASSERT(false, "Value must be 0 or positive");
             }
-        });
+        }
+    };
 
 }

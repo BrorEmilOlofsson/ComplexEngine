@@ -5,6 +5,7 @@
 #include "NameGenerator.hpp"
 #include "HumanNames.hpp"
 #include "Engine/Utility/Random.hpp"
+#include <numbers>
 
 MathExpressionf GaussianExpression()
 {
@@ -16,7 +17,7 @@ MathExpressionf GaussianExpression(const float pMean, const float pStdDeviation)
 {
 	const auto exp1 = MathExpressionf(MathExpressionf(FunctionInput{}, pMean, std::minus<float>{}), 2.f, MathFunction(std::powf));
 	const auto exp2 = MathExpressionf(Napier<float>, (exp1 / (pStdDeviation * pStdDeviation * 2.f)) * -1.f, MathFunction(std::powf));
-	return (1.f / (pStdDeviation * std::sqrtf(2.f * static_cast<float>(std::_Pi_val)))) * exp2;
+	return (1.f / (pStdDeviation * std::sqrtf(2.f * std::numbers::pi_v<float>))) * exp2;
 }
 
 Height GenerateHeight()

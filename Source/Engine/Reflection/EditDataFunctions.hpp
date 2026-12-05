@@ -15,6 +15,7 @@
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Utility/Blackboard.hpp"
+#include "Engine/Utility/BlackboardKeys.hpp"
 #include "Engine/Utility/EnumUtility.hpp"
 #include "Engine/Reflection/ViewAndEditResult.hpp"
 #include "Engine/Asset/AssetTypes/AssetTypes.hpp"
@@ -75,13 +76,14 @@ namespace CLX
 	ViewAndEditResult ViewAndEditValue(RGBColor& value, const std::string& variableName);
 	//ViewAndEditResult ViewAndEditValue(RGBColor& value, const DataTypeMemberVariable* memberData = nullptr);
 	
-	template<typename T>
-		requires requires(T& value)
+	template<typename T, typename MemberData>
+		requires std::convertible_to<MemberData, const DataTypeMemberVariable*> && requires(T& value)
 	{
 		{ ViewAndEditValue(value, std::string{}) } -> std::same_as<ViewAndEditResult>;
 	}
-    ViewAndEditResult ViewAndEditValue(T& value, const DataTypeMemberVariable* memberData)
+    ViewAndEditResult ViewAndEditValue(T& value, MemberData member)
 	{
+		const DataTypeMemberVariable* memberData = member;
 		return ViewAndEditValue(value, memberData ? memberData->customName : "");
 	}
 

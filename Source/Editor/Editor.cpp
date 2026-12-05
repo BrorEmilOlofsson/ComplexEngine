@@ -26,7 +26,7 @@ namespace CLX
     /*template<DerivedFromPopUpWindow T, typename ... Args>
     inline std::shared_ptr<T> AddPopUpWindow(auto& popUpWindows, const std::string& name, Args&& ... args)
     {
-        const std::string tag = std::string("##") + ConvertTypeIndexNameToPrettyName(typeid(T).name());
+        const std::string tag = std::string("##") + ConvertTypeIndexNameToPrettyName(typeid(T));
 
         std::shared_ptr<T> window = std::make_shared<T>(name, std::forward<Args>(args)...);
         window->SetImGuiTag(tag.c_str());
@@ -38,7 +38,7 @@ namespace CLX
     template<DerivedFromMainMenuTabBase T>
     inline T& AddMenuTab(auto& mainMenuTabs, const std::string& name)
     {
-        const std::string tag = ConvertTypeIndexNameToPrettyName(typeid(T).name());
+        const std::string tag = ConvertTypeIndexNameToPrettyName(typeid(T));
 
         std::unique_ptr<T> tab = std::make_unique<T>(name, tag.c_str());
         T& ref = *tab.get();

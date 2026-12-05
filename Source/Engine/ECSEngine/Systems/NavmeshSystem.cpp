@@ -7,7 +7,7 @@
 #include "Engine/Graphics/RenderState.hpp"
 #include "Engine/Scene/SceneManager.hpp"
 #include "Engine/Input/InputState.hpp"
-#include <External/fmt/format.h>
+#include <format>
 #include "Engine/Utility/BlackboardKeys.hpp"
 
 namespace CLX
@@ -59,7 +59,7 @@ namespace CLX
 			PROFILER_BEGIN("Render Navmesh Vertex Indices");
 			for (std::size_t i = 0; i < navmeshData.m3DVertices.size(); ++i)
 			{
-				renderList.AddText(Text3D(navmeshData.m3DVertices[i], fmt::format("{}", i), Colors::Navy, 0.5f));
+				renderList.AddText(Text3D(navmeshData.m3DVertices[i], std::format("{}", i), Colors::Navy, 0.5f));
 			}
 			PROFILER_END();
 		}

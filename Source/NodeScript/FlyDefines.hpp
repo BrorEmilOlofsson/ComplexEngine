@@ -9,7 +9,7 @@
 #include <string_view>
 #include <string>
 #include <variant>
-#include <xhash>
+#include <functional>
 #include "SystemTypes/FlyNone.hpp"
 
 #define FLY_CONCATENATE_DETAIL(x, y) x##y

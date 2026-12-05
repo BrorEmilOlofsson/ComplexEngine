@@ -10,10 +10,16 @@
 #include "../Memory/FlyMemoryArena.hpp"
 #include "FlyGenericDataType.hpp"
 #include "../Pin/FlyPinType.hpp"
+#include "../Pin/FlyIODirection.hpp"
 #include <External/nlohmann/json.hpp>
 
 namespace FLY_NAMESPACE
 {
+	template<Decayed T, eIODirection IODirection>
+	SetPinValueF CreateSetPinValueFunction();
+
+	template<Decayed T, eIODirection IODirection>
+	SetPinValueFromPinF CreateSetPinValueFromPinFunction();
 
 	constexpr const char* NullptrString = "Nullptr";
 
@@ -288,10 +294,10 @@ namespace FLY_NAMESPACE
 	template<typename T>
 	constexpr ViewAndEditF CreateEditTemplateInterface()
 	{
-		return [](void* dataPtr) -> bool
+		return [](void* dataPtr, EditorTextFunction) -> ViewAndEditResult
 			{
 				T& value = *reinterpret_cast<T*>(dataPtr);
-				return EditTemplate(value);
+				return ViewAndEditResult{ .mIsItemActive = EditTemplate(value) };
 			};
 	}
 
@@ -556,27 +562,22 @@ namespace FLY_NAMESPACE
 		{
 			aName
 		};
-		mTemplateDataTypes.emplace(typeid(TemplateType).hash_code(), templateObjectType);
+		mTemplateDataTypes.emplace(GetDataTypeID<decltype([] {})>(), templateObjectType);
 	}
 
 	template<typename T>
 	inline void DataTypeManager::RegisterTemplateSpecification(const std::string& aName, const Color& aColor)
 	{
-		DataTypeInterface dataTypeInterface
-		{
-			.function = FunctionInterface
+		const DataTypeInterface dataTypeInterface(
+			CreateFundamentalInterface<T>(),
+			FunctionInterface
 			{
-				.edit = CreateEditTemplateInterface<T>(),
-				.save = CreateSaveTemplateInterface<T>(),
-				.load = CreateLoadTemplateInterface<T>()
+				.mViewAndEditF = CreateEditTemplateInterface<T>(),
+				.mSaveF = CreateSaveTemplateInterface<T>(),
+				.mLoadF = CreateLoadTemplateInterface<T>()
 			},
-			.fundamental = FundamentalInterface
-			{
-				.allocate = CreateAllocateInterface<T>(),
-				.copy = CreateCopyInterface<T>(),
-			}
-		};
-		RegisterInternal<T>(aName, aColor, dataTypeInterface);
+			CreateExecutionInterface<T>());
+		RegisterInternal<T>(aName, aColor, dataTypeInterface, false);
 	}
 
 	template<typename T>

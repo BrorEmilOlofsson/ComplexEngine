@@ -1,5 +1,5 @@
 #pragma once
-#include <fmod/core/fmod.hpp>
+#include <fmod/core/fmod.h>
 
 namespace CLX
 {
@@ -8,7 +8,7 @@ namespace CLX
     {
     public:
 
-        FMOD::Sound* soundPtr = nullptr;
+        FMOD_SOUND* soundPtr = nullptr;
 
 
     private:

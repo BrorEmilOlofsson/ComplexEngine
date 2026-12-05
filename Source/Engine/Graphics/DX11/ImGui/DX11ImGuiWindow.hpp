@@ -6,7 +6,7 @@
 
 #include <Windows.h>
 #include <windef.h>
-#include <exception>
+#include <stdexcept>
 #include "Engine/Utility/FunctionResource.hpp"
 #include <External/imgui/imgui_impl_win32.h>
 
@@ -32,7 +32,7 @@ namespace CLX
         {
             if (!ImGui_ImplWin32_Init(hwnd))
             {
-                throw std::exception("Could not initialize imgui win32");
+                throw std::runtime_error("Could not initialize imgui win32");
             }
         }
 

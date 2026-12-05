@@ -5,7 +5,7 @@
 namespace CLX
 {
 	template<std::floating_point T>
-	using Percent = StrongCheckedType<T, Clamper<T, 0, 1>, struct PercentTag>;
+	using Percent = StrongCheckedType<T, Clamper<T, T{0}, T{1}>, struct PercentTag>;
 
 	template<std::floating_point T>
 	constexpr auto Compare(const Percent<T>& a, const Percent<T>& b) -> bool;

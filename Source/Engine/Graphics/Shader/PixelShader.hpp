@@ -48,8 +48,8 @@ namespace CLX
 		{
 		public:
 
-			template<typename T>
-			Model(T&& object)
+			template<typename U>
+			Model(U&& object)
 				: mObject(std::move(object))
 			{
 			}

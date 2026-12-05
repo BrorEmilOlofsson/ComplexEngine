@@ -194,7 +194,7 @@ namespace FLY_NAMESPACE
 
 			if (DataType* dataType = Internal::GetDataTypeManager().Find<ClassType*>())
 			{
-				dataType->mNodeTypeIDs.push_back(nodeTypeID);
+				dataType->AddMemberNodeTypeID(nodeTypeID);
 			}
 		}
 
@@ -206,7 +206,7 @@ namespace FLY_NAMESPACE
 
 			if (DataType* dataType = Internal::GetDataTypeManager().Find<ClassType*>())
 			{
-				dataType->mNodeTypeIDs.push_back(nodeTypeID);
+				dataType->AddMemberNodeTypeID(nodeTypeID);
 			}
 		}
 
@@ -793,13 +793,13 @@ namespace FLY_NAMESPACE
 }
 
 #define FLY_FUNCTION(Function, ...) \
-    inline FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_function) = FLY_NAMESPACE::RegisterFunctionNode::RegisterFunction(&Function, #Function, __VA_ARGS__);
+    inline FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_function) = FLY_NAMESPACE::RegisterFunctionNode::RegisterFunction(&Function, #Function __VA_OPT__(,) __VA_ARGS__);
 
 #define FLY_TRAIT(Trait, ...) \
 	inline static FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_trait) = FLY_NAMESPACE::RegisterFunctionNode::RegisterTrait<Trait>(#Trait);
 
 #define FLY_TRAIT_FUNCTION(Function, ...) \
-	inline static FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_trait_function) = FLY_NAMESPACE::RegisterFunctionNode::RegisterTraitFunction(&Function, #Function, __VA_ARGS__);
+	inline static FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_trait_function) = FLY_NAMESPACE::RegisterFunctionNode::RegisterTraitFunction(&Function, #Function __VA_OPT__(,) __VA_ARGS__);
 
 #define FLY_TRAIT_IMPLEMENTATION(Function, TraitImplOf) \
 	inline static FLY_NAMESPACE::RegisterFunctionNode FLY_UNIQUE_NAME(fly_trait_impl) = FLY_NAMESPACE::RegisterFunctionNode::RegisterTraitImplementation<TraitImplOf>(&Function);

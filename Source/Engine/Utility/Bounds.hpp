@@ -55,19 +55,19 @@ namespace CLX
 	template<typename T, typename BoundsChecker = std::less_equal<T>>
 	class Bounds final
 	{
-		template<typename T>
+		template<typename U>
 		struct scalar_resolve;
 
-		template<typename T> requires std::is_arithmetic_v<T>
-		struct scalar_resolve<T>
+		template<typename U> requires std::is_arithmetic_v<U>
+		struct scalar_resolve<U>
 		{
-			using type = T;
+			using type = U;
 		};
 
-		template<typename T> requires (!std::is_arithmetic_v<T>)
-		struct scalar_resolve<T>
+		template<typename U> requires (!std::is_arithmetic_v<U>)
+		struct scalar_resolve<U>
 		{
-			using type = typename T::value_type;
+			using type = typename U::value_type;
 		};
 
 		template<typename U>

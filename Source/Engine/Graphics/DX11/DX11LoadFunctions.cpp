@@ -3,13 +3,17 @@
 #include "Engine/Win/WinDefines.hpp"
 
 #include "DX11LoadFunctions.hpp"
+#ifdef __MINGW32__
+#include "Engine/Utility/TGA/FbxBridge.hpp"
+#else
 #include <External/TheGameAssembly/FBXImporter/Source/Importer.h>
+#endif
 #include "Engine/Utility/TGA/TGAAdapterFunctions.hpp"
 #include "Engine/Utility/Algorithm.hpp"
 #include "Engine/Graphics/Model/Skeleton.hpp"
 #include "Engine/Graphics/DX11/Model/DX11Model.hpp"
 #include "Engine/Graphics/Animation/Animation.hpp"
-#include <External/assimp/Importer.hpp>
+#include <External/assimp/cimport.h>
 #include <External/assimp/config.h>
 #include <External/assimp/scene.h>
 #include <External/assimp/postprocess.h>
@@ -351,6 +355,20 @@ namespace CLX
 
 	static std::expected<MeshData<Vertex>, std::string> LoadMeshInternal(const std::filesystem::path& path)
 	{
+#ifdef __MINGW32__
+		CLX::FbxMeshView view{};
+		int result = 0;
+		PROFILER_BEGIN("TGA Load Mesh");
+		const std::unique_ptr<void, decltype(&FreeFbxMesh)> mesh(
+			LoadFbxMesh(path.string().c_str(), &view, &result), FreeFbxMesh);
+		PROFILER_END();
+		if (!mesh)
+		{
+			return std::unexpected("Failed to load mesh: " + path.string() + " with error code: " + std::to_string(result));
+		}
+		return LoadMeshData({ view.vertices, view.vertexCount }, { view.indices, view.indexCount });
+#else
+		TGA::FBX::Importer::InitImporter();
 		TGA::FBX::Mesh tgaMesh;
 		PROFILER_BEGIN("TGA Load Mesh");
 		TGA::FBX::FbxImportStatus status = TGA::FBX::Importer::LoadMeshA(path.string(), tgaMesh);
@@ -361,31 +379,36 @@ namespace CLX
 			return std::unexpected("Failed to load mesh: " + path.string() + " with error code: " + std::to_string(static_cast<int>(status.Result)));
 		}
 
-		MeshData<Vertex> meshData = LoadMeshData(tgaMesh);
-		return meshData;
+		if (tgaMesh.Elements.empty())
+		{
+			return std::unexpected("No mesh data in " + path.string());
+		}
+		return LoadMeshData(tgaMesh.Elements.front().Vertices, tgaMesh.Elements.front().Indices);
+#endif
 	}
 
 	std::expected<FBXResult, std::string> LoadDX11FBX(const std::filesystem::path& path, ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 	{
 		PROFILER_FUNCTION();
-		Assimp::Importer importer;
-		importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
-		importer.SetPropertyFloat(AI_CONFIG_GLOBAL_SCALE_FACTOR_KEY, 1.0f);
+		const std::unique_ptr<aiPropertyStore, decltype(&aiReleasePropertyStore)> properties(
+			aiCreatePropertyStore(), aiReleasePropertyStore);
+		aiSetImportPropertyInteger(properties.get(), AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, 0);
+		aiSetImportPropertyFloat(properties.get(), AI_CONFIG_GLOBAL_SCALE_FACTOR_KEY, 1.0f);
 
-		const aiScene* scene = importer.ReadFile(
+		const std::unique_ptr<const aiScene, decltype(&aiReleaseImport)> scene(aiImportFileExWithProperties(
 			path.string().c_str(),  // path to your .fbx
 			aiProcess_Triangulate            // Convert everything to triangles
-			| aiProcess_GlobalScale
+			| aiProcess_GlobalScale,
 			//| aiProcess_JoinIdenticalVertices // Merge duplicate vertices
 			//| aiProcess_CalcTangentSpace      // Generate tangents/bitangents
 			//| aiProcess_GenSmoothNormals      // Generate normals if missing
 			//| aiProcess_FlipUVs               // If your engine's UV origin differs
 			//| aiProcess_LimitBoneWeights      // (Optional, for animation)
-		);
+			nullptr, properties.get()), aiReleaseImport);
 
 		if (scene == nullptr)
 		{
-			return std::unexpected("Failed to load model: " + path.string() + " with error: " + importer.GetErrorString());
+			return std::unexpected("Failed to load model: " + path.string() + " with error: " + aiGetErrorString());
 		}
 
 
@@ -398,7 +421,7 @@ namespace CLX
 		std::unordered_map<std::string, uint32_t> boneIndexMap;
 
 
-		TraverseNodes(meshes, boneVector, boneIndexMap, scene->mRootNode, scene, path, device, context);
+		TraverseNodes(meshes, boneVector, boneIndexMap, scene->mRootNode, scene.get(), path, device, context);
 		BuildSkeletonHierarchy(scene->mRootNode, -1, boneVector, boneIndexMap);
 		ComputeLocalBindPoses(boneVector);
 		std::array<Bone, GlobalMaxBones> bones;
@@ -432,7 +455,6 @@ namespace CLX
 
 	std::expected<DX11Mesh, std::string> LoadDX11Mesh(const std::filesystem::path& path, ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 	{
-		TGA::FBX::Importer::InitImporter();
 		PROFILER_FUNCTION(profiler::colors::Brown500);
 		const std::filesystem::path absolutePath = std::filesystem::absolute(path);
 

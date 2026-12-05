@@ -5,6 +5,7 @@
 #include "Engine/Utility/Memory/GenericBufferArena.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
 #include <fstream>
+#include <stdexcept>
 
 namespace CLX
 {
@@ -207,7 +208,7 @@ namespace CLX
         const DataType* dataType = Find(dataTypeID);
         if (dataType == nullptr)
         {
-            throw std::exception("Data Type is not registered");
+            throw std::runtime_error("Data Type is not registered");
         }
         if (EqualsFunction equalsFunction = dataType->equals)
         {

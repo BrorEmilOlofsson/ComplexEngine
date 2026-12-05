@@ -4,6 +4,7 @@
 #include <vector>
 #include <array>
 #include <cassert>
+#include <cstring>
 
 namespace FLY_NAMESPACE
 {
@@ -433,7 +434,7 @@ namespace FLY_NAMESPACE
         }
 
         MemoryBuffer& currentBuffer = GetCurrentBuffer();
-        T& value = currentBuffer.Allocate<T>(std::forward<Args>(args)...);
+        T& value = currentBuffer.template Allocate<T>(std::forward<Args>(args)...);
 
 
         return value;

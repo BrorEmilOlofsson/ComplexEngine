@@ -1,5 +1,6 @@
-﻿#pragma once
+#pragma once
 #include <array>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <unordered_map>
@@ -254,7 +255,7 @@ namespace TGA
 
 				unsigned int MaterialIndex;
 				std::string MeshName;
-				BoxSphereBounds BoxSphereBounds;
+				TGA::FBX::BoxSphereBounds BoxSphereBounds;
 				Box BoxBounds;
 			};
 
@@ -265,7 +266,7 @@ namespace TGA
 					unsigned int Level;
 					float Distance;
 					std::vector<Element> Elements;
-					BoxSphereBounds BoxSphereBounds;
+					TGA::FBX::BoxSphereBounds BoxSphereBounds;
 				};
 
 				std::vector<LODLevel> Levels;
@@ -281,7 +282,7 @@ namespace TGA
 
 			std::string Name;
 
-			BoxSphereBounds BoxSphereBounds;
+			TGA::FBX::BoxSphereBounds BoxSphereBounds;
 			Box BoxBounds;
 
 			__forceinline bool IsValid() const
@@ -307,7 +308,7 @@ namespace TGA
 
 			std::vector<NavMeshChunk> Chunks;
 			std::string Name;
-			BoxSphereBounds BoxSphereBounds;
+			TGA::FBX::BoxSphereBounds BoxSphereBounds;
 		};
 
 		struct Animation

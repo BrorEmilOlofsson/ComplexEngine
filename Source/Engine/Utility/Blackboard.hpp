@@ -31,14 +31,14 @@ namespace CLX
             mMap[key] = std::any(std::ref(value));
         }
 
-        template<IsBlackboardKey<KeyType> T> requires !std::is_reference_v<typename T::type>
+	template<IsBlackboardKey<KeyType> T> requires (!std::is_reference_v<typename T::type>)
         void Insert(const typename T::type& value)
         {
             constexpr KeyType key = T::key;
             mMap[key] = std::any(value);
         }
 
-        template<IsBlackboardKey<KeyType> T> requires !std::is_reference_v<typename T::type>
+	template<IsBlackboardKey<KeyType> T> requires (!std::is_reference_v<typename T::type>)
         void Insert(typename T::type&& value)
         {
             constexpr KeyType key = T::key;
@@ -143,14 +143,14 @@ namespace CLX
             mMapStack[key].push(std::any(std::ref(value)));
         }
 
-        template<IsBlackboardKey<KeyType> T> requires !std::is_reference_v<typename T::type>
+	template<IsBlackboardKey<KeyType> T> requires (!std::is_reference_v<typename T::type>)
         void Push(const typename T::type& value)
         {
             constexpr KeyType key = T::key;
             mMapStack[key].push(std::any(value));
         }
 
-        template<IsBlackboardKey<KeyType> T> requires !std::is_reference_v<typename T::type>
+	template<IsBlackboardKey<KeyType> T> requires (!std::is_reference_v<typename T::type>)
         void Push(typename T::type&& value)
         {
             constexpr KeyType key = T::key;

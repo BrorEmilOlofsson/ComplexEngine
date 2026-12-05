@@ -1,5 +1,5 @@
-#include "fmod.hpp"
-#include "fmod_studio.hpp"
+#include "fmod.h"
+#include "fmod_studio.h"
 #include <unordered_map>
 #include <array>
 #include <cassert>
@@ -16,21 +16,21 @@ private:
 	{
 		std::string Path;
 		bool IsLoaded = false;
-		FMOD::Studio::EventDescription* FmodEventDesc = nullptr;
+		FMOD_STUDIO_EVENTDESCRIPTION* FmodEventDesc = nullptr;
 		int NextInstanceId = 0;
 		int NextCallbackId = 0;
-		std::unordered_map<unsigned int, FMOD::Studio::EventInstance*> FmodEventInstances;
+		std::unordered_map<unsigned int, FMOD_STUDIO_EVENTINSTANCE*> FmodEventInstances;
 		std::unordered_map<unsigned int, std::shared_ptr<EventCallbackBase>> Callbacks;
 	};
 
-	typedef std::unordered_map<size_t, FMOD::Channel*> ChannelMap;
-	typedef std::unordered_map<std::string, FMOD::ChannelGroup*> ChannelGroupMap;
-	typedef std::unordered_map<std::string, FMOD::Sound*> SoundMap;
+	typedef std::unordered_map<size_t, FMOD_CHANNEL*> ChannelMap;
+	typedef std::unordered_map<std::string, FMOD_CHANNELGROUP*> ChannelGroupMap;
+	typedef std::unordered_map<std::string, FMOD_SOUND*> SoundMap;
 	typedef std::unordered_map<std::string, Event> EventMap;
-	typedef std::unordered_map<std::string, FMOD::Studio::Bank*> BankMap;
-	typedef std::unordered_map<std::string, FMOD::Studio::Bus*> BusMap;
+	typedef std::unordered_map<std::string, FMOD_STUDIO_BANK*> BankMap;
+	typedef std::unordered_map<std::string, FMOD_STUDIO_BUS*> BusMap;
 
-	FMOD::ChannelGroup* myMasterChGrp;
+	FMOD_CHANNELGROUP* myMasterChGrp;
 
 	ChannelGroupMap myChannelGroups;
 	ChannelMap myChannels;
@@ -41,8 +41,8 @@ private:
 
 	std::string myRootDirectory;
 
-	FMOD::Studio::System* myFModStudioPtr = nullptr;
-	FMOD::System* myFModPtr = nullptr;
+	FMOD_STUDIO_SYSTEM* myFModStudioPtr = nullptr;
+	FMOD_SYSTEM* myFModPtr = nullptr;
 
 	size_t myNextChId = 1;
 
@@ -65,16 +65,14 @@ private:
 		// Some casting shenanigans.
 		intptr_t ptr = reinterpret_cast<intptr_t>(valuePtr);
 		const int eventId = static_cast<int>(ptr);
-
-		FMOD::Studio::EventInstance* eventInstance = reinterpret_cast<FMOD::Studio::EventInstance*>(anEvent);
-		FMOD::Studio::EventDescription* eventDesc;
-		eventInstance->getDescription(&eventDesc);
+		FMOD_STUDIO_EVENTDESCRIPTION* eventDesc;
+		FMOD_Studio_EventInstance_GetDescription(anEvent, &eventDesc);
 
 		SoundEngineImpl* Impl = SoundEngine::GetImpl();
 
 		char name[1024]{};
 		int nameLength = 0;
-		eventDesc->getPath(name, 1024, &nameLength);
+		FMOD_Studio_EventDescription_GetPath(eventDesc, name, 1024, &nameLength);
 		const std::string eventName(name);
 
 		if (const auto event = Impl->myEvents.find(eventName); event != Impl->myEvents.end())
@@ -122,19 +120,19 @@ public:
 			myRootDirectory.append("\\");
 		}
 
-		FMOD::Studio::System::create(&myFModStudioPtr);
-		myLastError = myFModStudioPtr->initialize(static_cast<int>(maxChannels), FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, nullptr);
+		FMOD_Studio_System_Create(&myFModStudioPtr, FMOD_VERSION);
+		myLastError = FMOD_Studio_System_Initialize(myFModStudioPtr, static_cast<int>(maxChannels), FMOD_STUDIO_INIT_LIVEUPDATE, FMOD_INIT_PROFILE_ENABLE, nullptr);
 
 		if (myLastError != FMOD_OK)
 			return false;
 
-		myLastError = myFModStudioPtr->getCoreSystem(&myFModPtr);
+		myLastError = FMOD_Studio_System_GetCoreSystem(myFModStudioPtr, &myFModPtr);
 		if (myLastError != FMOD_OK)
 			return false;
 
 		myChannels.reserve(maxChannels);
 
-		myFModPtr->getMasterChannelGroup(&myMasterChGrp);
+		FMOD_System_GetMasterChannelGroup(myFModPtr, &myMasterChGrp);
 
 		isInitialized = true;
 		return true;
@@ -160,14 +158,14 @@ public:
 	SoundEngineImpl() = default;
 	~SoundEngineImpl()
 	{
-		myFModStudioPtr->unloadAll();
-		myFModStudioPtr->release();
+		FMOD_Studio_System_UnloadAll(myFModStudioPtr);
+		FMOD_Studio_System_Release(myFModStudioPtr);
 	}
 
 	bool IsPlaying(const size_t aChannelIndex)
 	{
-		bool isActive = false;
-		myChannels.at(aChannelIndex)->isPlaying(&isActive);
+		FMOD_BOOL isActive = 0;
+		FMOD_Channel_IsPlaying(myChannels.at(aChannelIndex), &isActive);
 		return isActive;
 	}
 
@@ -177,8 +175,8 @@ public:
 		std::vector<ChannelMap::iterator> stopped;
 		for (ChannelMap::iterator It = myChannels.begin(); It != myChannels.end(); ++It)
 		{
-			bool isActive = false;
-			It->second->isPlaying(&isActive);
+			FMOD_BOOL isActive = 0;
+			FMOD_Channel_IsPlaying(It->second, &isActive);
 			if (!isActive)
 			{
 				stopped.push_back(It);
@@ -190,7 +188,7 @@ public:
 			myChannels.erase(ch);
 		}
 
-		myFModStudioPtr->update();
+		FMOD_Studio_System_Update(myFModStudioPtr);
 	}
 
 	bool LoadSoundFile(const std::string& aFileName, bool enable3d = false, bool shouldStream = false, bool shouldLoop = false)
@@ -208,14 +206,14 @@ public:
 		loadMode |= enable3d ? FMOD_3D : FMOD_2D;
 		loadMode |= shouldStream ? FMOD_CREATESTREAM : FMOD_CREATECOMPRESSEDSAMPLE;
 
-		FMOD::Sound* ptr = nullptr;
-		myLastError = myFModPtr->createSound((myRootDirectory + aFileName).c_str(), loadMode, nullptr, &ptr);
+		FMOD_SOUND* ptr = nullptr;
+		myLastError = FMOD_System_CreateSound(myFModPtr, (myRootDirectory + aFileName).c_str(), loadMode, nullptr, &ptr);
 		if (ptr)
 		{
 			// Reset looping
 			if (!shouldLoop)
 			{
-				myLastError = ptr->setMode(FMOD_LOOP_OFF);
+				myLastError = FMOD_Sound_SetMode(ptr, FMOD_LOOP_OFF);
 			}
 
 			mySounds[aFileName] = ptr;
@@ -237,8 +235,8 @@ public:
 
 		if (const auto It = myChannels.find(aChannelId); It != myChannels.end())
 		{
-			It->second->setPosition(0, FMOD_TIMEUNIT_MS);
-			myLastError = It->second->setPaused(false);
+			FMOD_Channel_SetPosition(It->second, 0, FMOD_TIMEUNIT_MS);
+			myLastError = FMOD_Channel_SetPaused(It->second, false);
 			return myLastError == FMOD_OK;
 		}
 
@@ -252,7 +250,7 @@ public:
 
 		if (const auto It = myChannels.find(aChannelId); It != myChannels.end())
 		{
-			myLastError = It->second->setPaused(true);
+			myLastError = FMOD_Channel_SetPaused(It->second, true);
 			if (myLastError == FMOD_OK)
 			{
 				myChannels.erase(It);
@@ -279,12 +277,12 @@ public:
 			}
 		}
 
-		FMOD::Channel* soundChannel = nullptr;
-		myLastError = myFModPtr->playSound(existingSound->second, nullptr, true, &soundChannel);
+		FMOD_CHANNEL* soundChannel = nullptr;
+		myLastError = FMOD_System_PlaySound(myFModPtr, existingSound->second, nullptr, true, &soundChannel);
 		if (soundChannel)
 		{
 			FMOD_MODE currentMode;
-			existingSound->second->getMode(&currentMode);
+			FMOD_Sound_GetMode(existingSound->second, &currentMode);
 			if (currentMode & FMOD_3D)
 			{
 				FMOD_VECTOR relativePos;
@@ -292,11 +290,11 @@ public:
 				relativePos.y = aPosition[1];
 				relativePos.z = aPosition[2];
 
-				soundChannel->set3DAttributes(&relativePos, nullptr);
+				FMOD_Channel_Set3DAttributes(soundChannel, &relativePos, nullptr);
 			}
 
-			soundChannel->setVolume(aVolume);
-			soundChannel->setPaused(false);
+			FMOD_Channel_SetVolume(soundChannel, aVolume);
+			FMOD_Channel_SetPaused(soundChannel, false);
 
 			const size_t chId = myNextChId++;
 			myChannels[chId] = soundChannel;
@@ -312,23 +310,23 @@ public:
 		if (myBanks.find(aFileName) != myBanks.end())
 			return true;  // Already loaded.
 
-		FMOD::Studio::Bank* soundBank = nullptr;
-		myLastError = myFModStudioPtr->loadBankFile((myRootDirectory + aFileName).c_str(), someFlags, &soundBank);
+		FMOD_STUDIO_BANK* soundBank = nullptr;
+		myLastError = FMOD_Studio_System_LoadBankFile(myFModStudioPtr, (myRootDirectory + aFileName).c_str(), someFlags, &soundBank);
 		if (soundBank)
 		{
 			myBanks[aFileName] = soundBank;
-			FMOD::Studio::EventDescription* eventList[512]{};
+			FMOD_STUDIO_EVENTDESCRIPTION* eventList[512]{};
 
 			int eventCount = 0;
-			soundBank->getEventCount(&eventCount);
+			FMOD_Studio_Bank_GetEventCount(soundBank, &eventCount);
 			if (eventCount > 0)
 			{
-				FMOD_RESULT result = soundBank->getEventList(&*eventList, 512, &eventCount);
+				FMOD_RESULT result = FMOD_Studio_Bank_GetEventList(soundBank, &*eventList, 512, &eventCount);
 				for (auto ptr : eventList)
 				{
 					char path[512];
 					int size = 0;
-					result = ptr->getPath(path, 512, &size);
+					result = FMOD_Studio_EventDescription_GetPath(ptr, path, 512, &size);
 					std::string p(path);
 					myEvents[path] = { path, false, nullptr };
 				}
@@ -345,23 +343,23 @@ public:
 		assert(isInitialized && "SoundEngine::Init has not been called!");
 		if (myBusses.find(aFileName) != myBusses.end())
 			return true;  // Already loaded.
-		FMOD::Studio::Bus* soundBus = nullptr;
-		myLastError = myFModStudioPtr->getBus((myRootDirectory + aFileName).c_str(), &soundBus);
+		FMOD_STUDIO_BUS* soundBus = nullptr;
+		myLastError = FMOD_Studio_System_GetBus(myFModStudioPtr, (myRootDirectory + aFileName).c_str(), &soundBus);
 		if (soundBus)
 		{
 			myBusses[anID] = soundBus;
-			/*FMOD::Studio::EventDescription* eventList[512]{};
+			/*FMOD_STUDIO_EVENTDESCRIPTION* eventList[512]{};
 
 			int eventCount = 0;
-			soundBank->getEventCount(&eventCount);
+			FMOD_Studio_Bank_GetEventCount(soundBank, &eventCount);
 			if (eventCount > 0)
 			{
-				FMOD_RESULT result = soundBank->getEventList(&*eventList, 512, &eventCount);
+				FMOD_RESULT result = FMOD_Studio_Bank_GetEventList(soundBank, &*eventList, 512, &eventCount);
 				for (auto ptr : eventList)
 				{
 					char path[512];
 					int size = 0;
-					result = ptr->getPath(path, 512, &size);
+					result = FMOD_Studio_EventDescription_GetPath(ptr, path, 512, &size);
 					std::string p(path);
 					myEvents[path] = { path, false, nullptr };
 				}
@@ -381,8 +379,8 @@ public:
 			// Check if it's loaded.
 			if (!It->second.IsLoaded)
 			{
-				FMOD::Studio::EventDescription* eventDesc = nullptr;
-				myLastError = myFModStudioPtr->getEvent(anEventName.c_str(), &eventDesc);
+				FMOD_STUDIO_EVENTDESCRIPTION* eventDesc = nullptr;
+				myLastError = FMOD_Studio_System_GetEvent(myFModStudioPtr, anEventName.c_str(), &eventDesc);
 				if (eventDesc)
 				{
 					It->second.FmodEventDesc = eventDesc;
@@ -398,22 +396,22 @@ public:
 	bool LoadEvent(const FMOD_GUID& anEventGUID)
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
-		FMOD::Studio::EventDescription* eventDesc = nullptr;
-		myFModStudioPtr->getEventByID(&anEventGUID, &eventDesc);
+		FMOD_STUDIO_EVENTDESCRIPTION* eventDesc = nullptr;
+		FMOD_Studio_System_GetEventByID(myFModStudioPtr, &anEventGUID, &eventDesc);
 		return false;
 	}
 
 	SoundEventInstanceHandle CreateEventInstance(const FMOD_GUID& anEventGUID)
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
-		FMOD::Studio::EventDescription* eventDesc = nullptr;
-		myLastError = myFModStudioPtr->getEventByID(&anEventGUID, &eventDesc);
+		FMOD_STUDIO_EVENTDESCRIPTION* eventDesc = nullptr;
+		myLastError = FMOD_Studio_System_GetEventByID(myFModStudioPtr, &anEventGUID, &eventDesc);
 
 		if (myLastError == FMOD_OK)
 		{
 			char name[1024]{};
 			int nameLength = 0;
-			eventDesc->getPath(name, 1024, &nameLength);
+			FMOD_Studio_EventDescription_GetPath(eventDesc, name, 1024, &nameLength);
 			const std::string eventName(name);
 			return CreateEventInstance(eventName);
 		}
@@ -435,8 +433,8 @@ public:
 
 		Event& theEvent = foundEvent->second;
 
-		FMOD::Studio::EventInstance* eventInstance;
-		myLastError = theEvent.FmodEventDesc->createInstance(&eventInstance);
+		FMOD_STUDIO_EVENTINSTANCE* eventInstance;
+		myLastError = FMOD_Studio_EventDescription_CreateInstance(theEvent.FmodEventDesc, &eventInstance);
 		if (eventInstance)
 		{
 			SoundEventInstanceHandle result(anEventName, theEvent.NextInstanceId++);
@@ -458,11 +456,11 @@ public:
 			{
 				if (const auto foundInstance = foundEvent->second.FmodEventInstances.find(anEventInstanceHandle.GetId()); foundInstance != foundEvent->second.FmodEventInstances.end())
 				{
-					FMOD::ChannelGroup* temp;
-					myLastError = foundInstance->second->getChannelGroup(&temp);
+					FMOD_CHANNELGROUP* temp;
+					myLastError = FMOD_Studio_EventInstance_GetChannelGroup(foundInstance->second, &temp);
 					std::string name;
 					name.reserve(512);
-					temp->getName(name.data(), static_cast<int>(name.capacity()));
+					FMOD_ChannelGroup_GetName(temp, name.data(), static_cast<int>(name.capacity()));
 
 					if (myLastError == FMOD_OK)
 					{
@@ -493,7 +491,7 @@ public:
 			{
 				if (const auto foundInstance = foundEvent->second.FmodEventInstances.find(anEventInstanceHandle.GetId()); foundInstance != foundEvent->second.FmodEventInstances.end())
 				{
-					myLastError = foundInstance->second->start();
+					myLastError = FMOD_Studio_EventInstance_Start(foundInstance->second);
 					return myLastError == FMOD_OK;
 				}
 			}
@@ -520,12 +518,12 @@ public:
 					attributes.forward = { 0,0,0 };
 					attributes.up = { 0,0,0 };
 
-					myLastError = foundInstance->second->set3DAttributes(&attributes);*/
+					myLastError = FMOD_Studio_EventInstance_Set3DAttributes(foundInstance->second, &attributes);*/
 					if (SetEvent3DParameters(anEventInstanceHandle, aPosition))
 					{
 						std::cout << "Updated event with new 3D parameters" << std::endl;
 					}
-					myLastError = foundInstance->second->start();
+					myLastError = FMOD_Studio_EventInstance_Start(foundInstance->second);
 					return myLastError == FMOD_OK;
 				}
 			}
@@ -546,7 +544,7 @@ public:
 			{
 				if (const auto foundInstance = foundEvent->second.FmodEventInstances.find(anEventInstanceHandle.GetId()); foundInstance != foundEvent->second.FmodEventInstances.end())
 				{
-					myLastError = foundInstance->second->getPlaybackState(&state);
+					myLastError = FMOD_Studio_EventInstance_GetPlaybackState(foundInstance->second, &state);
 
 					if (state == FMOD_STUDIO_PLAYBACK_STOPPED)
 					{
@@ -576,12 +574,12 @@ public:
 				return false;
 		}
 
-		FMOD::Studio::EventInstance* eventInstance;
-		myLastError = foundEvent->second.FmodEventDesc->createInstance(&eventInstance);
+		FMOD_STUDIO_EVENTINSTANCE* eventInstance;
+		myLastError = FMOD_Studio_EventDescription_CreateInstance(foundEvent->second.FmodEventDesc, &eventInstance);
 		if (eventInstance)
 		{
-			myLastError = eventInstance->start();
-			myLastError = eventInstance->release();
+			myLastError = FMOD_Studio_EventInstance_Start(eventInstance);
+			myLastError = FMOD_Studio_EventInstance_Release(eventInstance);
 		}
 
 		return myLastError == FMOD_OK;
@@ -590,14 +588,14 @@ public:
 	bool PlayEventOneShot(const FMOD_GUID& anEventGUID)
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
-		FMOD::Studio::EventDescription* eventDesc = nullptr;
-		myLastError = myFModStudioPtr->getEventByID(&anEventGUID, &eventDesc);
+		FMOD_STUDIO_EVENTDESCRIPTION* eventDesc = nullptr;
+		myLastError = FMOD_Studio_System_GetEventByID(myFModStudioPtr, &anEventGUID, &eventDesc);
 
 		if (myLastError == FMOD_OK)
 		{
 			char name[1024]{};
 			int nameLength = 0;
-			eventDesc->getPath(name, 1024, &nameLength);
+			FMOD_Studio_EventDescription_GetPath(eventDesc, name, 1024, &nameLength);
 			const std::string eventName(name);
 			return PlayEventOneShot(eventName);
 		}
@@ -628,8 +626,8 @@ public:
 			else
 			{
 				intptr_t val = (intptr_t)aHandle.GetId();
-				eventInstance->second->setUserData(reinterpret_cast<void*>(val));
-				myLastError = eventInstance->second->setCallback(ImplCallback, FMOD_STUDIO_EVENT_CALLBACK_ALL);
+				FMOD_Studio_EventInstance_SetUserData(eventInstance->second, reinterpret_cast<void*>(val));
+				myLastError = FMOD_Studio_EventInstance_SetCallback(eventInstance->second, ImplCallback, FMOD_STUDIO_EVENT_CALLBACK_ALL);
 			}
 
 			theEvent.Callbacks.insert({ aHandle.GetId(), aPtr });
@@ -657,7 +655,7 @@ public:
 			if (const auto existingCallback = theEvent.Callbacks.find(aHandle.GetId()); existingCallback != theEvent.Callbacks.end())
 			{
 				theEvent.Callbacks.erase(existingCallback);
-				eventInstance->second->setCallback(nullptr, FMOD_STUDIO_EVENT_CALLBACK_ALL);
+				FMOD_Studio_EventInstance_SetCallback(eventInstance->second, nullptr, FMOD_STUDIO_EVENT_CALLBACK_ALL);
 				return true;
 			}
 		}
@@ -682,9 +680,9 @@ public:
 		vel		=	{ aVelocity[0], aVelocity[1], aVelocity[2] };
 		fwd		=	{ aForwardVector[0], aForwardVector[1], aForwardVector[2] };
 		up		=	{ aUpVector[0], aUpVector[1], aUpVector[2] };
-		const FMOD_3D_ATTRIBUTES attributes = { pos, vel, fwd, up };
+		FMOD_3D_ATTRIBUTES attributes = { pos, vel, fwd, up };
 
-		myLastError = foundEvent->second.FmodEventInstances[aHandle.GetId()]->set3DAttributes(&attributes);
+		myLastError = FMOD_Studio_EventInstance_Set3DAttributes(foundEvent->second.FmodEventInstances[aHandle.GetId()], &attributes);
 		return myLastError == FMOD_OK;
 	}
 
@@ -705,7 +703,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->setListenerMask(aMask);
+			myLastError = FMOD_Studio_EventInstance_SetListenerMask(instance->second, aMask);
 		}
 
 		return myLastError == FMOD_OK;
@@ -728,7 +726,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->setPitch(aPitch);
+			myLastError = FMOD_Studio_EventInstance_SetPitch(instance->second, aPitch);
 		}
 
 		return myLastError == FMOD_OK;
@@ -751,7 +749,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->setReverbLevel(anIndex, aLevel);
+			myLastError = FMOD_Studio_EventInstance_SetReverbLevel(instance->second, anIndex, aLevel);
 		}
 
 		return myLastError == FMOD_OK;
@@ -775,7 +773,7 @@ public:
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
 			const FMOD_STUDIO_STOP_MODE stopMode = immediately ? FMOD_STUDIO_STOP_IMMEDIATE : FMOD_STUDIO_STOP_ALLOWFADEOUT;
-			myLastError = instance->second->stop(stopMode);
+			myLastError = FMOD_Studio_EventInstance_Stop(instance->second, stopMode);
 		}
 
 		return myLastError == FMOD_OK;
@@ -798,7 +796,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->getParameterByName(aParameterName.c_str(), outValue);
+			myLastError = FMOD_Studio_EventInstance_GetParameterByName(instance->second, aParameterName.c_str(), outValue, nullptr);
 		}
 
 		return myLastError == FMOD_OK;
@@ -821,7 +819,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->setParameterByName(aParameterName.c_str(), value);
+			myLastError = FMOD_Studio_EventInstance_SetParameterByName(instance->second, aParameterName.c_str(), value, false);
 		}
 
 		return myLastError == FMOD_OK;
@@ -830,14 +828,14 @@ public:
 	bool SetGlobalParameter(const std::string& aParameterName, float aValue, bool ignoreSeekSpeed = false)
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
-		myLastError = myFModStudioPtr->setParameterByName(aParameterName.c_str(), aValue, ignoreSeekSpeed);
+		myLastError = FMOD_Studio_System_SetParameterByName(myFModStudioPtr, aParameterName.c_str(), aValue, ignoreSeekSpeed);
 		return myLastError == FMOD_OK;
 	}
 
 	bool GetGlobalParameter(const std::string& aParameterName, float* outValue)
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
-		myLastError = myFModStudioPtr->getParameterByName(aParameterName.c_str(), outValue);
+		myLastError = FMOD_Studio_System_GetParameterByName(myFModStudioPtr, aParameterName.c_str(), outValue, nullptr);
 		return myLastError == FMOD_OK;
 	}
 
@@ -850,7 +848,7 @@ public:
 		}
 		else
 		{
-			myLastError = ch->second->setVolume(aVolumePct);
+			myLastError = FMOD_Channel_SetVolume(ch->second, aVolumePct);
 		}
 
 		return myLastError == FMOD_OK;
@@ -873,7 +871,7 @@ public:
 		if (const auto instance = foundEvent->second.FmodEventInstances.find(aHandle.GetId());
 			instance != foundEvent->second.FmodEventInstances.end())
 		{
-			myLastError = instance->second->setVolume(aVolumePct);
+			myLastError = FMOD_Studio_EventInstance_SetVolume(instance->second, aVolumePct);
 		}
 
 		return myLastError == FMOD_OK;
@@ -890,7 +888,7 @@ public:
 		{
 			if (ch->second)
 			{
-				myLastError = ch->second->setVolume(aVolumePct);
+				myLastError = FMOD_ChannelGroup_SetVolume(ch->second, aVolumePct);
 			}
 			else
 			{
@@ -911,7 +909,7 @@ public:
 		}
 		else
 		{
-			myLastError = bus->second->setVolume(aVolumePct);
+			myLastError = FMOD_Studio_Bus_SetVolume(bus->second, aVolumePct);
 		}
 		return myLastError == FMOD_OK;
 	}
@@ -925,7 +923,7 @@ public:
 			return false;
 		}
 
-		myLastError = myMasterChGrp->setVolume(aVolumePct);
+		myLastError = FMOD_ChannelGroup_SetVolume(myMasterChGrp, aVolumePct);
 
 		return myLastError == FMOD_OK;
 	}
@@ -934,8 +932,8 @@ public:
 	{
 		assert(isInitialized && "SoundEngine::Init has not been called!");
 		int numListeners;
-		myFModPtr->get3DNumListeners(&numListeners);
-		myFModStudioPtr->getNumListeners(&numListeners);
+		FMOD_System_Get3DNumListeners(myFModPtr, &numListeners);
+		FMOD_Studio_System_GetNumListeners(myFModStudioPtr, &numListeners);
 		return numListeners;
 	}
 
@@ -948,11 +946,11 @@ public:
 		if (numListeners < 8)
 		{
 			int num; 
-			myFModStudioPtr->getNumListeners(&num);
+			FMOD_Studio_System_GetNumListeners(myFModStudioPtr, &num);
 				std::cout << "number of listeners before add: " << num << std::endl;
 			
-			myFModStudioPtr->setNumListeners(numListeners + 1);
-			myFModStudioPtr->getNumListeners(&num);
+			FMOD_Studio_System_SetNumListeners(myFModStudioPtr, numListeners + 1);
+			FMOD_Studio_System_GetNumListeners(myFModStudioPtr, &num);
 			std::cout << "number of listeners after add: " << num << std::endl;
 			//FMOD_VECTOR pos, vel, fwd, up;
 			FMOD_3D_ATTRIBUTES attributes;
@@ -962,7 +960,7 @@ public:
 			attributes.forward		=	{ aForwardVector[0], aForwardVector[1], aForwardVector[2] };
 			attributes.up			=	{ aUpVector[0], aUpVector[1], aUpVector[2] };
 
-			myLastError = myFModStudioPtr->setListenerAttributes(numListeners, &attributes);
+			myLastError = FMOD_Studio_System_SetListenerAttributes(myFModStudioPtr, numListeners, &attributes, nullptr);
 		}
 		else
 		{
@@ -978,7 +976,7 @@ public:
 		float quotientWeight = 1.0f / numListeners;
 		for (size_t i = 0; i < numListeners; i++)
 		{
-			myLastError = myFModStudioPtr->setListenerWeight(static_cast<int>(i), quotientWeight);
+			myLastError = FMOD_Studio_System_SetListenerWeight(myFModStudioPtr, static_cast<int>(i), quotientWeight);
 		}
 		return myLastError;
 	}
@@ -992,11 +990,11 @@ public:
 			{
 				if (i == anIndex)
 				{
-					myLastError = myFModStudioPtr->setListenerWeight(static_cast<int>(i), 1.0f);
+					myLastError = FMOD_Studio_System_SetListenerWeight(myFModStudioPtr, static_cast<int>(i), 1.0f);
 				}
 				else
 				{
-					myLastError = myFModStudioPtr->setListenerWeight(static_cast<int>(i), 0.0f);
+					myLastError = FMOD_Studio_System_SetListenerWeight(myFModStudioPtr, static_cast<int>(i), 0.0f);
 				}
 			}
 			return myLastError;
@@ -1023,14 +1021,14 @@ public:
 			{
 				FMOD_3D_ATTRIBUTES attributes;
 				/*FMOD_VECTOR pos, vel, fwd, up;
-				myFModPtr->get3DListenerAttributes(i + 1, &pos, &vel, &fwd, &up);
-				myFModPtr->set3DListenerAttributes(i, &pos, &vel, &fwd, &up);*/
-				myFModStudioPtr->getListenerAttributes(i + 1, &attributes);
-				myFModStudioPtr->setListenerAttributes(i, &attributes);
+				FMOD_System_Get3DListenerAttributes(myFModPtr, i + 1, &pos, &vel, &fwd, &up);
+				FMOD_System_Set3DListenerAttributes(myFModPtr, i, &pos, &vel, &fwd, &up);*/
+				FMOD_Studio_System_GetListenerAttributes(myFModStudioPtr, i + 1, &attributes, nullptr);
+				FMOD_Studio_System_SetListenerAttributes(myFModStudioPtr, i, &attributes, nullptr);
 			}
 		}
-		myLastError = myFModStudioPtr->setNumListeners(numListeners - 1);
-		//myLastError = myFModPtr->set3DNumListeners(numListeners - 1);
+		myLastError = FMOD_Studio_System_SetNumListeners(myFModStudioPtr, numListeners - 1);
+		//myLastError = FMOD_System_Set3DNumListeners(myFModPtr, numListeners - 1);
 
 		return myLastError == FMOD_OK;
 	}
@@ -1050,7 +1048,7 @@ public:
 		attributes.forward		=	{ aForwardVector[0], aForwardVector[1], aForwardVector[2] };
 		attributes.up			=	{ aUpVector[0], aUpVector[1], aUpVector[2] };
 		std::cout << "Attributes pos " << attributes.position.x << std::endl;
-		myLastError = myFModStudioPtr->setListenerAttributes(aListenerIndex, &attributes);
+		myLastError = FMOD_Studio_System_SetListenerAttributes(myFModStudioPtr, aListenerIndex, &attributes, nullptr);
 
 		return myLastError == FMOD_OK;
 	}
@@ -1061,7 +1059,7 @@ public:
 		assert(isInitialized && "SoundEngine::Init has not been called!");
 		FMOD_3D_ATTRIBUTES attributes;
 
-		myLastError = myFModStudioPtr->getListenerAttributes(aListenerIndex, &attributes);
+		myLastError = FMOD_Studio_System_GetListenerAttributes(myFModStudioPtr, aListenerIndex, &attributes, nullptr);
 		std::cout << "Get Listener Transform returns : " << myLastError << std::endl;
 		if (myLastError == FMOD_OK)
 		{

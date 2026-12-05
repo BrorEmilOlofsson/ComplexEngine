@@ -277,7 +277,7 @@ namespace CLX
         }
 
         MemoryBuffer& currentBuffer = GetCurrentBuffer();
-        T& value = currentBuffer.Allocate<T>(std::forward<Args>(args)...);
+        T& value = currentBuffer.template Allocate<T>(std::forward<Args>(args)...);
 
 
         return value;

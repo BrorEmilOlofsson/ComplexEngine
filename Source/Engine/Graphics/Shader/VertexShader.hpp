@@ -45,8 +45,8 @@ namespace CLX
         {
         public:
 
-            template<typename T>
-            VertexShaderModel(T&& object)
+            template<typename U>
+            VertexShaderModel(U&& object)
                 : mObject(std::move(object))
             {}
 

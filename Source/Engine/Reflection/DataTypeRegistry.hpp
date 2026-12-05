@@ -15,6 +15,9 @@
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Reflection/DataType.hpp"
 #include "Engine/Reflection/MemberVariable.hpp"
+#include "Engine/Reflection/EditDataFunctions.hpp"
+#include "Engine/Reflection/LoadDataFunctions.hpp"
+#include "Engine/Reflection/SaveDataFunctions.hpp"
 #include "Engine/Reflection/ViewAndEditResult.hpp"
 #include "Engine/Utility/Algorithm.hpp"
 #include "Engine/Utility/Assert.hpp"
@@ -155,7 +158,7 @@ namespace CLX
 
         ASSERT(alreadyExistOrHashCollision == false, "Data type already exists or hash collision occurred");
 
-        std::string name = ConvertTypeIndexNameToPrettyName(typeid(T).name());
+        std::string name = ConvertTypeIndexNameToPrettyName(typeid(T));
         std::string prettyName = RemoveSubStringIfExist(name, "Component");
 
         const std::type_info& typeInfo = typeid(T);

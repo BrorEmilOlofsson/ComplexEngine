@@ -6,6 +6,13 @@
 #include <vector>
 #include <ranges>
 #include <optional>
+#include <typeinfo>
+
+#ifdef __GNUG__
+#include <cxxabi.h>
+#include <cstdlib>
+#include <memory>
+#endif
 
 namespace CLX
 {
@@ -80,6 +87,19 @@ namespace CLX
 		}
 
 		return nameFromTypeIndex;
+	}
+
+	inline std::string ConvertTypeIndexNameToPrettyName(const std::type_info& type)
+	{
+#ifdef __GNUG__
+		const std::unique_ptr<char, decltype(&std::free)> name(
+			abi::__cxa_demangle(type.name(), nullptr, nullptr, nullptr), std::free);
+		if (name)
+		{
+			return ConvertTypeIndexNameToPrettyName(std::string(name.get()));
+		}
+#endif
+		return ConvertTypeIndexNameToPrettyName(std::string(type.name()));
 	}
 
 	constexpr std::string ConvertFilePathToPrettyName(const std::string& filePath, const bool withExtension = true)

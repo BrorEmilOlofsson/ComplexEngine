@@ -7,8 +7,8 @@
 #include <string>
 #include <span>
 
-#include <External/DirectXTK/SpriteBatch.h>
-#include <External/DirectXTK/SpriteFont.h>
+#include <SpriteBatch.h>
+#include <SpriteFont.h>
 
 #include <d3d11.h>
 

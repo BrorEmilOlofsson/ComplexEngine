@@ -8,8 +8,8 @@
 
 #ifdef _WIN32
 
-#include <External/DirectXTK/CommonStates.h>
-#include <External/DirectXTK/SpriteBatch.h>
+#include <CommonStates.h>
+#include <SpriteBatch.h>
 
 namespace CLX
 {

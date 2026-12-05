@@ -8,7 +8,7 @@ namespace CLX
 	{
         constexpr static std::size_t Size = sizeof...(Ts);
 
-		template<std::size_t I>
+		template<std::size_t SplitIndex>
 		struct Split
 		{
 			template<std::size_t Find, std::size_t I, typename T, typename... Args>
@@ -26,7 +26,7 @@ namespace CLX
 				using TypeList = std::conditional_t<I == Find, TypeList<T, Args...>, SplitRightImpl<Find, I + 1, Args...>>;
 			};
 
-			using Right = typename SplitRightImpl<I, 0, Ts...>::TypeList;
+			using Right = typename SplitRightImpl<SplitIndex, 0, Ts...>::TypeList;
 
 
 		};
