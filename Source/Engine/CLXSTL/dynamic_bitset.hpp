@@ -20,37 +20,37 @@ namespace clxstd
 
         constexpr dynamic_bitset() = default;
 
-        [[nodiscard]] constexpr static dynamic_bitset FromRange(range_of<bool> auto&& range)
+        [[nodiscard]] constexpr static dynamic_bitset from_range(range_of<bool> auto&& range)
         {
             return dynamic_bitset(range | std::ranges::to<std::vector<bool>>());
         }
 
-        [[nodiscard]] constexpr static dynamic_bitset FromSize(size_t size, bool defaultValue = false)
+        [[nodiscard]] constexpr static dynamic_bitset from_size(size_t size, bool defaultValue = false)
         {
             return dynamic_bitset(std::vector<bool>(size, defaultValue));
         }
 
-        [[nodiscard]] constexpr bool IsEmpty() const
+        [[nodiscard]] constexpr bool empty() const
         {
             return mBits.empty();
         }
 
-        [[nodiscard]] constexpr size_t Count() const
+        [[nodiscard]] constexpr size_t size() const
         {
             return mBits.size();
         }
 
-        [[nodiscard]] constexpr bool All() const
+        [[nodiscard]] constexpr bool all() const
         {
             return std::ranges::all_of(mBits, [](bool bit) { return bit; });
         }
 
-        [[nodiscard]] constexpr bool Any() const
+        [[nodiscard]] constexpr bool any() const
         {
             return std::ranges::any_of(mBits, [](bool bit) { return bit; });
         }
 
-        [[nodiscard]] constexpr bool None() const
+        [[nodiscard]] constexpr bool none() const
         {
             return std::ranges::none_of(mBits, [](bool bit) { return bit; });
         }
@@ -84,8 +84,8 @@ namespace clxstd
 
     constexpr dynamic_bitset& operator&=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
-        ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for AND operation.");
-        for (size_t i = 0; i < lhs.Count(); ++i)
+        ASSERT(lhs.size() == rhs.size(), "Bitsets must be of the same size for AND operation.");
+        for (size_t i = 0; i < lhs.size(); ++i)
         {
             lhs[i] = lhs[i] && rhs[i];
         }
@@ -100,8 +100,8 @@ namespace clxstd
 
     constexpr dynamic_bitset& operator|=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
-        ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for OR operation.");
-        for (size_t i = 0; i < lhs.Count(); ++i)
+        ASSERT(lhs.size() == rhs.size(), "Bitsets must be of the same size for OR operation.");
+        for (size_t i = 0; i < lhs.size(); ++i)
         {
             lhs[i] = lhs[i] || rhs[i];
         }
@@ -116,8 +116,8 @@ namespace clxstd
 
     constexpr dynamic_bitset& operator^=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
-        ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for XOR operation.");
-        for (size_t i = 0; i < lhs.Count(); ++i)
+        ASSERT(lhs.size() == rhs.size(), "Bitsets must be of the same size for XOR operation.");
+        for (size_t i = 0; i < lhs.size(); ++i)
         {
             lhs[i] = lhs[i] != rhs[i];
         }
@@ -132,7 +132,7 @@ namespace clxstd
 
     [[nodiscard]] constexpr dynamic_bitset operator~(dynamic_bitset bitset)
     {
-        for (size_t i = 0; i < bitset.Count(); ++i)
+        for (size_t i = 0; i < bitset.size(); ++i)
         {
             bitset[i] = !bitset[i];
         }

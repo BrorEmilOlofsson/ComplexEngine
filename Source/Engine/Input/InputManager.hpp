@@ -9,102 +9,101 @@
 
 namespace CLX
 {
-	enum class eInputTriggerType
-	{
-		Pressed,
-		Released,
-		Held
-	};
+    enum class eInputTriggerType
+    {
+        Pressed,
+        Released,
+        Held
+    };
 
-	template<>
-	struct EnumCount<eInputTriggerType> : std::integral_constant<std::size_t, 3> {};
+    class InputTrigger
+    {
+    public:
+        eInputKey key = eInputKey::A;
+        eInputTriggerType triggerType = eInputTriggerType::Pressed;
+    };
 
-	class InputTrigger
-	{
-	public:
-		eInputKey key = eInputKey::A;
-		eInputTriggerType triggerType = eInputTriggerType::Pressed;
-	};
-
-	[[nodiscard]] constexpr bool operator==(const InputTrigger& a, const InputTrigger& b) noexcept
-	{
-		return a.key == b.key && a.triggerType == b.triggerType;
-	}
+    [[nodiscard]] constexpr bool operator==(const InputTrigger& a, const InputTrigger& b) noexcept
+    {
+        return a.key == b.key && a.triggerType == b.triggerType;
+    }
 }
+
+template<>
+struct clxstd::enum_count<CLX::eInputTriggerType> : std::integral_constant<std::size_t, 3> {};
 
 template<>
 struct std::hash<CLX::InputTrigger>
 {
-	std::size_t operator()(const CLX::InputTrigger& inputTrigger) const
-	{
-		return static_cast<std::underlying_type_t<CLX::eInputTriggerType>>(inputTrigger.triggerType) +
-			static_cast<std::underlying_type_t<CLX::eInputKey>>(inputTrigger.key) * CLX::EnumCount<CLX::eInputTriggerType>::value;
-	}
+    std::size_t operator()(const CLX::InputTrigger& inputTrigger) const
+    {
+        return static_cast<std::underlying_type_t<CLX::eInputTriggerType>>(inputTrigger.triggerType) +
+            static_cast<std::underlying_type_t<CLX::eInputKey>>(inputTrigger.key) * clxstd::enum_count<CLX::eInputTriggerType>::value;
+    }
 };
 
 namespace CLX
 {
 
-	class InputResponse
-	{
-	public:
+    class InputResponse
+    {
+    public:
 
-		InputResponse() = default;
+        InputResponse() = default;
 
-		bool IsTriggered() const
-		{
-			return mIsTriggered;
-		}
+        bool IsTriggered() const
+        {
+            return mIsTriggered;
+        }
 
-		void SetIsTriggered(bool isTriggered)
-		{
-			mIsTriggered = isTriggered;
-		}
+        void SetIsTriggered(bool isTriggered)
+        {
+            mIsTriggered = isTriggered;
+        }
 
-	private:
+    private:
 
-		bool mIsTriggered = false;
-	};
-
-
-	class InputResponseHandle
-	{
-	public:
-
-		InputResponseHandle() = default;
-
-		explicit InputResponseHandle(std::shared_ptr<InputResponse> response)
-			: mInputResponse(response)
-		{
-		}
+        bool mIsTriggered = false;
+    };
 
 
-		[[nodiscard]] operator bool() const
-		{
-			return !mInputResponse.expired() && mInputResponse.lock()->IsTriggered();
-		}
+    class InputResponseHandle
+    {
+    public:
 
-	private:
+        InputResponseHandle() = default;
 
-		std::weak_ptr<InputResponse> mInputResponse;
-	};
+        explicit InputResponseHandle(std::shared_ptr<InputResponse> response)
+            : mInputResponse(response)
+        {}
 
 
+        [[nodiscard]] operator bool() const
+        {
+            return !mInputResponse.expired() && mInputResponse.lock()->IsTriggered();
+        }
 
-	class InputManager final
-	{
-	public:
+    private:
 
-		InputManager() = default;
+        std::weak_ptr<InputResponse> mInputResponse;
+    };
 
 
 
-		void Update(const InputState& inputState);
+    class InputManager final
+    {
+    public:
 
-		InputResponseHandle CreateInputResponse(eInputKey key, eInputTriggerType triggerType);
+        InputManager() = default;
 
-	private:
 
-		std::unordered_map<InputTrigger, std::vector<std::shared_ptr<InputResponse>>> mInputResponses;
-	};
+
+        void Update(const InputState& inputState);
+
+        InputResponseHandle CreateInputResponse(eInputKey key, eInputTriggerType triggerType);
+
+    private:
+
+        std::unordered_map<InputTrigger, std::vector<std::shared_ptr<InputResponse>>> mInputResponses;
+    };
 }

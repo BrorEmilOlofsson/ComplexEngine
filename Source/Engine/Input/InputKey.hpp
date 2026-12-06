@@ -1,5 +1,8 @@
 #pragma once
-#include "Engine/Utility/EnumUtility.hpp"
+#include <cstdint>
+#include <string_view>
+#include <type_traits>
+#include "Engine/CLXSTL/enum_utility.hpp"
 
 namespace CLX
 {
@@ -124,9 +127,6 @@ namespace CLX
         Menu = 0x5D,
     };
 
-    template<>
-    struct EnumCount<eInputKey> : std::integral_constant<std::size_t, 256> {};
-
     constexpr std::string_view ToString(const eInputKey key)
     {
         switch (key)
@@ -245,3 +245,6 @@ namespace CLX
         }
     }
 }
+
+template<>
+struct clxstd::enum_count<CLX::eInputKey> : std::integral_constant<std::size_t, 256> {};

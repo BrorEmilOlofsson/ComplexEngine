@@ -2,9 +2,9 @@
 #include <string>
 #include <type_traits>
 
-#include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
+#include "Engine/CLXSTL/fundamental_function_definitions.hpp"
 
-using namespace CLX;
+using namespace clxstd;
 
 struct TrivialType
 {
@@ -27,22 +27,11 @@ TEST_CASE("Inplace construct function")
         {
             std::byte bytes[sizeof(TrivialType)]{};
             void* firstByte = &bytes[0];
-            f(firstByte, nullptr);
+            f(firstByte);
 
             TrivialType& s = *static_cast<TrivialType*>(firstByte);
 
             REQUIRE(s.value == 2);
-        }
-
-        {
-            std::byte bytes[sizeof(TrivialType)]{};
-            void* firstByte = &bytes[0];
-            TrivialType defaultValue{ 12 };
-            f(firstByte, &defaultValue);
-
-            TrivialType& s = *static_cast<TrivialType*>(firstByte);
-
-            REQUIRE(s.value == 12);
         }
     }
 
@@ -55,22 +44,11 @@ TEST_CASE("Inplace construct function")
         {
             std::byte bytes[sizeof(NonTrivialType)]{};
             void* firstByte = &bytes[0];
-            f(firstByte, nullptr);
+            f(firstByte);
 
             NonTrivialType& s = *static_cast<NonTrivialType*>(firstByte);
 
             REQUIRE(s.value == "HelloThereStringStringStringStringStringStringString");
-        }
-
-        {
-            std::byte bytes[sizeof(NonTrivialType)]{};
-            void* firstByte = &bytes[0];
-            NonTrivialType defaultValue{ "HelloThereStringStringStringStringStringStringString2" };
-            f(firstByte, &defaultValue);
-
-            NonTrivialType& s = *static_cast<NonTrivialType*>(firstByte);
-
-            REQUIRE(s.value == "HelloThereStringStringStringStringStringStringString2");
         }
     }
 }

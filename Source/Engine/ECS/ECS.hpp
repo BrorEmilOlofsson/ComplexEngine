@@ -1304,7 +1304,7 @@ public:
         ECSRegisterComponentHelper::ComponentPoolID<T> = mCurrentID;
         mCurrentID++;
 
-        if (HasFlag(traits, eECSComponentTrait::Default))
+        if (clxstd::has_flag(traits, eECSComponentTrait::Default))
         {
             mDefaultComponentTypeIndices.push_back(std::type_index(typeid(T)));
         }

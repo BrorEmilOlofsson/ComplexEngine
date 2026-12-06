@@ -16,7 +16,7 @@
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Utility/Blackboard.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
-#include "Engine/Utility/EnumUtility.hpp"
+#include "Engine/CLXSTL/enum_utility.hpp"
 #include "Engine/Reflection/ViewAndEditResult.hpp"
 #include "Engine/Asset/AssetTypes/AssetTypes.hpp"
 #include "Engine/Graphics/Light/PointLight.hpp"
@@ -271,7 +271,7 @@ namespace CLX
 		std::string_view currentName = ToString(value);
 		if (ImGui::BeginCombo(variableName.c_str(), std::string(currentName).c_str()))
 		{
-			constexpr std::size_t enumCount = EnumCount<T>::value;
+			constexpr std::size_t enumCount = clxstd::enum_count<T>::value;
 			for (size_t i = 0; i < enumCount; i++)
 			{
 				const T v = static_cast<T>(i);

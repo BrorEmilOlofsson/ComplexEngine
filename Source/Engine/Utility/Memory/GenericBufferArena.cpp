@@ -4,7 +4,7 @@
 namespace CLX
 {
 
-	MemoryObject::MemoryObject(void* const dataPtr, const DestroyFunction destroyFunction, CopyConstructFunction copyConstructFunction, [[maybe_unused]] const std::type_index type)
+	MemoryObject::MemoryObject(void* const dataPtr, const clxstd::DestroyFunction destroyFunction, clxstd::CopyConstructFunction copyConstructFunction, [[maybe_unused]] const std::type_index type)
 		: mDataPtr(dataPtr)
         , mRelease(destroyFunction)
         , mCopyConstruct(copyConstructFunction)

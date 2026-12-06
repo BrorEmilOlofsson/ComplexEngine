@@ -728,7 +728,7 @@ TEST_CASE("ECSNew::CreateEntity")
         REQUIRE(entityID.id == 0);
         REQUIRE(entityID.generation == 0);
         const auto& entityData = ecs.GetEntityData(entityID);
-        REQUIRE(entityData.mask.None()); // No components added
+        REQUIRE(entityData.mask.none()); // No components added
         REQUIRE(entityData.generation == 0);
         REQUIRE(entityData.isActive == true);
     }
@@ -740,11 +740,11 @@ TEST_CASE("ECSNew::CreateEntity")
         REQUIRE(entityID1.id == 0);
         REQUIRE(entityID1.generation == 0);
         const auto& entityData1 = ecs.GetEntityData(entityID1);
-        REQUIRE(entityData1.mask.None()); // No components added
+        REQUIRE(entityData1.mask.none()); // No components added
         REQUIRE(entityData1.generation == 0);
         REQUIRE(entityData1.isActive == true);
         const auto& entityData2 = ecs.GetEntityData(entityID2);
-        REQUIRE(entityData2.mask.None()); // No components added
+        REQUIRE(entityData2.mask.none()); // No components added
         REQUIRE(entityData2.generation == 0);
         REQUIRE(entityData2.isActive == true);
     }

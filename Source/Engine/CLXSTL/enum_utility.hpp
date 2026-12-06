@@ -1,96 +1,97 @@
 #pragma once
 #include <type_traits>
-#include <string_view>
+#include <ranges>
 
-namespace CLX
+namespace clxstd
 {
 
     template<typename T>
-    struct EnumCount;
+    struct enum_count;
 
     template<typename T> requires std::is_enum_v<T>
-    struct EnumIteratorValue
+    struct enum_iterator_value
     {
         std::size_t index = 0;
         T value = static_cast<T>(0);
     };
 
-    template<typename T, typename Func> requires std::is_enum_v<T>
-    constexpr void ForEachEnum(Func&& func)
+    template<typename T>
+    struct is_enum_bitfield : std::false_type {};
+
+    template<typename T>
+    constexpr bool is_enum_bitfield_v = is_enum_bitfield<T>::value;
+
+    template<typename T>
+    concept enum_bitmaskable = std::is_enum_v<T> && std::is_unsigned_v<std::underlying_type_t<T>> && is_enum_bitfield_v<T>;
+
+    template<typename T> requires std::is_enum_v<T>&& std::is_unsigned_v<std::underlying_type_t<T>> && (!is_enum_bitfield_v<T>)
+    constexpr auto enum_view()
     {
-        for (size_t i = 0; i < EnumCount<T>::value; i++)
-        {
-            const T enumValue = static_cast<T>(i);
-            func(EnumIteratorValue{ i, enumValue });
-        }
+        constexpr std::size_t count = enum_count<T>::value;
+        return std::views::iota(static_cast<std::size_t>(0), count)
+            | std::views::transform([](std::size_t index) -> enum_iterator_value<T>
+                {
+                    return enum_iterator_value<T>{ index, static_cast<T>(index) };
+                });
     }
 
-    template<typename T>
-    struct IsEnumBitfield : std::false_type {};
-
-    template<typename T>
-    constexpr bool IsEnumBitfieldV = IsEnumBitfield<T>::value;
-
-    template<typename T>
-    concept EnumMaskable = std::is_enum_v<T> && std::is_unsigned_v<std::underlying_type_t<T>> && IsEnumBitfieldV<T>;
-
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     [[nodiscard]] constexpr T operator|(const T lhs, const T rhs) noexcept
     {
         using UnderlyingType = std::underlying_type_t<T>;
         return static_cast<T>(static_cast<UnderlyingType>(lhs) | static_cast<UnderlyingType>(rhs));
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     [[nodiscard]] constexpr T operator&(const T lhs, const T rhs) noexcept
     {
         using UnderlyingType = std::underlying_type_t<T>;
         return static_cast<T>(static_cast<UnderlyingType>(lhs) & static_cast<UnderlyingType>(rhs));
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     [[nodiscard]] constexpr T operator^(const T lhs, const T rhs) noexcept
     {
         using UnderlyingType = std::underlying_type_t<T>;
         return static_cast<T>(static_cast<UnderlyingType>(lhs) ^ static_cast<UnderlyingType>(rhs));
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     [[nodiscard]] constexpr T operator~(const T value) noexcept
     {
         using UnderlyingType = std::underlying_type_t<T>;
         return static_cast<T>(~static_cast<UnderlyingType>(value));
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     constexpr T& operator|=(T& lhs, const T rhs) noexcept
     {
         lhs = lhs | rhs;
         return lhs;
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     constexpr T& operator&=(T& lhs, const T rhs) noexcept
     {
         lhs = lhs & rhs;
         return lhs;
     }
 
-    template<EnumMaskable T>
+    template<enum_bitmaskable T>
     constexpr T& operator^=(T& lhs, const T rhs) noexcept
     {
         lhs = lhs ^ rhs;
         return lhs;
     }
 
-    template<EnumMaskable T>
-    [[nodiscard]] constexpr bool HasAnyFlag(const T value, const T flag) noexcept
+    template<enum_bitmaskable T>
+    [[nodiscard]] constexpr bool has_any_flag(const T value, const T flag) noexcept
     {
         return (value & flag) != static_cast<T>(0);
     }
 
-    template<EnumMaskable T>
-    [[nodiscard]] constexpr bool HasFlag(const T value, const T flag) noexcept
+    template<enum_bitmaskable T>
+    [[nodiscard]] constexpr bool has_flag(const T value, const T flag) noexcept
     {
         return (value & flag) == flag;
     }

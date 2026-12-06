@@ -9,7 +9,7 @@
 #include <typeinfo>
 #include <type_traits>
 #include "EntityID.hpp"
-#include "Engine/Utility/ByteOffset.hpp"
+#include "Engine/CLXSTL/byte_offset.hpp"
 #include "Engine/Utility/Assert.hpp"
 
 namespace CLX
@@ -378,7 +378,7 @@ namespace CLX
             ComponentIterator(void* beginPtr, size_t componentCount, size_t componentSize)
                 : mStartPtr(beginPtr)
                 , mCurrentPtr(beginPtr)
-                , mEndPtr(beginPtr + ByteOffset{ componentCount * componentSize })
+                , mEndPtr(beginPtr + clxstd::byte_offset{ componentCount * componentSize })
                 , mComponentSize(componentSize)
             {}
 
@@ -389,7 +389,7 @@ namespace CLX
 
             ComponentIterator& operator++()
             {
-                mCurrentPtr += ByteOffset{ mComponentSize };
+                mCurrentPtr += clxstd::byte_offset{ mComponentSize };
                 return *this;
             }
 

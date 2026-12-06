@@ -1830,7 +1830,7 @@ namespace CLX
         std::vector<EditorAction> actions;
         if (ImGui::BeginPopup("Component Options"))
         {
-            ImGui::BeginDisabled(HasAnyFlag(data.ecs.GetRegistry().GetComponentType(data.componentTypeID.typeIndex).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd));
+            ImGui::BeginDisabled(clxstd::has_any_flag(data.ecs.GetRegistry().GetComponentType(data.componentTypeID.typeIndex).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd));
             if (ImGui::MenuItem("Remove"))
             {
                 actions.push_back(CreateRemoveComponentAction(data.ecs, data.entityID, data.componentTypeID, data.dataTypeRegistry, data.blackboard));
@@ -2124,7 +2124,7 @@ namespace CLX
         auto shouldShowComponent = [&ecs, entityID](const DataType& dataType)
             {
                 return dataType.isComponent
-                    && !HasAnyFlag(ecs.GetRegistry().GetComponentType(dataType.type).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd)
+                    && !clxstd::has_any_flag(ecs.GetRegistry().GetComponentType(dataType.type).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd)
                     && !ecs.HasComponent(entityID, dataType.type);
             };
 
@@ -2544,15 +2544,15 @@ namespace CLX
             const Transform newTransform = result.value();
             const Transform localTransform = GetEntityLocalTransform(ecs, selectedEntityID, newTransform);
 
-            if (HasAnyFlag(transformOperation, eTransformOperation::Translate))
+            if (clxstd::has_any_flag(transformOperation, eTransformOperation::Translate))
             {
                 transformComponent->transform.SetPosition(localTransform.GetPosition());
             }
-            else if (HasAnyFlag(transformOperation, eTransformOperation::Rotate))
+            else if (clxstd::has_any_flag(transformOperation, eTransformOperation::Rotate))
             {
                 transformComponent->transform.SetMatrix(localTransform.GetMatrix());
             }
-            else if (HasAnyFlag(transformOperation, eTransformOperation::Scale))
+            else if (clxstd::has_any_flag(transformOperation, eTransformOperation::Scale))
             {
                 transformComponent->transform.SetScale(localTransform.GetScale());
             }
@@ -2634,13 +2634,11 @@ namespace CLX
                 const DataType* memberDataType = dataTypeRegistry.Find(member.dataTypeID);
                 ImGui::Text("%s", memberDataType->name.c_str());
                 ImGui::TableSetColumnIndex(2);
-                auto& offset = std::get<ByteOffset>(member.memberType);
+                auto& offset = std::get<clxstd::byte_offset>(member.memberType);
                 ImGui::Text("Offset: %zu bytes", offset.value);
             }
 
             ImGui::EndTable();
-
-
         }
 
         ImGui::End();

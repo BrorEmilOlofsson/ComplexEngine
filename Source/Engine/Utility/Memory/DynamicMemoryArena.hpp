@@ -4,7 +4,7 @@
 #include <cassert>
 #include <limits>
 
-#include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
+#include "Engine/CLXSTL/fundamental_function_definitions.hpp"
 
 namespace CLX
 {
@@ -74,8 +74,8 @@ namespace CLX
 		struct MemoryObject
 		{
 			DynamicMemoryArenaHandle handle;
-			DestroyFunction destroy = nullptr;
-			CopyAssignFunction copyAssign = nullptr;
+			clxstd::DestroyFunction destroy = nullptr;
+			clxstd::CopyAssignFunction copyAssign = nullptr;
 #ifdef _DEBUG
 			std::type_index type;
 #endif
@@ -96,7 +96,7 @@ namespace CLX
 		template<typename T, typename... Args>
 		[[nodiscard]] DynamicMemoryArenaHandle Allocate(Args&&... args);
 
-		[[nodiscard]] DynamicMemoryArenaHandle AllocateUnsafe(size_t size, InplaceConstructFunction inplaceAllocateFunction, DestroyFunction destructFunction, CopyAssignFunction copyAssignFunction, std::type_index type);
+		[[nodiscard]] DynamicMemoryArenaHandle AllocateUnsafe(size_t size, clxstd::InplaceConstructFunction inplaceAllocateFunction, clxstd::DestroyFunction destructFunction, clxstd::CopyAssignFunction copyAssignFunction, std::type_index type);
 
 		template<typename T>
 		[[nodiscard]] T& At(DynamicMemoryArenaHandle handle);

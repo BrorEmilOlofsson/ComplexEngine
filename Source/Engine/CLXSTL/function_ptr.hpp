@@ -1,21 +1,21 @@
 #pragma once
 #include <utility>
 
-namespace CLX
+namespace clxstd
 {
 
     template<typename, typename...>
-    class FunctionPtrWrapper;
+    class function_ptr;
 
     template<typename Tag, typename Ret, typename... Args>
-    class FunctionPtrWrapper<Ret(Args...), Tag> final
+    class function_ptr<Ret(Args...), Tag> final
     {
-        using FunctionType = Ret(Args...);
+        using function_type = Ret(Args...);
     public:
 
-        constexpr FunctionPtrWrapper() = default;
+        constexpr function_ptr() = default;
 
-        constexpr FunctionPtrWrapper(FunctionType* functionPtr)
+        constexpr function_ptr(function_type* functionPtr)
             : mFunctionPtr(functionPtr)
         {}
 
@@ -31,6 +31,6 @@ namespace CLX
 
     private:
 
-        FunctionType* mFunctionPtr = nullptr;
+        function_type* mFunctionPtr = nullptr;
     };
 }

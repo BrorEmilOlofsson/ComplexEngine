@@ -72,7 +72,7 @@ namespace CLX
         nlohmann::json SaveDataJSON(const DataType& dataType, const void* dataPtr, const Blackboard& blackboard) const;
         nlohmann::json SaveDataJSON(DataTypeID dataTypeID, const void* dataPtr, const Blackboard& blackboard) const;
 
-        void InplaceAllocateData(DataTypeID dataTypeID, void* destinationPtr, const void* defaultValuePtr = nullptr) const;
+        void InplaceAllocateData(DataTypeID dataTypeID, void* destinationPtr) const;
         void CopyConstructData(DataTypeID dataTypeID, void* destinationPtr, const void* sourcePtr) const;
         void CopyAssignData(DataTypeID dataTypeID, void* destinationPtr, const void* sourcePtr) const;
         void MoveConstructData(DataTypeID dataTypeID, void* destinationPtr, void* sourcePtr) const;
@@ -85,9 +85,9 @@ namespace CLX
         void FromAny(DataTypeID dataTypeID, void* dataPtr, const std::any& any) const;
 
         [[nodiscard]] size_t GetDataTypeSize(DataTypeID dataTypeID) const;
-        [[nodiscard]] InplaceConstructFunction GetInplaceConstructFunction(DataTypeID dataTypeID) const;
-        [[nodiscard]] DestroyFunction GetDestroyFunction(DataTypeID dataTypeID) const;
-        [[nodiscard]] CopyAssignFunction GetCopyAssignFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::InplaceConstructFunction GetInplaceConstructFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::DestroyFunction GetDestroyFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::CopyAssignFunction GetCopyAssignFunction(DataTypeID dataTypeID) const;
 
         [[nodiscard]] DataType* Find(DataTypeID dataTypeID);
         [[nodiscard]] const DataType* Find(DataTypeID dataTypeID) const;
@@ -174,34 +174,34 @@ namespace CLX
             containingValueDataTypeID = GetDataTypeID<typename T::value_type>();
         }
 
-        EqualsFunction equalsFunction;
+        clxstd::EqualsFunction equalsFunction;
         if constexpr (IsVector<T>)
         {
             using ValueType = typename T::value_type;
             if constexpr (std::equality_comparable<ValueType>)
             {
-                equalsFunction = CreateEqualsFunction<T>();
+                equalsFunction = clxstd::CreateEqualsFunction<T>();
             }
         }
         else if constexpr (std::equality_comparable<T>)
         {
-            equalsFunction = CreateEqualsFunction<T>();
+            equalsFunction = clxstd::CreateEqualsFunction<T>();
         }
 
         DataType dataType
         {
             .name = std::move(name),
             .prettyName = std::move(prettyName),
-            .inplaceConstruct = CreateInplaceConstructFunction<T>(),
-            .destroy = CreateDestroyFunction<T>(),
-            .copyConstruct = CreateCopyConstructFunction<T>(),
-            .copyAssign = CreateCopyAssignFunction<T>(),
-            .moveConstruct = CreateMoveConstructFunction<T>(),
-            .moveAssign = CreateMoveAssignFunction<T>(),
-            .swap = CreateSwapFunction<T>(),
+            .inplaceConstruct = clxstd::CreateInplaceConstructFunction<T>(),
+            .destroy = clxstd::CreateDestroyFunction<T>(),
+            .copyConstruct = clxstd::CreateCopyConstructFunction<T>(),
+            .copyAssign = clxstd::CreateCopyAssignFunction<T>(),
+            .moveConstruct = clxstd::CreateMoveConstructFunction<T>(),
+            .moveAssign = clxstd::CreateMoveAssignFunction<T>(),
+            .swap = clxstd::CreateSwapFunction<T>(),
             .equals = equalsFunction,
-            .toAny = CreateToAnyFunction<T>(),
-            .fromAny = CreateFromAnyFunction<T>(),
+            .toAny = clxstd::CreateToAnyFunction<T>(),
+            .fromAny = clxstd::CreateFromAnyFunction<T>(),
             .size = sizeof(T),
             .alignment = alignof(T),
             .type = std::type_index(typeInfo),
@@ -268,7 +268,7 @@ namespace CLX
         {
             .name = variableName,
             .dataTypeID = GetDataTypeID<MemberType>(),
-            .memberType = GetByteOffset(variable),
+            .memberType = clxstd::get_byte_offset(variable),
             .shouldExpose = memberMetaData.shouldExpose,
             .canEdit = memberMetaData.canEdit,
             .minValue = memberMetaData.minValue,

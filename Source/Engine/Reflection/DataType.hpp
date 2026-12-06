@@ -11,7 +11,7 @@
 #include "Engine/Reflection/MemberVariable.hpp"
 #include "Engine/Reflection/ViewAndEditResult.hpp"
 #include "Engine/Utility/Blackboard.hpp"
-#include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
+#include "Engine/CLXSTL/fundamental_function_definitions.hpp"
 
 namespace CLX
 {
@@ -27,16 +27,16 @@ namespace CLX
         nlohmann::json(*toJSON)(const void* dataPtr, const Blackboard& blackboard) = nullptr;
         void(*fromJSON)(void* dataPtr, const nlohmann::json& json, const Blackboard& blackboard) = nullptr;
 
-        InplaceConstructFunction inplaceConstruct;
-        DestroyFunction destroy;
-        CopyConstructFunction copyConstruct;
-        CopyAssignFunction copyAssign;
-        MoveConstructFunction moveConstruct;
-        MoveAssignFunction moveAssign;
-        SwapFunction swap;
-        EqualsFunction equals;
-        ToAnyFunction toAny;
-        FromAnyFunction fromAny;
+        clxstd::InplaceConstructFunction inplaceConstruct;
+        clxstd::DestroyFunction destroy;
+        clxstd::CopyConstructFunction copyConstruct;
+        clxstd::CopyAssignFunction copyAssign;
+        clxstd::MoveConstructFunction moveConstruct;
+        clxstd::MoveAssignFunction moveAssign;
+        clxstd::SwapFunction swap;
+        clxstd::EqualsFunction equals;
+        clxstd::ToAnyFunction toAny;
+        clxstd::FromAnyFunction fromAny;
 
         std::size_t size = std::numeric_limits<std::size_t>::max();
         std::size_t alignment = std::numeric_limits<std::size_t>::max();

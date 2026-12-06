@@ -1,10 +1,10 @@
 #include <External/Catch2/catch_amalgamated.hpp>
 
-#include "Engine/Utility/BufferQueue.hpp"
+#include "Engine/CLXSTL/buffered_queue.hpp"
 #include "Engine/Utility/Random.hpp"
 #include <queue>
 
-using namespace CLX;
+using namespace clxstd;
 
 TEST_CASE("BufferQueue push and size", "[BufferQueue]")
 {

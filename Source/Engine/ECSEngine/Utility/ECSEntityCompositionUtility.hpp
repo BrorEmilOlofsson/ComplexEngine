@@ -40,7 +40,7 @@ namespace CLX
 
             auto memberPair = membersFiltered | std::views::transform([&dataTypeRegistry, &componentPtr](const DataTypeMemberVariable& member)
                 {
-                    return std::pair<std::type_index, void*>{ dataTypeRegistry.Find(member.dataTypeID)->type, componentPtr + std::get<ByteOffset>(member.memberType) };
+                    return std::pair<std::type_index, void*>{ dataTypeRegistry.Find(member.dataTypeID)->type, componentPtr + std::get<clxstd::byte_offset>(member.memberType) };
                 })
                 | std::ranges::to<std::vector>();
 

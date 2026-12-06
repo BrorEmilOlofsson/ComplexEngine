@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <type_traits>
-#include "Engine/Utility/EnumUtility.hpp"
+#include "Engine/CLXSTL/enum_utility.hpp"
 
 namespace CLX
 {
@@ -23,7 +23,8 @@ namespace CLX
         All = Translate | Rotate | Scale
     };
 
-    template<>
-    struct IsEnumBitfield<eTransformOperation> : std::true_type
-    {};
 }
+
+template<>
+struct clxstd::is_enum_bitfield<CLX::eTransformOperation> : std::true_type
+{};

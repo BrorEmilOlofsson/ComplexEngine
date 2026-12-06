@@ -10,9 +10,9 @@
 #include "ComponentPoolNew.hpp"
 #include "EntityID.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
-#include "Engine/Utility/EnumUtility.hpp"
-#include "Engine/clxstl/dynamic_bitset.hpp"
-#include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
+#include "Engine/CLXSTL/enum_utility.hpp"
+#include "Engine/CLXSTL/dynamic_bitset.hpp"
+#include "Engine/CLXSTL/fundamental_function_definitions.hpp"
 
 namespace CLX
 {
@@ -31,14 +31,17 @@ namespace CLX
         NoManualAdd = 1 << 1
     };
 
-    template<>
-    struct IsEnumBitfield<eECSComponentTraitNew> : std::true_type {};
+}
 
+template<>
+struct clxstd::is_enum_bitfield<CLX::eECSComponentTraitNew> : std::true_type {};
 
+namespace CLX
+{
     struct ECSComponentTypeNew final
     {
         ComponentPoolNew(*createComponentPool)() = nullptr;
-        CopyAssignFunction copyAssign = nullptr;
+        clxstd::CopyAssignFunction copyAssign = nullptr;
         void* (*addComponent)(class ECSNew& ecs, const EntityID entityID, const void* defaultValue) = nullptr;
         void(*removeComponent)(class ECSNew& ecs, const EntityID entityID) = nullptr;
         eECSComponentTraitNew traits = eECSComponentTraitNew::None;
@@ -134,14 +137,14 @@ namespace CLX
         template<typename... Types> requires (sizeof...(Types) > 0)
             [[nodiscard]] clxstd::dynamic_bitset CreateComponentMaskFromTypeList() const
         {
-            clxstd::dynamic_bitset mask = clxstd::dynamic_bitset::FromSize(GetComponentTypes().size(), false);
+            clxstd::dynamic_bitset mask = clxstd::dynamic_bitset::from_size(GetComponentTypes().size(), false);
             ((mask[GetComponentTypeIndex(typeid(Types))] = true), ...);
             return mask;
         }
 
         [[nodiscard]] ComponentMaskNew CreateEmptyComponentMask() const
         {
-            return ComponentMaskNew::FromSize(GetComponentTypes().size(), false);
+            return ComponentMaskNew::from_size(GetComponentTypes().size(), false);
         }
 
         [[nodiscard]] std::vector<std::optional<ComponentPoolNew>> CreateComponentPoolsByComponentMask(const ComponentMaskNew& mask) const

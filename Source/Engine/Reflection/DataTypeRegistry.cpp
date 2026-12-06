@@ -50,9 +50,9 @@ namespace CLX
             }
 
             ImGui::BeginDisabled(!member.canEdit);
-            if (std::holds_alternative<ByteOffset>(member.memberType))
+            if (std::holds_alternative<clxstd::byte_offset>(member.memberType))
             {
-                void* memberDataPtr = dataPtr + std::get<ByteOffset>(member.memberType);
+                void* memberDataPtr = dataPtr + std::get<clxstd::byte_offset>(member.memberType);
                 Blackboard newBlackboard = blackboard;
                 newBlackboard.Insert<Key_VariableName>(member.customName);
                 PropertyPath propertyPath = newBlackboard.Get<Key_CurrentPropertyPath>();
@@ -67,7 +67,7 @@ namespace CLX
                 {
                     viewAndEditResult.isEdited = result.isEdited;
                     viewAndEditResult.dataTypeID = member.dataTypeID;
-                    viewAndEditResult.dataPtr = dataPtr + std::get<ByteOffset>(member.memberType);
+                    viewAndEditResult.dataPtr = dataPtr + std::get<clxstd::byte_offset>(member.memberType);
                     viewAndEditResult.propertyPath = propertyPath;
                     viewAndEditResult.vectorEditOperation = result.vectorEditOperation;
                 }
@@ -116,7 +116,7 @@ namespace CLX
                 continue;
             }
 
-            void* const memberPtr = dataPtr + std::get<ByteOffset>(member.memberType);
+            void* const memberPtr = dataPtr + std::get<clxstd::byte_offset>(member.memberType);
             const nlohmann::json& memberJSON = json[member.name];
             LoadDataJSON(*memberDataType, memberPtr, memberJSON, blackboard);
         }
@@ -150,7 +150,7 @@ namespace CLX
                 continue;
             }
 
-            const void* const memberPtr = dataPtr + std::get<ByteOffset>(member.memberType);
+            const void* const memberPtr = dataPtr + std::get<clxstd::byte_offset>(member.memberType);
             json[member.name] = SaveDataJSON(*memberDataType, memberPtr, blackboard);
         }
 
@@ -168,9 +168,9 @@ namespace CLX
         return SaveDataJSON(*dataType, dataPtr, blackboard);
     }
 
-    void DataTypeRegistry::InplaceAllocateData(DataTypeID dataTypeID, void* dataPtr, const void* defaultValuePtr) const
+    void DataTypeRegistry::InplaceAllocateData(DataTypeID dataTypeID, void* dataPtr) const
     {
-        mDataTypes.at(dataTypeID).inplaceConstruct(dataPtr, defaultValuePtr);
+        mDataTypes.at(dataTypeID).inplaceConstruct(dataPtr);
     }
 
     void DataTypeRegistry::CopyConstructData(DataTypeID dataTypeID, void* destination, const void* source) const
@@ -210,7 +210,7 @@ namespace CLX
         {
             throw std::runtime_error("Data Type is not registered");
         }
-        if (EqualsFunction equalsFunction = dataType->equals)
+        if (clxstd::EqualsFunction equalsFunction = dataType->equals)
         {
             return equalsFunction(dataPtr1, dataPtr2);
         }
@@ -218,8 +218,8 @@ namespace CLX
         for (auto& member : dataType->memberVariables)
         {
             ASSERT(Find(member.dataTypeID) != nullptr, "Member data type is not registered");
-            const void* memberDataPtr1 = dataPtr1 + std::get<ByteOffset>(member.memberType);
-            const void* memberDataPtr2 = dataPtr2 + std::get<ByteOffset>(member.memberType);
+            const void* memberDataPtr1 = dataPtr1 + std::get<clxstd::byte_offset>(member.memberType);
+            const void* memberDataPtr2 = dataPtr2 + std::get<clxstd::byte_offset>(member.memberType);
             if (!EqualsData(member.dataTypeID, memberDataPtr1, memberDataPtr2))
             {
                 return false;
@@ -244,17 +244,17 @@ namespace CLX
         return mDataTypes.at(dataTypeID).size;
     }
 
-    InplaceConstructFunction DataTypeRegistry::GetInplaceConstructFunction(DataTypeID dataTypeID) const
+    clxstd::InplaceConstructFunction DataTypeRegistry::GetInplaceConstructFunction(DataTypeID dataTypeID) const
     {
         return mDataTypes.at(dataTypeID).inplaceConstruct;
     }
 
-    DestroyFunction DataTypeRegistry::GetDestroyFunction(DataTypeID dataTypeID) const
+    clxstd::DestroyFunction DataTypeRegistry::GetDestroyFunction(DataTypeID dataTypeID) const
     {
         return mDataTypes.at(dataTypeID).destroy;
     }
 
-    CopyAssignFunction DataTypeRegistry::GetCopyAssignFunction(DataTypeID dataTypeID) const
+    clxstd::CopyAssignFunction DataTypeRegistry::GetCopyAssignFunction(DataTypeID dataTypeID) const
     {
         return mDataTypes.at(dataTypeID).copyAssign;
     }
@@ -308,7 +308,7 @@ namespace CLX
                 return *result;
             };
 
-        ByteOffset byteOffset{ 0 };
+        clxstd::byte_offset byteOffset{ 0 };
         for (const auto& element : propertyPath.elements)
         {
             if (std::holds_alternative<std::string_view>(element))
@@ -320,7 +320,7 @@ namespace CLX
                     ASSERT(false, "Member not found in data type.");
                 }
 
-                byteOffset += std::get<ByteOffset>(member->memberType);
+                byteOffset += std::get<clxstd::byte_offset>(member->memberType);
                 
             }
             else

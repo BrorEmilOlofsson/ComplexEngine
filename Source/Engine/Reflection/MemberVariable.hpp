@@ -6,7 +6,7 @@
 #include <functional>
 
 #include "Engine/Reflection/DataTypeID.hpp"
-#include "Engine/Utility/ByteOffset.hpp"
+#include "Engine/CLXSTL/byte_offset.hpp"
 
 namespace CLX
 {
@@ -18,7 +18,7 @@ namespace CLX
     };
 
 
-    using MemberType = std::variant<ByteOffset, FunctionMember>;
+    using MemberType = std::variant<clxstd::byte_offset, FunctionMember>;
 
     struct DataTypeMemberVariable final
     {

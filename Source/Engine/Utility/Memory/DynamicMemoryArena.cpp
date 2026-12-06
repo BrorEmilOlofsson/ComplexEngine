@@ -95,7 +95,7 @@ namespace CLX
 		return *this;
 	}
 
-	DynamicMemoryArenaHandle DynamicMemoryArena::AllocateUnsafe(const size_t size, InplaceConstructFunction inplaceAllocateFunction, DestroyFunction destructorFunction, CopyAssignFunction copyAssignFunction, [[maybe_unused]] std::type_index type)
+	DynamicMemoryArenaHandle DynamicMemoryArena::AllocateUnsafe(const size_t size, clxstd::InplaceConstructFunction inplaceAllocateFunction, clxstd::DestroyFunction destructorFunction, clxstd::CopyAssignFunction copyAssignFunction, [[maybe_unused]] std::type_index type)
 	{
 		assert(inplaceAllocateFunction);
 		assert(destructorFunction);
@@ -105,7 +105,7 @@ namespace CLX
 
 		DynamicMemoryArenaHandle memoryHandle{ GetSize() };
 		mSize += size;
-		inplaceAllocateFunction(MemoryAt(memoryHandle), nullptr);
+		inplaceAllocateFunction(MemoryAt(memoryHandle));
 
 		mObjects.push_back(
 			MemoryObject

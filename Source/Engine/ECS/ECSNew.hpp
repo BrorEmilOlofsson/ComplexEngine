@@ -350,7 +350,7 @@ namespace CLX
             return destinationArchetype.pools[componentTypeIndex]->Add<ComponentType>(entityID, std::forward<T>(component));
         }
 
-        if (oldMask.Any())
+        if (oldMask.any())
         {
             // Move components from the old archetype to the new archetype
             auto oldIt = mArchetypes.find(oldMask);
@@ -420,7 +420,7 @@ namespace CLX
 
         sourceArchetype.pools[componentTypeIndex]->RemoveComponent(entityID);
 
-        if (newMask.Any())
+        if (newMask.any())
         {
             auto& newArchetype = ensureArchetypePools(newMask);
             for (size_t componentIndex = 0; componentIndex < sourceArchetype.pools.size(); componentIndex++)
@@ -507,7 +507,7 @@ namespace CLX
                 return ComponentPoolNew::Create<T>();
             };
 
-        componentType.copyAssign = CreateCopyAssignFunction<T>();
+        componentType.copyAssign = clxstd::CreateCopyAssignFunction<T>();
 
         //componentType.addComponent = [](ECS& ecs, const EntityID entityID, const void* defaultValuePtr) -> void*
         //    {
@@ -536,7 +536,7 @@ namespace CLX
         ECSRegisterComponentHelperNew::ComponentPoolID<T> = mCurrentID;
         mCurrentID++;
 
-        if (HasFlag(traits, eECSComponentTraitNew::Default))
+        if (clxstd::has_flag(traits, eECSComponentTraitNew::Default))
         {
             mDefaultComponentTypeIndices.push_back(std::type_index(typeid(T)));
         }

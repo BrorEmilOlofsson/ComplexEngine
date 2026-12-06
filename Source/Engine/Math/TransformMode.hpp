@@ -1,6 +1,8 @@
 #pragma once
+#include <cstdint>
 #include <type_traits>
-#include "Engine/Utility/EnumUtility.hpp"
+#include <string_view>
+#include "Engine/CLXSTL/enum_utility.hpp"
 
 namespace CLX
 {
@@ -25,7 +27,10 @@ namespace CLX
 			break;
 		}
 	}
+}
 
-	template<>
-	struct EnumCount<eTransformMode> : std::integral_constant<std::underlying_type_t<eTransformMode>, 2> {};
+namespace clxstd
+{
+    template<>
+	struct enum_count<CLX::eTransformMode> : std::integral_constant<std::underlying_type_t<CLX::eTransformMode>, 2> {};
 }
