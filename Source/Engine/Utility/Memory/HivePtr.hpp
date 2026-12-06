@@ -1,5 +1,7 @@
 #pragma once
 #include <cstdint>
+#include <type_traits>
+#include <utility>
 
 namespace CLX
 {
@@ -175,9 +177,11 @@ namespace CLX
 
     };
 
-    [[nodiscard]] decltype(auto) make_queen_ptr(auto&&... args)
+    template<typename T>
+    [[nodiscard]] queen_ptr<std::decay_t<T>> make_queen_ptr(T&& value)
     {
-        return queen_ptr<std::decay_t<decltype(args)...>>(new std::decay_t<decltype(args)...>(std::forward<decltype(args)>(args)...));
+        using Object = std::decay_t<T>;
+        return queen_ptr<Object>(new Object(std::forward<T>(value)));
     }
 
     // Weak pointer model

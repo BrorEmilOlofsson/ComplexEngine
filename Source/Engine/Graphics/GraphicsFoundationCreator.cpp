@@ -6,6 +6,7 @@
 #ifdef _WIN32
 #include "Engine/Graphics/DX11/DX11Foundation.hpp"
 #include "Engine/Win/WinOperatingSystem.hpp"
+
 #endif
 
 namespace CLX

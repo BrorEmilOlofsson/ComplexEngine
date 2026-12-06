@@ -182,8 +182,7 @@ namespace CLX
 		const std::size_t dimensionCount = a.GetDimensionCount();
 		ASSERT(dimensionCount == b.GetDimensionCount(), "Dimensions are not the same");
 
-		DynamicVector<T> result;
-		result.SetDimensionCount(dimensionCount);
+		DynamicVector<T> result = DynamicVector<T>::CreateFromDimensionCount(dimensionCount);
 
 		for (std::size_t i = 0; i < dimensionCount; i++)
 		{

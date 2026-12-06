@@ -4,6 +4,9 @@
 
 #include "Engine/Win/WinDefines.hpp"
 
+#include <wrl/client.h>
+#include <d3d11.h>
+
 #include "Engine/Graphics/DX11/Renderer/DX11WireBoxDrawer.hpp"
 #include "Engine/Graphics/DX11/Renderer/DX11LineDrawer.hpp"
 #include "Engine/Graphics/DX11/Renderer/DX11WireSphereDrawer.hpp"
@@ -13,9 +16,6 @@
 #include "Engine/Graphics/ConstantBufferData.hpp"
 #include "Engine/Graphics/RenderState.hpp"
 #include "Engine/Graphics/DX11/DX11RenderContext.hpp"
-
-#include <wrl/client.h>
-#include <d3d11.h>
 
 namespace CLX
 {

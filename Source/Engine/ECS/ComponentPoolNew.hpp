@@ -11,6 +11,7 @@
 #include "EntityID.hpp"
 #include "Engine/Utility/ByteOffset.hpp"
 #include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/sparse_map.hpp"
 
 namespace CLX
 {
@@ -78,85 +79,85 @@ namespace CLX
         }
 
         template<typename T>
-        T& AddComponent(const EntityID entityID)
+        T& Add(const EntityID entityID)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->AddComponent(entityID);
+            void* componentPtr = GetConcept()->Add(entityID);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
         template<typename T>
-        T& AddComponent(const EntityID entityID, const T& defaultValuePtr)
+        T& Add(const EntityID entityID, const T& defaultValuePtr)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->AddComponent(entityID, &defaultValuePtr);
+            void* componentPtr = GetConcept()->Add(entityID, &defaultValuePtr);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
         template<typename T>
-        T& AddComponent(const EntityID entityID, T&& defaultValuePtr)
+        T& Add(const EntityID entityID, T&& defaultValuePtr)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->AddComponentMoved(entityID, &defaultValuePtr);
+            void* componentPtr = GetConcept()->AddMoved(entityID, &defaultValuePtr);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
         template<typename T, typename... Args> requires std::is_default_constructible_v<T>
-        T& AddComponent(const EntityID entityID, Args&&... args)
+        T& Add(const EntityID entityID, Args&&... args)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            return AddComponent(entityID, T{ std::forward<Args>(args)... });
+            return Add(entityID, T{ std::forward<Args>(args)... });
         }
 
-        void* AddComponentMoved(const EntityID entityID, void* defaultValuePtr)
+        void* AddMoved(const EntityID entityID, void* defaultValuePtr)
         {
-            return GetConcept()->AddComponentMoved(entityID, defaultValuePtr);
+            return GetConcept()->AddMoved(entityID, defaultValuePtr);
         }
 
         template<typename T>
-        [[nodiscard]] T* GetComponent(const EntityID entityID)
+        [[nodiscard]] T* Get(const EntityID entityID)
         {
-            ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->GetComponent(entityID);
+            ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::Get: Type mismatch");
+            void* componentPtr = GetConcept()->Get(entityID);
             return reinterpret_cast<T*>(componentPtr);
         }
 
         template<typename T>
-        [[nodiscard]] const T* GetComponent(const EntityID entityID) const
+        [[nodiscard]] const T* Get(const EntityID entityID) const
         {
-            ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            const void* componentPtr = GetConcept()->GetComponent(entityID);
+            ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::Get: Type mismatch");
+            const void* componentPtr = GetConcept()->Get(entityID);
             return reinterpret_cast<const T*>(componentPtr);
         }
 
-        [[nodiscard]] void* GetComponent(const EntityID entityID)
+        [[nodiscard]] void* Get(const EntityID entityID)
         {
-            return GetConcept()->GetComponent(entityID);
+            return GetConcept()->Get(entityID);
         }
 
-        [[nodiscard]] const void* GetComponent(const EntityID entityID) const
+        [[nodiscard]] const void* Get(const EntityID entityID) const
         {
-            return GetConcept()->GetComponent(entityID);
+            return GetConcept()->Get(entityID);
         }
 
-        [[nodiscard]] bool HasComponent(const EntityID entityID) const
+        [[nodiscard]] bool Has(const EntityID entityID) const
         {
-            return GetComponent(entityID) != nullptr;
+            return Get(entityID) != nullptr;
         }
 
-        void RemoveComponent(const EntityID entityID)
+        void Remove(const EntityID entityID)
         {
-            GetConcept()->RemoveComponent(entityID);
+            GetConcept()->Remove(entityID);
         }
 
-        [[nodiscard]] std::size_t GetComponentCount() const
+        [[nodiscard]] std::size_t GetCount() const
         {
-            return GetConcept()->GetComponentCount();
+            return GetConcept()->GetCount();
         }
 
-        void ReserveComponents(size_t size)
+        void Reserve(size_t size)
         {
-            GetConcept()->ReserveComponents(size);
+            GetConcept()->Reserve(size);
         }
 
         template<typename T>
@@ -164,7 +165,7 @@ namespace CLX
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponents: Type mismatch");
             static_assert(std::same_as<ComponentRangeT<T>, std::vector<T>>, "ComponentRangeT<T> must be std::vector<T>");
-            return std::span<T>(reinterpret_cast<T*>(GetConcept()->Data()), GetConcept()->GetComponentCount());
+            return std::span<T>(reinterpret_cast<T*>(GetConcept()->Data()), GetConcept()->GetCount());
         }
 
         template<typename T>
@@ -213,17 +214,29 @@ namespace CLX
         }
 
         template<typename T>
+        [[nodiscard]] static T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<T> components, uint32_t entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID];
+            return components[componentIndex];
+        }
+
+        template<typename T>
+        [[nodiscard]] static const T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<const T> components, uint32_t entityID)
+        {
+            const uint32_t componentIndex = entityIDToComponentIndex[entityID];
+            return components[componentIndex];
+        }
+
+        template<typename T>
         [[nodiscard]] static T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<T> components, EntityID entityID)
         {
-            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
-            return components[componentIndex];
+            return GetComponentUnsafe(entityIDToComponentIndex, components, entityID.id);
         }
 
         template<typename T>
         [[nodiscard]] static const T& GetComponentUnsafe(std::span<const uint32_t> entityIDToComponentIndex, std::span<const T> components, EntityID entityID)
         {
-            const uint32_t componentIndex = entityIDToComponentIndex[entityID.id];
-            return &components[componentIndex];
+            return GetComponentUnsafe(entityIDToComponentIndex, components, entityID.id);
         }
 
         [[nodiscard]] bool IsMovedFrom() const
@@ -245,7 +258,7 @@ namespace CLX
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolSBO::Iterate: Type mismatch");
             auto c = GetConcept();
-            return std::span<T>(reinterpret_cast<T*>(c->Data()), c->GetComponentCount());
+            return std::span<T>(reinterpret_cast<T*>(c->Data()), c->GetCount());
         }
 
     private:
@@ -257,17 +270,17 @@ namespace CLX
             Concept() = default;
             virtual ~Concept() = default;
 
-            virtual void* AddComponent(EntityID entityID) = 0;
-            virtual void* AddComponent(EntityID entityID, const void* defaultValuePtr) = 0;
-            virtual void* AddComponentMoved(EntityID entityID, void* defaultValuePtr) = 0;
-            [[nodiscard]] virtual void* GetComponent(EntityID entityID) = 0;
-            [[nodiscard]] virtual const void* GetComponent(EntityID entityID) const = 0;
-            virtual void RemoveComponent(const EntityID entityID) = 0;
-            virtual void ReserveComponents(const size_t size) = 0;
+            virtual void* Add(EntityID entityID) = 0;
+            virtual void* Add(EntityID entityID, const void* defaultValuePtr) = 0;
+            virtual void* AddMoved(EntityID entityID, void* defaultValuePtr) = 0;
+            [[nodiscard]] virtual void* Get(EntityID entityID) = 0;
+            [[nodiscard]] virtual const void* Get(EntityID entityID) const = 0;
+            virtual void Remove(const EntityID entityID) = 0;
+            virtual void Reserve(const size_t size) = 0;
             [[nodiscard]] virtual void* Data() = 0;
             [[nodiscard]] virtual const void* Data() const = 0;
-            [[nodiscard]] virtual size_t GetComponentSize() const = 0;
-            [[nodiscard]] virtual size_t GetComponentCount() const = 0;
+            [[nodiscard]] virtual size_t GetSize() const = 0;
+            [[nodiscard]] virtual size_t GetCount() const = 0;
             [[nodiscard]] virtual const void* GetComponentRangePtr() const = 0;
             [[nodiscard]] virtual const std::vector<uint32_t>& GetEntityIDsToComponentIndexList() const = 0;
             [[nodiscard]] virtual const std::vector<EntityID>& GetComponentIndexToEntityIDList() const = 0;
@@ -285,82 +298,56 @@ namespace CLX
 
             Model() = default;
 
-            void* AddComponent(const EntityID entityID) override
+            void* Add(const EntityID entityID) override
             {
-                return &AddComponentInternal(entityID, T{});
+                return &AddInternal(entityID, T{});
             }
 
-            void* AddComponent(const EntityID entityID, const void* defaultValuePtr) override
+            void* Add(const EntityID entityID, const void* defaultValuePtr) override
             {
-                ASSERT(defaultValuePtr != nullptr, "ComponentPoolSBO::AddComponent: defaultValuePtr is nullptr");
-                return &AddComponentInternal(entityID, *reinterpret_cast<const T*>(defaultValuePtr));
+                ASSERT(defaultValuePtr != nullptr, "ComponentPoolSBO::Add: defaultValuePtr is nullptr");
+                return &AddInternal(entityID, *reinterpret_cast<const T*>(defaultValuePtr));
             }
 
-            void* AddComponentMoved(const EntityID entityID, void* defaultValuePtr) override
+            void* AddMoved(const EntityID entityID, void* defaultValuePtr) override
             {
-                ASSERT(defaultValuePtr != nullptr, "ComponentPoolSBO::AddComponentMoved: defaultValuePtr is nullptr");
+                ASSERT(defaultValuePtr != nullptr, "ComponentPoolSBO::AddMoved: defaultValuePtr is nullptr");
                 T& defaultValue = *reinterpret_cast<T*>(defaultValuePtr);
-                return &AddComponentInternal(entityID, std::move(defaultValue));
+                return &AddInternal(entityID, std::move(defaultValue));
             }
 
             template<typename U>
-            T& AddComponentInternal(const EntityID entityID, U&& defaultValue)
+            T& AddInternal(const EntityID entityID, U&& defaultValue)
             {
-                if (mEntityIDToComponentIndex.size() <= entityID.id)
-                {
-                    mEntityIDToComponentIndex.resize(static_cast<size_t>(entityID.id) + 1, InvalidComponentIndex);
-                }
-                const uint32_t previousComponentIndex = mEntityIDToComponentIndex[entityID.id];
-                if (previousComponentIndex != InvalidComponentIndex)
-                {
-                    mComponents[previousComponentIndex] = std::forward<U>(defaultValue);
-                    return mComponents[previousComponentIndex];
-                }
-
-                const uint32_t componentIndex = static_cast<uint32_t>(mComponents.size());
-                mEntityIDToComponentIndex[entityID.id] = componentIndex;
-
-                mComponents.emplace_back(std::forward<U>(defaultValue));
-
-                ASSERT(componentIndex <= mComponentIndexToEntityID.size(), "Component index should be less than or equal to the size of mComponentIndexToEntityID");
-                if (componentIndex == mComponentIndexToEntityID.size())
-                {
-                    mComponentIndexToEntityID.emplace_back(entityID);
-                }
-                else
-                {
-                    mComponentIndexToEntityID[componentIndex] = entityID;
-                }
-                return mComponents.back();
+                return mComponents.insert(entityID, std::forward<U>(defaultValue));
             }
 
-            [[nodiscard]] void* GetComponent(const EntityID entityID) override
+            [[nodiscard]] void* Get(const EntityID entityID) override
             {
-                return ComponentPoolNew::GetComponentPtr(mEntityIDToComponentIndex, std::span<T>(mComponents), entityID);
+                if (auto v = mComponents.lookup(entityID))
+                {
+                    return &v->get();
+                }
+                return nullptr;
             }
 
-            [[nodiscard]] const void* GetComponent(const EntityID entityID) const override
+            [[nodiscard]] const void* Get(const EntityID entityID) const override
             {
-                return ComponentPoolNew::GetComponentPtr(mEntityIDToComponentIndex, std::span<const T>(mComponents), entityID);
+                if (auto v = mComponents.lookup(entityID))
+                {
+                    return &v->get();
+                }
+                return nullptr;
             }
 
-            void RemoveComponent(const EntityID entityID) override
+            void Remove(const EntityID entityID) override
             {
-                const uint32_t componentIndex = mEntityIDToComponentIndex[entityID.id];
-                const std::size_t lastIndex = mComponents.size() - 1;
-                mComponents[componentIndex] = std::move(mComponents[lastIndex]);
-                mComponents.pop_back();
-                const EntityID lastIndexEntityID = mComponentIndexToEntityID[lastIndex];
-                mEntityIDToComponentIndex[lastIndexEntityID.id] = componentIndex;
-                mEntityIDToComponentIndex[entityID.id] = InvalidComponentIndex;
-                mComponentIndexToEntityID[componentIndex] = lastIndexEntityID;
-                mComponentIndexToEntityID.pop_back();
+                mComponents.erase(entityID);
             }
 
-            void ReserveComponents(const std::size_t size) override
+            void Reserve(const size_t size) override
             {
                 mComponents.reserve(size);
-                mEntityIDToComponentIndex.resize(size, InvalidComponentIndex);
             }
 
             [[nodiscard]] void* Data() override
@@ -373,12 +360,12 @@ namespace CLX
                 return mComponents.data();
             }
 
-            [[nodiscard]] size_t GetComponentSize() const override
+            [[nodiscard]] size_t GetSize() const override
             {
                 return sizeof(T);
             }
 
-            [[nodiscard]] size_t GetComponentCount() const override
+            [[nodiscard]] size_t GetCount() const override
             {
                 return mComponents.size();
             }
@@ -390,12 +377,12 @@ namespace CLX
 
             [[nodiscard]] const std::vector<uint32_t>& GetEntityIDsToComponentIndexList() const override
             {
-                return mEntityIDToComponentIndex;
+                return mComponents.GetObjectIndexToArrayIndexList();
             }
 
             [[nodiscard]] const std::vector<EntityID>& GetComponentIndexToEntityIDList() const override
             {
-                return mComponentIndexToEntityID;
+                return mComponents.GetArrayIndexToObjectIndexList();
             }
 
             void Clone(Concept* memory) const override
@@ -417,9 +404,7 @@ namespace CLX
                 const Model* otherModel = reinterpret_cast<const Model*>(other);
                 if constexpr (std::equality_comparable<T>)
                 {
-                    return mComponents == otherModel->mComponents &&
-                        mEntityIDToComponentIndex == otherModel->mEntityIDToComponentIndex &&
-                        mComponentIndexToEntityID == otherModel->mComponentIndexToEntityID;
+                    return std::ranges::equal(mComponents, otherModel->mComponents);
                 }
                 else
                 {
@@ -434,9 +419,15 @@ namespace CLX
 
         private:
 
-            ComponentRangeT<T> mComponents;
-            std::vector<uint32_t> mEntityIDToComponentIndex;
-            std::vector<EntityID> mComponentIndexToEntityID;
+            struct EntityIDToComponentIndexTransformFunc final
+            {
+                [[nodiscard]] constexpr std::size_t operator()(EntityID entityID) const noexcept
+                {
+                    return static_cast<std::size_t>(entityID.id);
+                }
+            };
+
+            clxstd::sparse_map<T, EntityID, EntityIDToComponentIndexTransformFunc> mComponents;
         };
 
     private:
@@ -456,6 +447,8 @@ namespace CLX
 
         static constexpr std::size_t BufferSize = sizeof(Model<std::byte>);
         static constexpr std::size_t BufferAlignment = 16;
+
+        static_assert(BufferSize == sizeof(Model<std::string>), "BufferSize must be equal for all Model types");
 
         alignas(BufferAlignment) std::array<std::byte, BufferSize> mBuffer = {};
         std::type_index mType;

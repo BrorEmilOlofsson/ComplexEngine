@@ -2,7 +2,9 @@
 
 #ifdef _WIN32
 
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Dimension2.hpp"

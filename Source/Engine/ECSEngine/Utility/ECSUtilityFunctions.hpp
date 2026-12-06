@@ -273,7 +273,7 @@ namespace CLX
         return nameComponent->name;
     }
 
-    [[nodiscard]] inline void SetEntityName(ECS& ecs, const EntityID entityID, std::string name)
+    inline void SetEntityName(ECS& ecs, const EntityID entityID, std::string name)
     {
         NameComponent* nameComponent = ecs.GetComponent<NameComponent>(entityID);
         ASSERT(nameComponent != nullptr, "Name component is null");

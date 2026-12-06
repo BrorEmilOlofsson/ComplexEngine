@@ -216,7 +216,7 @@ namespace CLX
 	}
 
 	template<typename T>
-	[[nodiscard]] constexpr void Normalize(Vector2<T>& vector)
+	constexpr void Normalize(Vector2<T>& vector)
 	{
 		Normalize<false>(vector.x, vector.y);
 	}

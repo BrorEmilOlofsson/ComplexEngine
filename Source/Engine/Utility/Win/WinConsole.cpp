@@ -1,7 +1,9 @@
 #include "Engine/Precompiled/EnginePch.hpp"
 #include "WinConsole.hpp"
 
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 
 #include <Windows.h>
 #include <consoleapi.h>

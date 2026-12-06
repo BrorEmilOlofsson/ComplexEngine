@@ -711,7 +711,7 @@ namespace CLX
 
         const UnitVector3<T> normal(V);
         const Point3<T> center = sphere.GetCenter() - normal * t;
-        const Radius<T> radius = Radius(h);
+        const Radius<T> radius = Radius<T>(h);
 
         return Disk<T>{ center, -normal, radius };
     }

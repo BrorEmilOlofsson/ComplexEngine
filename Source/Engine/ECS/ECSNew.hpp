@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <type_traits>
 #include <vector>
 #include <concepts>
@@ -9,6 +10,7 @@
 #include <ranges>
 #include <map>
 #include <queue>
+#include <span>
 #include <optional>
 
 #include "Engine/ECS/ECSRegistryNew.hpp"
@@ -345,7 +347,7 @@ namespace CLX
 
         if (oldMask == newMask)
         {
-            return destinationArchetype.pools[componentTypeIndex]->AddComponent<ComponentType>(entityID, std::forward<T>(component));
+            return destinationArchetype.pools[componentTypeIndex]->Add<ComponentType>(entityID, std::forward<T>(component));
         }
 
         if (oldMask.Any())
@@ -365,16 +367,16 @@ namespace CLX
                     continue;
                 }
                 ComponentPoolNew& sourcePool = *sourcePoolOpt;
-                void* sourcePtr = sourcePool.GetComponent(entityID);
+                void* sourcePtr = sourcePool.Get(entityID);
                 ASSERT(sourcePtr != nullptr, "Entity component is missing in source archetype");
 
                 ComponentPoolNew& destinationPool = *destinationArchetype.pools[componentIndex];
-                destinationPool.AddComponentMoved(entityID, sourcePtr);
-                sourcePool.RemoveComponent(entityID);
+                destinationPool.AddMoved(entityID, sourcePtr);
+                sourcePool.Remove(entityID);
             }
         }
 
-        ComponentType& addedComponent = destinationArchetype.pools[componentTypeIndex]->AddComponent<ComponentType>(entityID, std::forward<T>(component));
+        ComponentType& addedComponent = destinationArchetype.pools[componentTypeIndex]->Add<ComponentType>(entityID, std::forward<T>(component));
         entityData.mask = std::move(newMask);
         return addedComponent;
     }
@@ -429,12 +431,12 @@ namespace CLX
                     continue;
                 }
                 ComponentPoolNew& sourcePool = *sourcePoolOpt;
-                void* sourcePtr = sourcePool.GetComponent(entityID);
+                void* sourcePtr = sourcePool.Get(entityID);
                 ASSERT(sourcePtr != nullptr, "Entity component is missing in source archetype");
 
                 ComponentPoolNew& destinationPool = *newArchetype.pools[componentIndex];
-                destinationPool.AddComponentMoved(entityID, sourcePtr);
-                sourcePool.RemoveComponent(entityID);
+                destinationPool.AddMoved(entityID, sourcePtr);
+                sourcePool.Remove(entityID);
             }
         }
         entityData.mask = std::move(newMask);
@@ -454,7 +456,7 @@ namespace CLX
         ASSERT(archetype != nullptr, "Entity archetype pools are missing");
         std::optional<ComponentPoolNew>& pool = archetype->pools[componentTypeIndex];
         ASSERT(pool.has_value(), "Component pool is missing for the specified component type");
-        return pool->GetComponent<ComponentType>(entityID);
+        return pool->Get<ComponentType>(entityID);
     }
 
     template<typename... Types> requires (sizeof...(Types) > 0)
@@ -475,7 +477,7 @@ namespace CLX
                         continue;
                     }
                     ComponentPoolNew& pool = *poolOpt;
-                    if (pool.GetComponentCount() > 0)
+                    if (pool.GetCount() > 0)
                     {
                         hasAnyComponent = true;
                         break;

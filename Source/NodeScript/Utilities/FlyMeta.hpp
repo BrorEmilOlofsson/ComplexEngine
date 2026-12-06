@@ -13,7 +13,7 @@ namespace FLY_NAMESPACE
 	template<auto>
 	struct Info
 	{
-		constexpr auto friend get(Info);
+		constexpr auto friend get<>(Info);
 	};
 
 	template<typename T>

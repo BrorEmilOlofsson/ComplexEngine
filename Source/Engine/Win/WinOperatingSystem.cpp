@@ -4,7 +4,6 @@
 #include "WinOperatingSystem.hpp"
 #include <External/imgui/imgui.h>
 #include "Engine/Utility/Win/WinException.hpp"
-#include "Engine/Graphics/DX11/DX11Foundation.hpp"
 #include <set>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);

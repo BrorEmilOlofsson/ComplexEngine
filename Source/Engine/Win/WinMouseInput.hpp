@@ -1,7 +1,9 @@
 #pragma once
 #ifdef _WIN32
 
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 
 #include "Engine/Win/WinDefines.hpp"
 #include <Windows.h>

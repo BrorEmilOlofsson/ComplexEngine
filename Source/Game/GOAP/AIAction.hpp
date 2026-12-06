@@ -1,5 +1,7 @@
 #pragma once
 #include <vector>
+#include <functional>
+#include <optional>
 #include "Engine/Utility/StrongType.hpp"
 #include "Engine/Math/DynamicPoint.hpp"
 
@@ -12,10 +14,14 @@ namespace CLX
 	};
 
 	template<typename T>
-	using Saturate = decltype([](const T& aValue) -> T
-		{
-			return std::clamp(aValue, T{0}, T{1});
-		});
+	struct Saturate
+	{
+        [[nodiscard]] constexpr T operator()(const T& value) const
+        {
+            return std::clamp(value, T{ 0 }, T{ 1 });
+        }
+
+	};
 
 	using SaturatedFloat = StrongCheckedType<float, Saturate<float>, struct SaturatedFloatTag>;
 

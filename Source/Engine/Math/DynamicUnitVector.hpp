@@ -29,7 +29,7 @@ namespace CLX
 	}
 
 	template<bool Assert, std::ranges::range R>
-	[[nodiscard]] constexpr void Normalize(R& range)
+	constexpr void Normalize(R& range)
 	{
 		using T = std::ranges::range_value_t<R>;
 		const T lengthSquared = LengthSquared(range);

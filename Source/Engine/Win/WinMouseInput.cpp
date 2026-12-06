@@ -2,7 +2,9 @@
 
 #ifdef _WIN32
 
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 
 #include "WinMouseInput.hpp"
 #include <Windows.h>

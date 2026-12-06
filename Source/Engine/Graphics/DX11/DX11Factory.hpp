@@ -1,9 +1,8 @@
 #pragma once
 #ifdef _WIN32
 
-#define NOMINMAX
-
 #include <filesystem>
+#include <optional>
 
 #include <wrl/client.h>
 #include <d3d11.h>
@@ -30,7 +29,7 @@ namespace CLX
 
 		[[nodiscard]] static Microsoft::WRL::ComPtr<ID3D11SamplerState> CreateSamplerState(ID3D11Device& device);
 
-		[[nodiscard]] static void CreateDeviceAndContext(Microsoft::WRL::ComPtr<ID3D11Device>& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext>& context);
+		static void CreateDeviceAndContext(Microsoft::WRL::ComPtr<ID3D11Device>& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext>& context);
 
 		[[nodiscard]] static Microsoft::WRL::ComPtr<IDXGISwapChain> CreateSwapChain(HWND hwnd, const Dimension2u windowSize, Microsoft::WRL::ComPtr<ID3D11Device> device);
 		[[nodiscard]] static Microsoft::WRL::ComPtr<IDXGISwapChain> CreateSwapChainAndDeviceAndContext(HWND hwnd, const Dimension2u windowSize,

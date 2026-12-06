@@ -47,7 +47,7 @@ namespace FLY_NAMESPACE
 
 		[[nodiscard]] NodeGraph& GetNodeGraph() const;
 
-		[[nodiscard]] friend bool operator==(const NodeProxy& a, const NodeProxy& b);
+		friend bool operator==(const NodeProxy& a, const NodeProxy& b);
 
 		[[nodiscard]] explicit operator bool() const;
 

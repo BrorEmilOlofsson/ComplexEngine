@@ -90,7 +90,7 @@ namespace CLX
 
 
 	template<typename T>
-	[[nodiscard]] constexpr void Normalize(DynamicVector<T>& vector)
+	constexpr void Normalize(DynamicVector<T>& vector)
 	{
 		Normalize<false>(vector);
 	}

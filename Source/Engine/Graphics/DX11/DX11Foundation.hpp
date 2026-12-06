@@ -69,7 +69,7 @@ namespace CLX
             return GraphicsWindowView(window);
         }
 
-        [[nodiscard]] void SetAssetLoaders(AssetLoader& assetLoader) const;
+        void SetAssetLoaders(AssetLoader& assetLoader) const;
 
         [[nodiscard]] std::function<void(AssetManager&)> GetDefaultAssetLoader();
 

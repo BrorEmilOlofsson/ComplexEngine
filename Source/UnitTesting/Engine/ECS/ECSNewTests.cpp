@@ -3,6 +3,7 @@
 #include "Engine/ECS/ECSNew.hpp"
 #include "Engine/Utility/PrintStruct.hpp"
 #include "Engine/Utility/Random.hpp"
+#include <iterator>
 
 using namespace CLX;
 
@@ -24,7 +25,7 @@ struct TestComponent
     return lhs.name == rhs.name && lhs.value == rhs.value;
 }
 
-ECSRegistryNew CreateECSRegistry()
+static ECSRegistryNew CreateECSRegistry()
 {
     ECSRegistryNew ecsRegistry;
     ecsRegistry.RegisterComponentType<TestComponent>();
@@ -55,7 +56,7 @@ TEST_CASE("ComponentPoolNew::AddComponent () allocation")
     ComponentPoolNew pool = ComponentPoolNew::Create<CounterStruct>();
 
     const EntityID entityID{ 0, 0 };
-    const auto& addedComponent = pool.AddComponent<CounterStruct>(entityID);
+    const auto& addedComponent = pool.Add<CounterStruct>(entityID);
 
     REQUIRE(addedComponent == CounterStruct{});
 }
@@ -68,7 +69,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&) allocation")
 
     const CounterStruct defaultComponent{ std::string("Hello"), counterData };
     const EntityID entityID{ 0, 0 };
-    const auto& addedComponent = pool.AddComponent(entityID, defaultComponent);
+    const auto& addedComponent = pool.Add(entityID, defaultComponent);
 
     // Check that the component was copied
     REQUIRE(defaultComponent.GetString() == "Hello");
@@ -89,7 +90,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (T&&) allocation")
     auto counterData = CounterStruct::CreateCounter();
 
     const EntityID entityID{ 0, 0 };
-    const auto& addedComponent = pool.AddComponent(entityID, CounterStruct("Hello", counterData));
+    const auto& addedComponent = pool.Add(entityID, CounterStruct("Hello", counterData));
 
     REQUIRE(addedComponent.GetString() == "Hello");
 
@@ -108,7 +109,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (Args&&...) allocation")
     auto counterData = CounterStruct::CreateCounter();
 
     const EntityID entityID{ 0, 0 };
-    const auto& addedComponent = pool.AddComponent<CounterStruct>(entityID, counterData);
+    const auto& addedComponent = pool.Add<CounterStruct>(entityID, counterData);
 
     REQUIRE(addedComponent.GetString() == CounterStruct::DefaultString);
 
@@ -129,7 +130,7 @@ TEST_CASE("ComponentPoolNew::AddComponentMoved (void*) allocation")
 
     const EntityID entityID{ 0, 0 };
     CounterStruct defaultComponent{ std::string("Hello"), counterData };
-    const void* addedComponentPtr = pool.AddComponentMoved(entityID, &defaultComponent);
+    const void* addedComponentPtr = pool.AddMoved(entityID, &defaultComponent);
     const CounterStruct& addedComponent = *reinterpret_cast<const CounterStruct*>(addedComponentPtr);
 
     REQUIRE(defaultComponent.HasMoved());
@@ -147,12 +148,13 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&)")
 {
     // Add two components
     ComponentPoolNew pool(std::type_identity<TestComponent>{});
+
     const ComponentPoolNew& constPool = pool;
 
     const EntityID entityID1{ 0, 0 };
     {
         const TestComponent defaultComponent{ .name = "Hello", .value = 42 };
-        const auto& addedComponent = pool.AddComponent(entityID1, defaultComponent);
+        const auto& addedComponent = pool.Add(entityID1, defaultComponent);
 
         auto& components = constPool.GetComponents<TestComponent>();
         REQUIRE(components.size() == 1);
@@ -171,7 +173,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&)")
     {
         const EntityID entityID2{ 1, 0 };
         const TestComponent defaultComponent2{ .name = "World", .value = 24 };
-        const auto& addedComponent = pool.AddComponent(entityID2, defaultComponent2);
+        const auto& addedComponent = pool.Add(entityID2, defaultComponent2);
 
         auto& components = constPool.GetComponents<TestComponent>();
         REQUIRE(components.size() == 2);
@@ -179,7 +181,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&)")
 
         const auto entityIDs = pool.GetComponentIndexToEntityIDList() | std::ranges::to<std::vector>();
         const std::vector<EntityID> expectedEntityIDs = { entityID1, entityID2 };
-        const std::vector<EntityID> e = entityIDs ;
+        const std::vector<EntityID> e = entityIDs;
         REQUIRE(e == expectedEntityIDs);
 
         auto componentIndices = constPool.GetEntityIDsToComponentIndexList() | std::ranges::to<std::vector>();
@@ -194,7 +196,7 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&) with high Entity ID")
     const ComponentPoolNew& constPool = pool;
     const EntityID entityID1{ 100, 40 };
     const TestComponent defaultComponent1{ .name = "Entity 1", .value = 1 };
-    auto& addedComponent = pool.AddComponent(entityID1, defaultComponent1);
+    auto& addedComponent = pool.Add(entityID1, defaultComponent1);
 
     auto& components = constPool.GetComponents<TestComponent>();
     REQUIRE(components.size() == 1);
@@ -210,15 +212,15 @@ TEST_CASE("ComponentPoolNew::AddComponent (const T&) with high Entity ID")
     REQUIRE(entityIDsToComponentIndexList == expectedEntityIDsToComponentIndexList);
 }
 
-TEST_CASE("ComponentPoolNew::AddComponent (const T&) with same index")
+TEST_CASE("ComponentPoolNew::Add (const T&) with same index")
 {
     ComponentPoolNew pool = ComponentPoolNew::Create<TestComponent>();
     const ComponentPoolNew& constPool = pool;
     const EntityID entityID1{ 1, 4 };
     const TestComponent defaultComponent1{ .name = "Entity 1", .value = 1 };
     const TestComponent defaultComponent2{ .name = "Entity 2", .value = 2 };
-    pool.AddComponent(entityID1, defaultComponent1);
-    TestComponent& addedComponent = pool.AddComponent(entityID1, defaultComponent2); // Add component with same entityID, should replace the previous component
+    pool.Add(entityID1, defaultComponent1);
+    TestComponent& addedComponent = pool.Add(entityID1, defaultComponent2); // Add component with same entityID, should replace the previous component
 
     auto& components = constPool.GetComponents<TestComponent>();
     REQUIRE(components.size() == 1);
@@ -231,9 +233,9 @@ TEST_CASE("ComponentPoolNew::ComponentPoolNew (const &)")
 
     ComponentPoolNew pool1 = ComponentPoolNew::Create<CounterStruct>();
 
-    pool1.ReserveComponents(10);
-    pool1.AddComponent({ 0, 0 }, CounterStruct("Test", counterData));
-    pool1.AddComponent({ 1, 0 }, CounterStruct("Test2", counterData));
+    pool1.Reserve(10);
+    pool1.Add({ 0, 0 }, CounterStruct("Test", counterData));
+    pool1.Add({ 1, 0 }, CounterStruct("Test2", counterData));
 
     const ComponentPoolNew pool2 = pool1;
 
@@ -269,9 +271,9 @@ TEST_CASE("ComponentPoolNew::ComponentPoolNew (&&)")
 
     ComponentPoolNew pool1 = ComponentPoolNew::Create<CounterStruct>();
 
-    pool1.ReserveComponents(10);
-    pool1.AddComponent({ 0, 0 }, CounterStruct("Hello", counterData));
-    pool1.AddComponent({ 1, 0 }, CounterStruct("Hello1", counterData));
+    pool1.Reserve(10);
+    pool1.Add({ 0, 0 }, CounterStruct("Hello", counterData));
+    pool1.Add({ 1, 0 }, CounterStruct("Hello1", counterData));
 
     const std::vector<CounterStruct> components1 = pool1.GetComponents<CounterStruct>() | std::ranges::to<std::vector>();
     const std::vector<EntityID> entityIDs1 = pool1.GetComponentIndexToEntityIDList() | std::ranges::to<std::vector>();
@@ -306,14 +308,14 @@ TEST_CASE("ComponentPoolNew::operator= (const &)")
 
     ComponentPoolNew pool1 = ComponentPoolNew::Create<CounterStruct>();
 
-    pool1.ReserveComponents(10);
-    pool1.AddComponent({ 0, 0 }, CounterStruct("Test", counterData));
-    pool1.AddComponent({ 1, 0 }, CounterStruct("Test2", counterData));
+    pool1.Reserve(10);
+    pool1.Add({ 0, 0 }, CounterStruct("Test", counterData));
+    pool1.Add({ 1, 0 }, CounterStruct("Test2", counterData));
 
     ComponentPoolNew pool2 = ComponentPoolNew::Create<CounterStruct>();
-    pool2.ReserveComponents(10);
-    pool2.AddComponent({ 2, 0 }, CounterStruct("Test3", counterData));
-    pool2.AddComponent({ 3, 0 }, CounterStruct("Test3", counterData));
+    pool2.Reserve(10);
+    pool2.Add({ 2, 0 }, CounterStruct("Test3", counterData));
+    pool2.Add({ 3, 0 }, CounterStruct("Test3", counterData));
     
     pool2 = pool1;
 
@@ -349,18 +351,18 @@ TEST_CASE("ComponentPoolNew::operator= (&&)")
 
     ComponentPoolNew pool1 = ComponentPoolNew::Create<CounterStruct>();
 
-    pool1.ReserveComponents(10);
-    pool1.AddComponent({ 0, 0 }, CounterStruct("Hello", counterData));
-    pool1.AddComponent({ 1, 0 }, CounterStruct("Hello1", counterData));
+    pool1.Reserve(10);
+    pool1.Add({ 0, 0 }, CounterStruct("Hello", counterData));
+    pool1.Add({ 1, 0 }, CounterStruct("Hello1", counterData));
 
     const std::vector<CounterStruct> components1 = pool1.GetComponents<CounterStruct>() | std::ranges::to<std::vector>();
     const std::vector<EntityID> entityIDs1 = pool1.GetComponentIndexToEntityIDList() | std::ranges::to<std::vector>();
     const std::vector<uint32_t> componentIndices1 = pool1.GetEntityIDsToComponentIndexList() | std::ranges::to<std::vector>();
 
     ComponentPoolNew pool2 = ComponentPoolNew::Create<CounterStruct>();
-    pool2.ReserveComponents(10);
-    pool2.AddComponent({ 2, 0 }, CounterStruct("Hello2", counterData));
-    pool2.AddComponent({ 3, 0 }, CounterStruct("Hello3", counterData));
+    pool2.Reserve(10);
+    pool2.Add({ 2, 0 }, CounterStruct("Hello2", counterData));
+    pool2.Add({ 3, 0 }, CounterStruct("Hello3", counterData));
     pool2 = std::move(pool1);
 
     REQUIRE(pool1.IsMovedFrom());
@@ -384,7 +386,7 @@ TEST_CASE("ComponentPoolNew::operator= (&&)")
     REQUIRE(counterData->moveAssignmentCount == 0);
 }
 
-TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
+TEST_CASE("ComponentPoolNew::Add + Remove")
 {
     // Add two components + remove one + add another + add another + remove one + add another
     ComponentPoolNew pool = ComponentPoolNew::Create<TestComponent>();
@@ -405,7 +407,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         const TestComponent defaultComponent4{ .name = "Entity 4", .value = 4 };
         {
             // Add component 0
-            pool.AddComponent(entityID0, defaultComponent0);
+            pool.Add(entityID0, defaultComponent0);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent0 };
             REQUIRE(components == expectedComponents);
@@ -420,7 +422,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Add component 1
-            pool.AddComponent(entityID1, defaultComponent1);
+            pool.Add(entityID1, defaultComponent1);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent0, defaultComponent1 };
             REQUIRE(components == expectedComponents);
@@ -435,7 +437,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Remove component 0
-            pool.RemoveComponent(entityID0);
+            pool.Remove(entityID0);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1 };
             REQUIRE(components == expectedComponents);
@@ -450,7 +452,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Add component 2
-            pool.AddComponent(entityID2, defaultComponent2);
+            pool.Add(entityID2, defaultComponent2);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1, defaultComponent2 };
             REQUIRE(components == expectedComponents);
@@ -465,7 +467,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Add component 3
-            pool.AddComponent(entityID3, defaultComponent3);
+            pool.Add(entityID3, defaultComponent3);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1, defaultComponent2, defaultComponent3 };
             REQUIRE(components == expectedComponents);
@@ -480,7 +482,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Remove component 2
-            pool.RemoveComponent(entityID2);
+            pool.Remove(entityID2);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1, defaultComponent3 };
             REQUIRE(components == expectedComponents);
@@ -495,7 +497,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Add component 4
-            pool.AddComponent(entityID4, defaultComponent4);
+            pool.Add(entityID4, defaultComponent4);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1, defaultComponent3, defaultComponent4 };
             REQUIRE(components == expectedComponents);
@@ -508,7 +510,7 @@ TEST_CASE("ComponentPoolNew::AddComponent + RemoveComponent")
         }
         {
             // Add component 0 again with new entityID
-            pool.AddComponent(entityID0New, defaultComponent0);
+            pool.Add(entityID0New, defaultComponent0);
             auto& components = constPool.GetComponents<TestComponent>();
             const std::vector<TestComponent> expectedComponents = { defaultComponent1, defaultComponent3, defaultComponent4, defaultComponent0 };
             REQUIRE(components == expectedComponents);
@@ -529,7 +531,7 @@ TEST_CASE("ComponentPoolNew::Iterate")
     auto counterData = CounterStruct::CreateCounter();
 
     CounterStruct defaultComponent{ std::string("Hello"), counterData };
-    CounterStruct& addedComponent = pool.AddComponent<CounterStruct>({ 0, 0 }, std::move(defaultComponent));
+    CounterStruct& addedComponent = pool.Add<CounterStruct>({ 0, 0 }, std::move(defaultComponent));
 
     REQUIRE(counterData->constructorCount == 1);
     REQUIRE(counterData->destructorCount == 0);
@@ -575,18 +577,18 @@ TEST_CASE("ECSNew::Multi Iterate")
     EntityID entityID2{ 1, 0 };
     EntityID entityID3{ 2, 0 };
 
-    counterStructPool.AddComponent<CounterStruct>(entityID1);
-    counterStructPool.AddComponent<CounterStruct>(entityID2);
-    counterStructPool.AddComponent<CounterStruct>(entityID3);
-    intPool.AddComponent<int>(entityID1, 1);
-    intPool.AddComponent<int>(entityID3, 3);
-    intPool.AddComponent<int>(entityID2, 2);
-    testComponentPool.AddComponent<TestComponent>(entityID3);
-    testComponentPool.AddComponent<TestComponent>(entityID2);
-    testComponentPool.AddComponent<TestComponent>(entityID1);
-    stringPool.AddComponent<std::string>(entityID2, "EntityID 2");
-    stringPool.AddComponent<std::string>(entityID1, "EntityID 1");
-    stringPool.AddComponent<std::string>(entityID3, "EntityID 3");
+    counterStructPool.Add<CounterStruct>(entityID1);
+    counterStructPool.Add<CounterStruct>(entityID2);
+    counterStructPool.Add<CounterStruct>(entityID3);
+    intPool.Add<int>(entityID1, 1);
+    intPool.Add<int>(entityID3, 3);
+    intPool.Add<int>(entityID2, 2);
+    testComponentPool.Add<TestComponent>(entityID3);
+    testComponentPool.Add<TestComponent>(entityID2);
+    testComponentPool.Add<TestComponent>(entityID1);
+    stringPool.Add<std::string>(entityID2, "EntityID 2");
+    stringPool.Add<std::string>(entityID1, "EntityID 1");
+    stringPool.Add<std::string>(entityID3, "EntityID 3");
 
     ECSArchetype archetype
     {
@@ -648,25 +650,25 @@ TEST_CASE("ECSNew::Archetype Iterate")
     EntityID entityID4{ 3, 0 };
     EntityID entityID5{ 4, 0 };
 
-    counterStructPool1.AddComponent<CounterStruct>(entityID1);
-    counterStructPool1.AddComponent<CounterStruct>(entityID3);
-    counterStructPool1.AddComponent<CounterStruct>(entityID4);
-    intPool1.AddComponent<int>(entityID1, 1);
-    intPool1.AddComponent<int>(entityID3, 3);
-    intPool1.AddComponent<int>(entityID4, 2);
-    testComponentPool1.AddComponent<TestComponent>(entityID3);
-    testComponentPool1.AddComponent<TestComponent>(entityID4);
-    testComponentPool1.AddComponent<TestComponent>(entityID3);
-    stringPool1.AddComponent<std::string>(entityID1, "EntityID 1");
-    stringPool1.AddComponent<std::string>(entityID3, "EntityID 3");
-    stringPool1.AddComponent<std::string>(entityID4, "EntityID 4");
+    counterStructPool1.Add<CounterStruct>(entityID1);
+    counterStructPool1.Add<CounterStruct>(entityID3);
+    counterStructPool1.Add<CounterStruct>(entityID4);
+    intPool1.Add<int>(entityID1, 1);
+    intPool1.Add<int>(entityID3, 3);
+    intPool1.Add<int>(entityID4, 2);
+    testComponentPool1.Add<TestComponent>(entityID3);
+    testComponentPool1.Add<TestComponent>(entityID4);
+    testComponentPool1.Add<TestComponent>(entityID3);
+    stringPool1.Add<std::string>(entityID1, "EntityID 1");
+    stringPool1.Add<std::string>(entityID3, "EntityID 3");
+    stringPool1.Add<std::string>(entityID4, "EntityID 4");
 
-    counterStructPool2.AddComponent<CounterStruct>(entityID2);
-    counterStructPool2.AddComponent<CounterStruct>(entityID5);
-    testComponentPool2.AddComponent<TestComponent>(entityID2);
-    testComponentPool2.AddComponent<TestComponent>(entityID5);
-    stringPool2.AddComponent<std::string>(entityID5, "EntityID 5");
-    stringPool2.AddComponent<std::string>(entityID2, "EntityID 2");
+    counterStructPool2.Add<CounterStruct>(entityID2);
+    counterStructPool2.Add<CounterStruct>(entityID5);
+    testComponentPool2.Add<TestComponent>(entityID2);
+    testComponentPool2.Add<TestComponent>(entityID5);
+    stringPool2.Add<std::string>(entityID5, "EntityID 5");
+    stringPool2.Add<std::string>(entityID2, "EntityID 2");
 
     ECSArchetype archetype1
     {

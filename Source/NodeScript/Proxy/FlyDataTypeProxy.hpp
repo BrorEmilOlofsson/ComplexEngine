@@ -1,9 +1,9 @@
 #pragma once
+#include <vector>
+#include <optional>
 #include "../FlyDefines.hpp"
 #include "../DataType/FlyDataTypeTrait.hpp"
 #include "FlyVariableProxy.hpp"
-#include <vector>
-#include <optional>
 
 namespace FLY_NAMESPACE
 {
@@ -37,7 +37,7 @@ namespace FLY_NAMESPACE
 
 		[[nodiscard]] explicit operator bool() const;
 
-		[[nodiscard]] friend bool operator==(const DataTypeProxy& a, const DataTypeProxy& b);
+		friend bool operator==(const DataTypeProxy& a, const DataTypeProxy& b);
 
 	private:
 

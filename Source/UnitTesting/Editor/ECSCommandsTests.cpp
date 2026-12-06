@@ -10,7 +10,7 @@
 
 using namespace CLX;
 
-ECSRegistry CreateECSRegistry()
+static ECSRegistry CreateECSRegistry()
 {
     ECSRegistry registry;
     registry.RegisterComponentType<TransformComponent>(eECSComponentTrait::Default);

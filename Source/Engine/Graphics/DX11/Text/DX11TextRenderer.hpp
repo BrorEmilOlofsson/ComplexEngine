@@ -1,11 +1,11 @@
 #pragma once
 #ifdef _WIN32
 
-#define NOMINMAX
-
 #include <memory>
 #include <string>
 #include <span>
+
+#include "Engine/Win/WinDefines.hpp"
 
 #include <SpriteBatch.h>
 #include <SpriteFont.h>

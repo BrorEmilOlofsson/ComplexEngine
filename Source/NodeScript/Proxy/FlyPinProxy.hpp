@@ -1,4 +1,6 @@
 #pragma once
+#include <vector>
+#include <string_view>
 #include "../FlyDefines.hpp"
 #include "../Graph/FlyNodeGraphVariant.hpp"
 #include "../Pin/FlyIODirection.hpp"

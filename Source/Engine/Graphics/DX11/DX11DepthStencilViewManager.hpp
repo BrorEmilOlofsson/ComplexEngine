@@ -2,10 +2,10 @@
 
 #ifdef _WIN32
 
-
-#define NOMINMAX
-
 #include <unordered_map>
+
+#include "Engine/Win/WinDefines.hpp"
+
 #include <d3d11.h>
 #include <wrl/client.h>
 
@@ -32,8 +32,8 @@ namespace CLX
 		[[nodiscard]] auto end() const { return mDepthStencilViews.end(); }
 	private:
 
-		std::unordered_map<unsigned int, Microsoft::WRL::ComPtr<ID3D11DepthStencilView>> mDepthStencilViews;
-		unsigned int mIDCounter = 0;
+		std::unordered_map<uint32_t, Microsoft::WRL::ComPtr<ID3D11DepthStencilView>> mDepthStencilViews;
+		uint32_t mIDCounter = 0;
 
 		Microsoft::WRL::ComPtr<ID3D11Device> mDevice = nullptr;
 	};

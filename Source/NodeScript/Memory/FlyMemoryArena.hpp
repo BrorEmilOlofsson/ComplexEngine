@@ -5,6 +5,7 @@
 #include <array>
 #include <cassert>
 #include <cstring>
+#include <concepts>
 
 namespace FLY_NAMESPACE
 {
@@ -535,23 +536,5 @@ namespace FLY_NAMESPACE
         return GetCurrentBuffer();
 
     }
-
-
-    template<size_t Size>
-    class TestStackAllocator
-    {
-    public:
-
-
-        [[nodiscard]] void* allocate(const size_t numObjects)
-        {
-
-        }
-
-    private:
-
-        std::array<std::byte, Size> mBytes;
-    };
-
 
 }

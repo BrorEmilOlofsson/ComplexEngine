@@ -1,8 +1,6 @@
 #pragma once
 #ifdef _WIN32
 
-#define NOMINMAX
-
 #include <memory>
 #include <string>
 #include "Engine/Math/Shapes/AABB2.hpp"
@@ -162,12 +160,12 @@ namespace CLX
 		window.Hide();
 	}
 
-	[[nodiscard]] inline void Window_CaptureCursor(Win_Window& window) noexcept
+	inline void Window_CaptureCursor(Win_Window& window) noexcept
 	{
 		return window.CaptureCursor();
 	}
 
-	[[nodiscard]] inline void Window_ReleaseCursor(Win_Window& window) noexcept
+	inline void Window_ReleaseCursor(Win_Window& window) noexcept
 	{
 		return window.ReleaseCursor();
 	}

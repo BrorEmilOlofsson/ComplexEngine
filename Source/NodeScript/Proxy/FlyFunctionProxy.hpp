@@ -34,7 +34,7 @@ namespace FLY_NAMESPACE
 
 		[[nodiscard]] explicit operator bool() const;
 
-		[[nodiscard]] friend bool operator==(const FunctionProxy& lhs, const FunctionProxy& rhs);
+		friend bool operator==(const FunctionProxy& lhs, const FunctionProxy& rhs);
 
 	private:
 
