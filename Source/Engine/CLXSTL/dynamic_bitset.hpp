@@ -4,37 +4,37 @@
 #include <utility>
 #include <ranges>
 
-#include "Engine/Utility/Assert.hpp"
-#include "Engine/Utility/RangeOf.hpp"
+#include "clx_assert.hpp"
+#include "clx_concepts.hpp"
 
-namespace CLX
+namespace clxstd
 {
-    
-    class DynamicBitset
+
+    class dynamic_bitset final
     {
     private:
 
-        DynamicBitset(std::vector<bool>&& bits) : mBits(std::move(bits)) {}
+        constexpr dynamic_bitset(std::vector<bool>&& bits) : mBits(std::move(bits)) {}
 
     public:
 
-        DynamicBitset() = default;
+        constexpr dynamic_bitset() = default;
 
-        [[nodiscard]] static DynamicBitset FromRange(RangeOf<bool> auto&& range)
+        [[nodiscard]] constexpr static dynamic_bitset FromRange(range_of<bool> auto&& range)
         {
-            return DynamicBitset(range | std::ranges::to<std::vector<bool>>());
+            return dynamic_bitset(range | std::ranges::to<std::vector<bool>>());
         }
 
-        [[nodiscard]] static DynamicBitset FromSize(size_t size, bool defaultValue = false)
+        [[nodiscard]] constexpr static dynamic_bitset FromSize(size_t size, bool defaultValue = false)
         {
-            return DynamicBitset(std::vector<bool>(size, defaultValue));
+            return dynamic_bitset(std::vector<bool>(size, defaultValue));
         }
 
         [[nodiscard]] constexpr bool IsEmpty() const
         {
             return mBits.empty();
         }
-        
+
         [[nodiscard]] constexpr size_t Count() const
         {
             return mBits.size();
@@ -67,12 +67,12 @@ namespace CLX
             return mBits[index];
         }
 
-        [[nodiscard]] constexpr bool operator==(const DynamicBitset& other) const
+        [[nodiscard]] constexpr bool operator==(const dynamic_bitset& other) const
         {
             return mBits == other.mBits;
         }
 
-        [[nodiscard]] constexpr bool operator<(const DynamicBitset& other) const
+        [[nodiscard]] constexpr bool operator<(const dynamic_bitset& other) const
         {
             return std::ranges::lexicographical_compare(mBits, other.mBits);
         }
@@ -82,7 +82,7 @@ namespace CLX
         std::vector<bool> mBits;
     };
 
-    constexpr DynamicBitset& operator&=(DynamicBitset& lhs, const DynamicBitset& rhs)
+    constexpr dynamic_bitset& operator&=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
         ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for AND operation.");
         for (size_t i = 0; i < lhs.Count(); ++i)
@@ -92,13 +92,13 @@ namespace CLX
         return lhs;
     }
 
-    [[nodiscard]] constexpr DynamicBitset operator&(DynamicBitset lhs, const DynamicBitset& rhs)
+    [[nodiscard]] constexpr dynamic_bitset operator&(dynamic_bitset lhs, const dynamic_bitset& rhs)
     {
         lhs &= rhs;
         return lhs;
     }
 
-    constexpr DynamicBitset& operator|=(DynamicBitset& lhs, const DynamicBitset& rhs)
+    constexpr dynamic_bitset& operator|=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
         ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for OR operation.");
         for (size_t i = 0; i < lhs.Count(); ++i)
@@ -108,13 +108,13 @@ namespace CLX
         return lhs;
     }
 
-    [[nodiscard]] constexpr DynamicBitset operator|(DynamicBitset lhs, const DynamicBitset& rhs)
+    [[nodiscard]] constexpr dynamic_bitset operator|(dynamic_bitset lhs, const dynamic_bitset& rhs)
     {
         lhs |= rhs;
         return lhs;
     }
 
-    constexpr DynamicBitset& operator^=(DynamicBitset& lhs, const DynamicBitset& rhs)
+    constexpr dynamic_bitset& operator^=(dynamic_bitset& lhs, const dynamic_bitset& rhs)
     {
         ASSERT(lhs.Count() == rhs.Count(), "Bitsets must be of the same size for XOR operation.");
         for (size_t i = 0; i < lhs.Count(); ++i)
@@ -124,13 +124,13 @@ namespace CLX
         return lhs;
     }
 
-    [[nodiscard]] constexpr DynamicBitset operator^(DynamicBitset lhs, const DynamicBitset& rhs)
+    [[nodiscard]] constexpr dynamic_bitset operator^(dynamic_bitset lhs, const dynamic_bitset& rhs)
     {
         lhs ^= rhs;
         return lhs;
     }
 
-    [[nodiscard]] constexpr DynamicBitset operator~(DynamicBitset bitset)
+    [[nodiscard]] constexpr dynamic_bitset operator~(dynamic_bitset bitset)
     {
         for (size_t i = 0; i < bitset.Count(); ++i)
         {

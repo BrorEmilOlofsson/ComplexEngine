@@ -68,7 +68,7 @@ namespace CLX
     }
 
     template<std::ranges::input_range Range>
-    [[nodiscard]] constexpr decltype(auto) GetRandomValue(Range&& range, auto&& filter, auto&& randomEngine)
+    [[nodiscard]] constexpr decltype(auto) GetRandomValue(Range&& range, auto&& filter, auto&& randomEngine) requires std::predicate<decltype(filter), std::ranges::range_reference_t<Range>>
     {
         using ValueT = std::ranges::range_value_t<Range>;
         using ReferenceT = std::ranges::range_reference_t<Range>;
@@ -178,7 +178,7 @@ namespace CLX
     }
 
     template<typename RangeT, typename WeightRangeT>
-    [[nodiscard]] constexpr decltype(auto) GetRandomValue(RangeT&& range, const WeightRangeT& weights, auto&& randomEngine)
+    [[nodiscard]] constexpr decltype(auto) GetRandomValue(RangeT&& range, const WeightRangeT& weights, auto&& randomEngine) requires (std::ranges::sized_range<RangeT>&& std::ranges::sized_range<WeightRangeT>&& std::ranges::input_range<WeightRangeT>)
     {
         [[maybe_unused]] const auto size = std::ranges::size(range);
         ASSERT(size > 0, "Cannot get a random value from an empty range.");

@@ -1,6 +1,6 @@
 #include <External/Catch2/catch_amalgamated.hpp>
 #include "Engine/Utility/Random.hpp"
-#include "Engine/Utility/Utility.hpp"
+#include "Engine/CLXSTL/utility.hpp"
 
 using namespace CLX;
 
@@ -46,7 +46,7 @@ TEST_CASE("Benchmarking Random")
             {
                 total += static_cast<int>(std::tolower(c));
             }
-            return IsOdd{}(total) || value != defaultValue;
+            return clxstd::is_odd(total) || value != defaultValue;
         };
 
     BENCHMARK("GetRandomValue filtered 1")

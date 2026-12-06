@@ -294,12 +294,18 @@ namespace CLX
     {
         auto findMember = [&](DataTypeID dataTypeID, std::string_view name) -> std::optional<DataTypeMemberVariable>
             {
-                return FindIf(mDataTypes.at(dataTypeID).memberVariables,
+                auto members = mDataTypes.at(dataTypeID).memberVariables;
+                auto result = std::ranges::find_if(members,
                     [&name](const DataTypeMemberVariable& member)
                     { 
                         return member.name == name; 
                     }
                 );
+                if (result == members.end())
+                {
+                    return std::nullopt;
+                }
+                return *result;
             };
 
         ByteOffset byteOffset{ 0 };

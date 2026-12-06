@@ -5,7 +5,7 @@
 #include <unordered_set>
 
 #include "Engine/Utility/PrintStruct.hpp"
-#include "Engine/Utility/Utility.hpp"
+#include "Engine/CLXSTL/utility.hpp"
 
 using namespace CLX;
 
@@ -97,7 +97,7 @@ TEST_CASE("GetRandomValue (std::vector<int>, filtered)")
 
     std::vector<int> vec = { 1, 2, 3, 4, 5 };
 
-    const int result = GetRandomValue(vec, IsEven{}, engine);
+    const int result = GetRandomValue(vec, clxstd::is_even, engine);
     REQUIRE((result == 2 || result == 4));
 }
 

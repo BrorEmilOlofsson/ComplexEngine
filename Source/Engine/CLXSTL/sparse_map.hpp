@@ -284,6 +284,13 @@ namespace clxstd
             return mObjects.data();
         }
 
+        void swap(sparse_map& other) noexcept
+        {
+            mObjects.swap(other.mObjects);
+            mArrayIndexToObjectIndex.swap(other.mArrayIndexToObjectIndex);
+            mObjectIndexToArrayIndex.swap(other.mObjectIndexToArrayIndex);
+        }
+
         [[nodiscard]] constexpr auto begin()
         {
             return iterator{ 0, this };

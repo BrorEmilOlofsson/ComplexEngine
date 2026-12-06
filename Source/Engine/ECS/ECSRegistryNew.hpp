@@ -11,12 +11,12 @@
 #include "EntityID.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Utility/EnumUtility.hpp"
-#include "Engine/Utility/DynamicBitset.hpp"
+#include "Engine/clxstl/dynamic_bitset.hpp"
 #include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
 
 namespace CLX
 {
-    using ComponentMaskNew = DynamicBitset;
+    using ComponentMaskNew = clxstd::dynamic_bitset;
 
     struct ECSRegisterComponentHelperNew
     {
@@ -132,9 +132,9 @@ namespace CLX
         }
 
         template<typename... Types> requires (sizeof...(Types) > 0)
-            [[nodiscard]] DynamicBitset CreateComponentMaskFromTypeList() const
+            [[nodiscard]] clxstd::dynamic_bitset CreateComponentMaskFromTypeList() const
         {
-            DynamicBitset mask = DynamicBitset::FromSize(GetComponentTypes().size(), false);
+            clxstd::dynamic_bitset mask = clxstd::dynamic_bitset::FromSize(GetComponentTypes().size(), false);
             ((mask[GetComponentTypeIndex(typeid(Types))] = true), ...);
             return mask;
         }

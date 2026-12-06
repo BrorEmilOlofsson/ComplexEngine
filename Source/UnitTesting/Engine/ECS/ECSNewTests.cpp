@@ -764,7 +764,7 @@ TEST_CASE("ECSNew::AddComponent (T&&)")
     REQUIRE(addedComponent.name == "Test");
     REQUIRE(addedComponent.value == 42);
     const auto& entityData = ecs.GetEntityData(entityID);
-    const DynamicBitset expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
+    const auto expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
     REQUIRE(entityData.mask == expectedMask); // Component added
 
     const auto& archetypes = ecs.GetArchetypes();
@@ -791,7 +791,7 @@ TEST_CASE("ECSNew::AddComponent (T&&) twice")
     REQUIRE(addedComponent.name == "Test 2");
     REQUIRE(addedComponent.value == 35);
     const auto& entityData = ecs.GetEntityData(entityID);
-    const DynamicBitset expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
+    const auto expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
     REQUIRE(entityData.mask == expectedMask); // Component added
 
     const auto& archetypes = ecs.GetArchetypes();
@@ -822,7 +822,7 @@ TEST_CASE("ECSNew::AddComponent (T&&) Multiple components")
     REQUIRE(addedInt != nullptr);
     REQUIRE(*addedInt == 100);
     const auto& entityData = ecs.GetEntityData(entityID);
-    const DynamicBitset expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent, int>();
+    const auto expectedMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent, int>();
     REQUIRE(entityData.mask == expectedMask); // Component added
 
     const auto& archetypes = ecs.GetArchetypes();
@@ -835,7 +835,7 @@ TEST_CASE("ECSNew::AddComponent (T&&) Multiple components")
     //REQUIRE(archetype->componentTypeIndices == std::vector<size_t>{ 0, 3 });
     REQUIRE(archetype->GetValidPoolCount() == 2);
 
-    const DynamicBitset oldMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
+    const auto oldMask = ecsRegistry.CreateComponentMaskFromTypeList<TestComponent>();
     REQUIRE(archetypes.contains(oldMask));
 
     const ECSArchetype* oldArchetype = ecs.GetArchetype(oldMask);

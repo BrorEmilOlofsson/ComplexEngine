@@ -18,7 +18,7 @@
 #include "Engine/ECS/EntitySerializationIDGenerator.hpp"
 #include "Engine/ECS/ComponentPoolNew.hpp"
 #include "Engine/Utility/TypeList.hpp"
-#include "Engine/Utility/DynamicBitset.hpp"
+#include "Engine/CLXSTL/dynamic_bitset.hpp"
 
 
 namespace CLX
@@ -283,7 +283,7 @@ namespace CLX
             return mEntityData[entityID.id];
         }
 
-        [[nodiscard]] ECSArchetype* GetArchetype(const DynamicBitset& mask)
+        [[nodiscard]] ECSArchetype* GetArchetype(const clxstd::dynamic_bitset& mask)
         {
             const auto it = mArchetypes.find(mask);
             if (it == mArchetypes.end())
@@ -293,7 +293,7 @@ namespace CLX
             return &it->second;
         }
 
-        [[nodiscard]] const ECSArchetype* GetArchetype(const DynamicBitset& mask) const
+        [[nodiscard]] const ECSArchetype* GetArchetype(const clxstd::dynamic_bitset& mask) const
         {
             const auto it = mArchetypes.find(mask);
             if (it == mArchetypes.end())
@@ -303,7 +303,7 @@ namespace CLX
             return &it->second;
         }
 
-        [[nodiscard]] const std::map<DynamicBitset, ECSArchetype>& GetArchetypes() const
+        [[nodiscard]] const std::map<clxstd::dynamic_bitset, ECSArchetype>& GetArchetypes() const
         {
             return mArchetypes;
         }
@@ -312,7 +312,7 @@ namespace CLX
 
         std::reference_wrapper<const ECSRegistryNew> mRegistry;
         std::reference_wrapper<EntitySerializationIDGenerator> mEntityIDGenerator;
-        std::map<DynamicBitset, ECSArchetype> mArchetypes;
+        std::map<clxstd::dynamic_bitset, ECSArchetype> mArchetypes;
         std::queue<uint32_t> mFreeEntityIDs;
         std::vector<EntityData> mEntityData;
     };
@@ -327,7 +327,7 @@ namespace CLX
         EntityData& entityData = mEntityData[entityID.id];
         const std::size_t componentTypeIndex = mRegistry.get().GetComponentTypeIndex<ComponentType>();
 
-        auto ensureArchetypePools = [this](const DynamicBitset& archetypeMask) -> ECSArchetype&
+        auto ensureArchetypePools = [this](const clxstd::dynamic_bitset& archetypeMask) -> ECSArchetype&
             {
                 auto [it, inserted] = mArchetypes.try_emplace(archetypeMask);
                 if (inserted)
@@ -391,7 +391,7 @@ namespace CLX
     void ECSNew::RemoveComponent(const EntityID entityID)
     {
 
-        auto ensureArchetypePools = [this](const DynamicBitset& archetypeMask) -> ECSArchetype&
+        auto ensureArchetypePools = [this](const clxstd::dynamic_bitset& archetypeMask) -> ECSArchetype&
             {
                 auto [it, inserted] = mArchetypes.try_emplace(archetypeMask);
                 if (inserted)
@@ -462,7 +462,7 @@ namespace CLX
     template<typename... Types> requires (sizeof...(Types) > 0)
         ECSArchetypeView<Types...> ECSNew::ForEach()
     {
-        const DynamicBitset mask = mRegistry.get().CreateComponentMaskFromTypeList<Types...>();
+        const auto mask = mRegistry.get().CreateComponentMaskFromTypeList<Types...>();
         std::vector<MultiComponentView<Types...>> multiComponentViews;
         for (auto& [existingMask, archetype] : mArchetypes)
         {

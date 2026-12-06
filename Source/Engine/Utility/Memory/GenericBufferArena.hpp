@@ -7,8 +7,9 @@
 #include <type_traits>
 #include <exception>
 #include <cassert>
+#include <stdexcept>
 
-#include "Engine/Utility/Memory/HeapObject.hpp"
+#include "Engine/CLXSTL/indirect.hpp"
 #include "Engine/Utility/FundamentalFunctionDefinitions.hpp"
 #include "Engine/Utility/ByteOffset.hpp"
 
@@ -241,7 +242,7 @@ namespace CLX
 
     private:
 
-        std::vector<HeapObject<MemoryBuffer>> mMemoryBuffers;
+        std::vector<clxstd::indirect<MemoryBuffer>> mMemoryBuffers;
         size_t mCurrentBufferIndex = 0;
     };
 
@@ -340,7 +341,7 @@ namespace CLX
     inline void GenericBufferArena<BufferCapacity>::AllocateNewBuffer()
     {
         mCurrentBufferIndex = mMemoryBuffers.size();
-        mMemoryBuffers.emplace_back(HeapObject<MemoryBuffer>());
+        mMemoryBuffers.emplace_back();
     }
 
 

@@ -5,8 +5,8 @@
 #include <filesystem>
 #include <vector>
 #include <ranges>
-#include <optional>
 #include <typeinfo>
+#include <string_view>
 
 #ifdef __GNUG__
 #include <cxxabi.h>
@@ -16,25 +16,6 @@
 
 namespace CLX
 {
-
-	constexpr auto Find(std::ranges::range auto&& range, auto&& value)
-	{
-		return std::ranges::find(range, value);
-	}
-
-	constexpr auto FindIf(std::ranges::range auto&& range, auto&& predicate)
-	{
-		auto it = std::ranges::find_if(range, predicate);
-		using Ret = decltype(std::make_optional(*it));
-		if (it != std::ranges::end(range))
-		{
-			return std::make_optional(*it);
-		}
-		else
-		{
-			return Ret(std::nullopt);
-        }
-	}
 
 	template<typename T>
 	constexpr std::vector<std::vector<T>> SplitVector(const std::vector<T>& vector, const size_t subSize)
