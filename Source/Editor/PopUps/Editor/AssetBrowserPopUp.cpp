@@ -119,13 +119,13 @@ namespace CLX
         assetManager.RenameAsset(AssetPath::FromPath(path), AssetPath::FromPath(newName));
     }
 
-    EntityComposition CreateEntityComposition(ECSManager& ecsManager, const ECSRegistry& ecsRegistry, EntitySerializationIDGenerator& entityIDGenerator, std::string name)
+    EntityComposition CreateEntityComposition(ECSManager& ecsManager, const ECSRegistry& ecsRegistry, EntitySerializationIDGenerator& entityIDGenerator, clxstd::fixed_string_64 name)
     {
         ECSID ecsID = ecsManager.CreateECS(ecsRegistry, entityIDGenerator);
         EntityComposition entityComposition(ECSOwningHandle(ecsManager, ecsID));
         NameComponent* nameComponent = entityComposition.GetECS().GetComponent<NameComponent>(entityComposition.GetRootEntity());
         ASSERT(nameComponent, "Invalid name component");
-        nameComponent->name = std::move(name);
+        nameComponent->name = name;
         return entityComposition;
     }
 
@@ -187,14 +187,14 @@ namespace CLX
                 ImGui::EndMainMenuBar();
             }
 
-            static char name[32]{};
-            ImGui::InputTextWithHint("##", "Name", name, 32);
+            static char name[64]{};
+            ImGui::InputTextWithHint("##", "Name", name, 64);
 
             ImGui::BeginDisabled(std::strlen(name) == 0);
             if (ImGui::Button("Create"))
             {
                 const std::filesystem::path path = directoryPath / (ToWString(name) + std::wstring(AssetExtensions::EntityComposition));
-                EntityComposition comp = CreateEntityComposition(ecsManager, ecsRegistry, entityIDGenerator, name);
+                EntityComposition comp = CreateEntityComposition(ecsManager, ecsRegistry, entityIDGenerator, clxstd::fixed_string_64::from_c_string(name, 64));
                 assetManager.StoreAsset<EntityComposition>(AssetPath::FromPath(path), std::move(comp));
                 auto assetHandle = assetManager.GetAssetID<EntityComposition>(AssetPath::FromPath(path));
                 SaveEntityCompositionAsset(assetHandle, assetManager, blackboard);

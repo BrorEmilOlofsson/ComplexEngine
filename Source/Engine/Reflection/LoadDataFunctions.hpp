@@ -1,4 +1,13 @@
 #pragma once
+#include <string>
+#include <array>
+#include <vector>
+#include <concepts>
+
+#include <External/nlohmann/json.hpp>
+
+#include "Engine/CLXSTL/fixed_string.hpp"
+
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Vector3.hpp"
 #include "Engine/Math/Vector4.hpp"
@@ -15,10 +24,8 @@
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
 #include "Engine/Math/Shapes/Shape.hpp"
 #include "Engine/Asset/AssetManager.hpp"
+#include "Engine/Asset/AssetID.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
-#include <External/nlohmann/json.hpp>
-#include <string>
-#include <array>
 
 namespace CLX
 {
@@ -231,4 +238,14 @@ namespace std
 			}
 		}
 	}
+}
+
+namespace clxstd
+{
+	template<size_t N>
+    void FromJSON(fixed_string<N>& str, const nlohmann::json& json)
+    {
+        std::string temp = json.get<std::string>();
+        str = fixed_string<N>::from_string(temp);
+    }
 }

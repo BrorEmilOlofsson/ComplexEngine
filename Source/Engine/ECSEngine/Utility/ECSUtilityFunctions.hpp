@@ -266,14 +266,14 @@ namespace CLX
         SetEntityTransform(ecs, entityID, ToLocalSpace(transform, parentWorldTransform));
     }
 
-    [[nodiscard]] inline const std::string& GetEntityName(const ECS& ecs, const EntityID entityID)
+    [[nodiscard]] inline const clxstd::fixed_string_64& GetEntityName(const ECS& ecs, const EntityID entityID)
     {
         const NameComponent* nameComponent = ecs.GetComponent<NameComponent>(entityID);
         ASSERT(nameComponent != nullptr, "Name component is null");
         return nameComponent->name;
     }
 
-    inline void SetEntityName(ECS& ecs, const EntityID entityID, std::string name)
+    inline void SetEntityName(ECS& ecs, const EntityID entityID, clxstd::fixed_string_64 name)
     {
         NameComponent* nameComponent = ecs.GetComponent<NameComponent>(entityID);
         ASSERT(nameComponent != nullptr, "Name component is null");

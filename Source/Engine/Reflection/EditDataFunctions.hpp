@@ -4,7 +4,10 @@
 #include <string>
 #include <array>
 #include <concepts>
+
 #include <External/imgui/imgui.h>
+
+#include "Engine/CLXSTL/fixed_string.hpp"
 
 #include "Engine/Utility/ImGui/ImGuiUtility.hpp"
 #include "Engine/Reflection/ViewAndEditResult.hpp"
@@ -34,26 +37,20 @@
 #include "Engine/Asset/AssetID.hpp"
 #include "Engine/Asset/AssetManager.hpp"
 
-	//CLX::ViewAndEditResult ViewAndEditValue(float& value, const std::string& variableName);
 namespace CLX
 {
 
 	ViewAndEditResult ViewAndEditDataPtr(const DataTypeID dataTypeID, void* dataPtr, const Blackboard& blackboard);
 
 	ViewAndEditResult ViewAndEditValue(char& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(char& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(bool& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(bool& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(int& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(int& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(float& value, const std::string& variableName, float speed, float min, float max);
 	ViewAndEditResult ViewAndEditValue(float& value, const std::string& variableName);
 	ViewAndEditResult ViewAndEditValue(float& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(std::string& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(std::string& value, const DataTypeMemberVariable* memberData = nullptr);
 
 	ViewAndEditResult ViewAndEditValue(Vector2f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Vector2f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Vector2i& value, const std::string& variableName);
 	inline ViewAndEditResult ViewAndEditValue(Vector2u& value, const std::string& variableName)
 	{
@@ -62,25 +59,16 @@ namespace CLX
         value = Vector2u(v);
 		return viewAndEditResult;
 	}
-	//ViewAndEditResult ViewAndEditValue(Vector2i& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Vector3f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Vector3f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Vector4f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Vector4f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Point2f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Point2f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Point2i& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Point2i& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(Point3f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Point3f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(UnitVector2f& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(UnitVector2f& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult VisualizeInScene(UnitVector3f& value, const Point3f& origin, const Camera& camera, class RenderList& renderList);
 	ViewAndEditResult ViewAndEditValue(UnitVector3f& value, const Blackboard& blackboard, const DataTypeMemberVariable* memberData);
 	ViewAndEditResult ViewAndEditValue(Color& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(Color& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(RGBColor& value, const std::string& variableName);
-	//ViewAndEditResult ViewAndEditValue(RGBColor& value, const DataTypeMemberVariable* memberData = nullptr);
 
 	template<typename T, typename MemberData>
 		requires std::convertible_to<MemberData, const DataTypeMemberVariable*> && requires(T& value)
@@ -444,6 +432,24 @@ namespace CLX
 
 		return result;
 	}
+
+	template<size_t N>
+	CLX::ViewAndEditResult ViewAndEditValue(clxstd::fixed_string<N>& value, const std::string& variableName)
+	{
+		ViewAndEditResult viewAndEditResult;
+        clxstd::fixed_string<N> buffer = value;
+		buffer[sizeof(buffer) - 1] = '\0';
+
+		if (ImGui::InputTextWithHint(variableName.c_str(), "Text", buffer.data(), buffer.capacity()))
+		{
+			value = buffer;
+			viewAndEditResult.isEdited = true;
+		}
+
+		viewAndEditResult.isActive = ImGui::IsItemActive();
+
+		return viewAndEditResult;
+	}
 }
 
 namespace std
@@ -452,5 +458,14 @@ namespace std
 	CLX::ViewAndEditResult ViewAndEditValue(std::vector<T>& vector, const CLX::Blackboard& blackboard, const CLX::DataTypeMemberVariable* memberData = nullptr)
 	{
         return CLX::ViewAndEditValueVectorImpl(vector, blackboard, memberData);
+	}
+}
+
+namespace clxstd
+{
+	template<size_t N>
+	CLX::ViewAndEditResult ViewAndEditValue(fixed_string<N>& str, const std::string& variableName)
+	{
+        return CLX::ViewAndEditValue(str, variableName);
 	}
 }

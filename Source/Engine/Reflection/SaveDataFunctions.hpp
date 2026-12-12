@@ -3,8 +3,13 @@
 #include <array>
 #include <vector>
 #include <type_traits>
+#include <concepts>
 #include <utility>
+
 #include <External/nlohmann/json.hpp>
+
+#include "Engine/CLXSTL/fixed_string.hpp"
+
 #include "Engine/Math/Angle.hpp"
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Vector3.hpp"
@@ -23,7 +28,6 @@
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Graphics/Light/PointLight.hpp"
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
-#include <concepts>
 #include "Engine/Math/Shapes/Shape.hpp"
 #include "Engine/Utility/Camera.hpp"
 #include "Engine/Asset/AssetID.hpp"
@@ -233,4 +237,14 @@ namespace std
 		}
 		return arrayJson;
 	}
+}
+
+namespace clxstd
+{
+
+    template<size_t N>
+    [[nodiscard]] nlohmann::json ToJSON(const fixed_string<N>& fixedString)
+    {
+        return std::string(fixedString.view());
+    }
 }

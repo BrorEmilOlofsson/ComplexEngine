@@ -220,18 +220,20 @@ namespace CLX
                 auto entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
                 ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
                 ShowEntityHierarchyWithAddButtons(
-                    entityCompositionAssetOpt->get().GetECSHandle(),
-                    mRootEntities,
-                    commandTracker,
-                    std::string("##") + GetEntityCompositionName(mEntityCompositionAssetID, assetManager) + "EntityComposition",
-                    mSelectedEntityIDs,
-                    entityCompositionAssetOpt->get().GetRootEntity(),
-                    { entityCompositionAssetOpt->get().GetRootEntity() },
-                    mEntitySearchBuffer,
-                    mEntityCompositionAssetID,
-                    compositionInstantiations,
-                    dataTypeRegistry,
-                    assetManager
+                    {
+                        entityCompositionAssetOpt->get().GetECSHandle(),
+                        mRootEntities,
+                        commandTracker,
+                        std::string("##") + GetEntityCompositionName(mEntityCompositionAssetID, assetManager) + "EntityComposition",
+                        mSelectedEntityIDs,
+                        entityCompositionAssetOpt->get().GetRootEntity(),
+                        { entityCompositionAssetOpt->get().GetRootEntity() },
+                        mEntitySearchBuffer,
+                        mEntityCompositionAssetID,
+                        compositionInstantiations,
+                        dataTypeRegistry,
+                        assetManager
+                    }
                 );
             }
         }

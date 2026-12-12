@@ -31,7 +31,7 @@ namespace CLX
 		std::set<EntityID> mSelectedEntityIDs;
 		EntityID mCopiedEntityID;
 		std::vector<EntityID> mRootEntities;
-        std::string mEntitySearchBuffer;
+        clxstd::fixed_string_64 mEntitySearchBuffer;
 
 		std::set<EntityID> mStoredSelectedEntityIDs;
 	};

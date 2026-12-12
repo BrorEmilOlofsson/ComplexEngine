@@ -24,7 +24,8 @@
 namespace CLX
 {
 
-    constexpr bool CaseInsensitiveContains(const std::string& str, const std::string& searchString)
+    template<typename T>
+    constexpr bool CaseInsensitiveContains(const T& str, const T& searchString)
     {
         auto it = std::search(
             str.begin(), str.end(),
@@ -1217,7 +1218,7 @@ namespace CLX
         const std::string& imGuiTag;
         std::set<EntityID>& selectedEntityIDs;
         const std::set<EntityID>& uneditableEntities;
-        std::string& entitySearchBuffer;
+        clxstd::fixed_string_64& entitySearchBuffer;
         EntityCompositionAssetID compositionAssetID;
         EntityCompositionInstantiationManager& compositionInstantiations;
         const DataTypeRegistry& dataTypeRegistry;
@@ -1412,52 +1413,47 @@ namespace CLX
         }
     }
 
-    static void ShowEntitySearchBar(std::string& entitySearchString)
+    static void ShowEntitySearchBar(clxstd::fixed_string_64& entitySearchString)
     {
-        char searchBufferArray[256]{};
-
-        CopyString(searchBufferArray, entitySearchString);
-        if (ImGui::InputTextWithHint("##EntitySearch", "Search...", &searchBufferArray[0], sizeof(searchBufferArray)))
+        auto searchBuffer = entitySearchString;
+        if (ImGui::InputTextWithHint("##EntitySearch", "Search...", searchBuffer.data(), searchBuffer.MaxSize))
         {
-            entitySearchString = searchBufferArray;
+            entitySearchString = searchBuffer;
         }
     }
 
-    void ShowEntityHierarchyWithAddButtons(ECSHandle ecsHandle, std::vector<EntityID>& rootEntities,
-        EditorCommandTracker& commandTracker, const std::string& imGuiTag, std::set<EntityID>& selectedEntityIDs, const EntityID defaultParent,
-        const std::set<EntityID>& uneditableEntities, std::string& entitySearchBuffer, EntityCompositionAssetID compositionHandle,
-        EntityCompositionInstantiationManager& compositionInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
+    void ShowEntityHierarchyWithAddButtons(const ShowEntityHierarchyWithAddButtonsParams& p)
     {
-        ASSERT(ecsHandle.IsValid(), "Invalid ECS handle");
+        ASSERT(p.ecsHandle.IsValid(), "Invalid ECS handle");
         ShowEntityAddButtons(ShowEntityAddButtonsParams
             {
-                .ecs = *ecsHandle.Get(),
-                .selectedEntityIDs = selectedEntityIDs,
-                .rootEntities = rootEntities,
-                .entityCompositionAssetID = compositionHandle,
-                .entityCompositionInstantiationManager = compositionInstantiations,
-                .commandTracker = commandTracker,
-                .imGuiTag = imGuiTag,
-                .defaultParent = defaultParent,
-                .assetManager = assetManager,
+                .ecs = *p.ecsHandle.Get(),
+                .selectedEntityIDs = p.selectedEntityIDs,
+                .rootEntities = p.rootEntities,
+                .entityCompositionAssetID = p.compositionHandle,
+                .entityCompositionInstantiationManager = p.compositionInstantiations,
+                .commandTracker = p.commandTracker,
+                .imGuiTag = p.imGuiTag,
+                .defaultParent = p.defaultParentID,
+                .assetManager = p.assetManager,
             }
             );
         ImGui::Separator();
-        ShowEntitySearchBar(entitySearchBuffer);
+        ShowEntitySearchBar(p.entitySearchBuffer);
         ImGui::Separator();
         ShowEntityHierarchy(ShowEntityHierarchyParams
             {
-                ecsHandle,
-                rootEntities,
-                commandTracker,
-                imGuiTag,
-                selectedEntityIDs,
-                uneditableEntities,
-                entitySearchBuffer,
-                compositionHandle,
-                compositionInstantiations,
-                dataTypeRegistry,
-                assetManager
+                p.ecsHandle,
+                p.rootEntities,
+                p.commandTracker,
+                p.imGuiTag,
+                p.selectedEntityIDs,
+                p.uneditableEntities,
+                p.entitySearchBuffer,
+                p.compositionHandle,
+                p.compositionInstantiations,
+                p.dataTypeRegistry,
+                p.assetManager
             }
         );
     }
@@ -1903,17 +1899,17 @@ namespace CLX
         return actions;
     }
 
-    void SetEntityName(ECS& ecs, const EntityID entityID, const std::string& newName, EditorCommandTracker& commandTracker)
+    void SetEntityName(ECS& ecs, const EntityID entityID, const clxstd::fixed_string_64& newName, EditorCommandTracker& commandTracker)
     {
         struct SetNameData final
         {
             std::reference_wrapper<ECS> ecs;
             EntityID entityID;
-            std::string newName;
-            std::string oldName;
+            clxstd::fixed_string_64 newName;
+            clxstd::fixed_string_64 oldName;
         };
 
-        std::string oldName = GetEntityName(ecs, entityID);
+        clxstd::fixed_string_64 oldName = GetEntityName(ecs, entityID);
 
         SetNameData data
         {
@@ -1936,7 +1932,7 @@ namespace CLX
         commandTracker.ExecuteCommand(EditorCommand(data, doCommand, undoCommand, "Set Entity Name"));
     }
 
-    [[nodiscard]] static EditorAction CreateSetEntityNameAction(ECS& ecs, const EntityID entityID, const std::string& newName)
+    [[nodiscard]] static EditorAction CreateSetEntityNameAction(ECS& ecs, const EntityID entityID, const clxstd::fixed_string_64& newName)
     {
         return [&ecs, entityID, newName](EditorCommandTracker& commandTracker)
             {
@@ -1952,10 +1948,8 @@ namespace CLX
         }
         NameComponent* nameComponent = ecs.GetComponent<NameComponent>(selectedEntityID);
         ASSERT(nameComponent != nullptr, "Invalid name component");
-        std::string& selectedEntityName = nameComponent->name;
-
-        char nameBuffer[256]{};
-        CopyString(nameBuffer, selectedEntityName);
+        auto nameCopy = nameComponent->name;
+        auto nameBuffer = nameCopy.data();
 
         ImGui::PushItemWidth(200);
 
@@ -1965,7 +1959,7 @@ namespace CLX
         {
             if (input.IsKeyPressed(eInputKey::Enter))
             {
-                setNameAction = CreateSetEntityNameAction(ecs, selectedEntityID, nameBuffer);
+                setNameAction = CreateSetEntityNameAction(ecs, selectedEntityID, clxstd::fixed_string_64::from_c_string(nameBuffer, sizeof(nameBuffer)));
             }
         }
         ImGui::EndDisabled();

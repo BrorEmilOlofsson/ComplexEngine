@@ -44,7 +44,7 @@ namespace CLX
 		RenderContext mRenderContext;
 		TransformEntityData mTransformEntityData;
 		bool mIsOpen = false;
-        std::string mEntitySearchBuffer;
+		clxstd::fixed_string_64 mEntitySearchBuffer;
         uint32_t mSelectedComponentPopupIndex = 0;
 		std::string mComponentSearchBuffer;
         int mGuizmoID = 0;

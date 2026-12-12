@@ -53,9 +53,22 @@ namespace CLX
 	void ShowEntityHierarchy(ECS& ecs, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker, const std::string& imGuiTag,
 		EntityID& selectedEntityID, const std::set<EntityID>& uneditableEntities, std::string& entitySearchBuffer);
 
-	void ShowEntityHierarchyWithAddButtons(ECSHandle ecsHandle, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker,
-		const std::string& imGuiTag, std::set<EntityID>& selectedEntityID, EntityID defaultParentID, const std::set<EntityID>& uneditableEntities, 
-		std::string& entitySearchBuffer, EntityCompositionAssetID compositionHandle, EntityCompositionInstantiationManager& compositionInstantiations, const class DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager);
+    struct ShowEntityHierarchyWithAddButtonsParams final
+    {
+		ECSHandle ecsHandle;
+        std::vector<EntityID>& rootEntities;
+        EditorCommandTracker& commandTracker;
+        const std::string& imGuiTag;
+        std::set<EntityID>& selectedEntityIDs;
+        EntityID defaultParentID;
+        const std::set<EntityID>& uneditableEntities;
+        clxstd::fixed_string_64& entitySearchBuffer;
+        EntityCompositionAssetID compositionHandle;
+        EntityCompositionInstantiationManager& compositionInstantiations;
+        const class DataTypeRegistry& dataTypeRegistry;
+        AssetManager& assetManager;
+    };
+	void ShowEntityHierarchyWithAddButtons(const ShowEntityHierarchyWithAddButtonsParams& params);
 	
 	[[nodiscard]] std::optional<EditorAction> ShowEntityName(ECS& ecs, const EntityID selectedEntityID, const InputState& input, bool canChangeName);
 

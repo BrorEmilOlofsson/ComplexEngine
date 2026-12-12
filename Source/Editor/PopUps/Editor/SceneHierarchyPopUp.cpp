@@ -52,7 +52,7 @@ namespace CLX
         }
     }
 
-    static void CheckCopyInputs(const InputState& input, ECS& ecs, std::set<EntityID>& selectedEntityIDs, ECS& ecsBuffer, EntityID& copiedEntityID, 
+    static void CheckCopyInputs(const InputState& input, ECS& ecs, std::set<EntityID>& selectedEntityIDs, ECS& ecsBuffer, EntityID& copiedEntityID,
         std::vector<EntityID>& rootEntities, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
     {
         if (!ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows))
@@ -63,7 +63,7 @@ namespace CLX
         {
             commandTracker.BeginComposite("Remove Entity + Select Entity");
             DestroyEntityHierarchies(ecs, selectedEntityIDs, rootEntities, commandTracker);
-           
+
             ClearEntitySelection(selectedEntityIDs, commandTracker);
             commandTracker.EndComposite();
         }
@@ -124,27 +124,29 @@ namespace CLX
         if (ImGui::Begin(mImGuiName.c_str(), &IsActive()))
         {
             ShowEntityHierarchyWithAddButtons(
-                ecsHandle,
-                mRootEntities,
-                commandTracker,
-                mImGuiTag,
-                mSelectedEntityIDs,
-                InvalidEntityID,
-                {},
-                mEntitySearchBuffer,
-                InvalidID<EntityCompositionAssetID>(),
-                compositionInstantiations,
-                dataTypeRegistry,
-                assetManager
+                {
+                    ecsHandle,
+                    mRootEntities,
+                    commandTracker,
+                    mImGuiTag,
+                    mSelectedEntityIDs,
+                    InvalidEntityID,
+                    {},
+                    mEntitySearchBuffer,
+                    InvalidID<EntityCompositionAssetID>(),
+                    compositionInstantiations,
+                    dataTypeRegistry,
+                    assetManager
+                }
             );
         }
 
         CheckCopyInputs(
-            input, 
+            input,
             *ecsHandle.Get(),
-            mSelectedEntityIDs, 
+            mSelectedEntityIDs,
             ecsBuffer,
-            mCopiedEntityID, 
+            mCopiedEntityID,
             mRootEntities,
             dataTypeRegistry,
             commandTracker

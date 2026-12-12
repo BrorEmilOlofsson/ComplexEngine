@@ -1,12 +1,13 @@
 #pragma once
-#include <string>
+#include <string_view>
+#include "Engine/CLXSTL/fixed_string.hpp"
 
 namespace CLX
 {
 	
 	struct NameComponent final
 	{
-		std::string name = "Entity";
+		clxstd::fixed_string_64 name = clxstd::fixed_string_64::from_string_view(std::string_view("Entity"));
 	};
 
 	void RegisterNameComponent();

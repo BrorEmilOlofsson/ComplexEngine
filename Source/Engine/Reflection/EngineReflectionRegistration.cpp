@@ -1,5 +1,12 @@
 #include "Engine/Precompiled/EnginePch.hpp"
 #include "EngineReflectionRegistration.hpp"
+
+
+#include <string>
+#include <array>
+
+#include "Engine/CLXSTL/fixed_string.hpp"
+
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Vector3.hpp"
 #include "Engine/Math/Vector4.hpp"
@@ -29,9 +36,6 @@
 #include "Engine/Asset/AssetID.hpp"
 #include "Engine/Asset/AssetIDTypes.hpp"
 
-#include <string>
-#include <array>
-
 #include "Engine/Reflection/Reflection.hpp"
 #include "Engine/Reflection/EditDataFunctions.hpp"
 #include "Engine/Reflection/LoadDataFunctions.hpp"
@@ -51,6 +55,11 @@ namespace std
 {
 	REGISTER_DATATYPE(string);
 	REGISTER_DATATYPE_ARRAY(array, CLX::TextureAssetID, 3);
+}
+
+namespace clxstd
+{
+    REGISTER_DATATYPE(fixed_string_64);
 }
 
 namespace CLX
