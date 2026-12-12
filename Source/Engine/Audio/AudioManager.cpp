@@ -50,18 +50,16 @@ namespace CLX
         return AudioManager(studioSystem, coreSystem);
     }
 
-    AudioChannelID AudioManager::Play(AudioAssetHandle handle, const float volume, const Point3f& position)
+    AudioChannelID AudioManager::Play(Audio& audio, const float volume, const Point3f& position)
     {
-        ASSERT(handle, "Invalid audio asset handle");
-
         FMOD_CHANNEL* soundChannel = nullptr;
-        [[maybe_unused]] auto errorCode = FMOD_System_PlaySound(mFMODSystem, handle->soundPtr, nullptr, true, &soundChannel);
+        [[maybe_unused]] auto errorCode = FMOD_System_PlaySound(mFMODSystem, audio.soundPtr, nullptr, true, &soundChannel);
         ASSERT(errorCode == FMOD_OK, "Failed to play sound");
 
         if (soundChannel)
         {
             FMOD_MODE currentMode;
-            FMOD_Sound_GetMode(handle->soundPtr, &currentMode);
+            FMOD_Sound_GetMode(audio.soundPtr, &currentMode);
             if (currentMode & FMOD_3D)
             {
                 FMOD_VECTOR relativePos = ToFmodVector(position);

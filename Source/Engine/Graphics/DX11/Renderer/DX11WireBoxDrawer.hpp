@@ -6,11 +6,9 @@
 #include "Engine/Win/WinDefines.hpp"
 
 #include "Engine/Math/Matrix4x4.hpp"
-#include "Engine/Graphics/DX11/Mesh/DX11Mesh.hpp"
 #include "Engine/Utility/Color.hpp"
 #include "Engine/Math/Shapes/AABB3.hpp"
-#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
-#include "Engine/Asset/AssetTypes/PixelShaderAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 #include "Engine/Asset/AssetManager.hpp"
 #include "Engine/Graphics/ConstantBufferData.hpp"
 #include "Engine/Graphics/DX11/ConstantBuffer/DX11ConstantBuffer.hpp"
@@ -29,7 +27,7 @@ namespace CLX
 		DX11WireBoxDrawer() = default;
 
 		void Init(ID3D11Device& device, AssetManager& assetManager);
-		void Render(const AABB3f& aabb, const Matrix4x4f& modelToWorldMatrix, const Color& color, ID3D11DeviceContext& context);
+		void Render(const AABB3f& aabb, const Matrix4x4f& modelToWorldMatrix, const Color& color, ID3D11DeviceContext& context, AssetManager& assetManager);
 
 	private:
 
@@ -44,10 +42,10 @@ namespace CLX
 		Microsoft::WRL::ComPtr<ID3D11Buffer> mVertexBuffer;
 		Microsoft::WRL::ComPtr<ID3D11Buffer> mIndexBuffer;
 
-		PixelShaderAssetHandle mPixelShader3D;
-		VertexShaderAssetHandle mVertexShader3D;
-		PixelShaderAssetHandle mPixelShader2D;
-		VertexShaderAssetHandle mVertexShader2D;
+		PixelShaderAssetID mPixelShader3D;
+		VertexShaderAssetID mVertexShader3D;
+		PixelShaderAssetID mPixelShader2D;
+		VertexShaderAssetID mVertexShader2D;
 
 		DX11ConstantBuffer<TransformBufferData> mTransformBuffer;
 	};

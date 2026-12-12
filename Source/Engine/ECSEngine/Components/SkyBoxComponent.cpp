@@ -9,10 +9,10 @@ namespace CLX
 	
 	static void Initialize(SkyBoxComponent& component, AssetManager& assetManager)
 	{
-		component.mesh = assetManager.GetMesh(GetPathByPrimitiveMeshType(ePrimitiveShape::SkyBox));
-		component.texture = assetManager.GetTexture(GetPath(eSkyBox::AutumnForest));
-		component.pixelShader = assetManager.GetPixelShader(GetPath(ePixelShaderType::SkyBox));
-		component.vertexShader = assetManager.GetVertexShader(GetPath(eVertexShaderType::Default));
+		component.mesh = assetManager.GetAssetID<Mesh>(GetAssetPath(ePrimitiveShape::SkyBox));
+		component.texture = assetManager.GetAssetID<Texture>(GetAssetPath(eSkyBox::AutumnForest));
+		component.pixelShader = assetManager.GetAssetID<PixelShader>(GetAssetPath(ePixelShaderType::SkyBox));
+		component.vertexShader = assetManager.GetAssetID<VertexShader>(GetAssetPath(eVertexShaderType::Default));
 	}
 
 	void Initialize(SkyBoxComponent& component, const Blackboard& blackboard)

@@ -142,11 +142,12 @@ namespace clxstd
         template<typename... Args>
         constexpr T& insert(const object_index_type index, Args&&... args)
         {
-            if (mObjectIndexToArrayIndex.size() <= to_object_index(index))
+            const auto objectIndex = to_object_index(index);
+            if (mObjectIndexToArrayIndex.size() <= objectIndex)
             {
-                mObjectIndexToArrayIndex.resize(static_cast<size_t>(to_object_index(index)) + 1, InvalidArrayIndex);
+                mObjectIndexToArrayIndex.resize(static_cast<size_t>(objectIndex) + 1, InvalidArrayIndex);
             }
-            const uint32_t previousArrayIndex = mObjectIndexToArrayIndex[to_object_index(index)];
+            const uint32_t previousArrayIndex = mObjectIndexToArrayIndex[objectIndex];
             if (previousArrayIndex != InvalidArrayIndex)
             {
                 mObjects[previousArrayIndex] = T(std::forward<Args>(args)...);
@@ -154,7 +155,7 @@ namespace clxstd
             }
 
             const uint32_t arrayIndex = static_cast<uint32_t>(mObjects.size());
-            mObjectIndexToArrayIndex[to_object_index(index)] = arrayIndex;
+            mObjectIndexToArrayIndex[objectIndex] = arrayIndex;
 
             mObjects.emplace_back(std::forward<Args>(args)...);
 
@@ -172,20 +173,21 @@ namespace clxstd
 
         constexpr void erase(const object_index_type index)
         {
-            const uint32_t arrayIndex = mObjectIndexToArrayIndex[to_object_index(index)];
+            const auto objectIndex = to_object_index(index);
+            const uint32_t arrayIndex = mObjectIndexToArrayIndex[objectIndex];
             const std::size_t lastIndex = mObjects.size() - 1;
             mObjects[arrayIndex] = std::move(mObjects[lastIndex]);
             mObjects.pop_back();
             const object_index_type lastIndexEntityID = mArrayIndexToObjectIndex[lastIndex];
             mObjectIndexToArrayIndex[to_object_index(lastIndexEntityID)] = arrayIndex;
-            mObjectIndexToArrayIndex[to_object_index(index)] = InvalidArrayIndex;
+            mObjectIndexToArrayIndex[objectIndex] = InvalidArrayIndex;
             mArrayIndexToObjectIndex[arrayIndex] = lastIndexEntityID;
             mArrayIndexToObjectIndex.pop_back();
         }
 
         [[nodiscard]] constexpr std::pair<iterator, bool> find(const object_index_type index)
         {
-            auto objectIndex = to_object_index(index);
+            const auto objectIndex = to_object_index(index);
             if (objectIndex >= mObjectIndexToArrayIndex.size())
             {
                 return { iterator{ mObjects.size(), this }, false };
@@ -200,7 +202,7 @@ namespace clxstd
 
         [[nodiscard]] constexpr std::pair<const_iterator, bool> find(const object_index_type index) const
         {
-            auto objectIndex = to_object_index(index);
+            const auto objectIndex = to_object_index(index);
             if (objectIndex >= mObjectIndexToArrayIndex.size())
             {
                 return { const_iterator{ mObjects.size(), this }, false };
@@ -219,7 +221,7 @@ namespace clxstd
             if (findResult.second)
             {
                 T& value = (*findResult.first).second;
-                return std::optional<std::reference_wrapper<value_type>>{ value };
+                return std::optional<std::reference_wrapper<value_type>>{ std::ref(value) };
             }
             return std::nullopt;
         }
@@ -230,7 +232,7 @@ namespace clxstd
             if (findResult.second)
             {
                 const T& value = (*findResult.first).second;
-                return std::optional<std::reference_wrapper<const value_type>>{ value };
+                return std::optional<std::reference_wrapper<const value_type>>{ std::cref(value) };
             }
             return std::nullopt;
         }

@@ -218,15 +218,18 @@ namespace CLX
 
         Transform transform = Transform::FromPosition(vertexPos);
 
+        const int guizmoID = 10;
         auto result = ShowImGuizmo(
-            camera,
-            transform,
-            eTransformMode::World,
-            eTransformOperation::Translate,
-            renderRect,
-            10,
-            false,
-            0.f
+            {
+                .camera = camera,
+                .transform = transform,
+                .transformMode = eTransformMode::World,
+                .transformOperation = eTransformOperation::Translate,
+                .renderRect = renderRect,
+                .guizmoID = guizmoID,
+                .useSnap = false,
+                .snapValue = 0.f
+            }
         );
 
         if (result && result->GetPosition() != vertexPos)

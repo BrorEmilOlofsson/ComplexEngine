@@ -153,11 +153,10 @@ namespace CLX
 		loaderMap[L".dds"] = [](const std::filesystem::path& path, AssetManager& assetManager)
 			{
 				PROFILER_BEGIN("Load DDS");
-				TextureAsset asset = assetManager.GetAssetLoader().LoadTexture(path);
-				if (asset)
-				{
-					assetManager.AddTexture(path, asset);
-				}
+                if (auto textureOpt = assetManager.GetAssetLoader().LoadTexture(path))
+                {
+					assetManager.StoreAsset<Texture>(AssetPath::FromPath(path), std::move(*textureOpt));
+                }
 				PROFILER_END();
 			};
 
@@ -166,25 +165,23 @@ namespace CLX
 				PROFILER_BEGIN("Load FBX");
 				auto fbxResult = assetManager.GetAssetLoader().LoadFBX(path);
 
-				if (auto modelAsset = std::get_if<ModelAsset>(&fbxResult.model))
+				if (auto modelPtr = std::get_if<Model>(&fbxResult.model))
 				{
-					assetManager.AddModel(path, *modelAsset);
+                    assetManager.StoreAsset<Model>(AssetPath::FromPath(path), std::move(*modelPtr), "Model");
 				}
-				else if (auto animtedModelAsset = std::get_if<AnimatedModelAsset>(&fbxResult.model))
+				else if (auto animtedModelPtr = std::get_if<AnimatedModel>(&fbxResult.model))
 				{
-					assetManager.AddAnimatedModel(path, *animtedModelAsset);
-				}
-
-				for (auto& animationAsset : fbxResult.animations)
-				{
-					assetManager.AddAnimation(path, animationAsset);
+					assetManager.StoreAsset<AnimatedModel>(AssetPath::FromPath(path), std::move(*animtedModelPtr), "AnimatedModel");
 				}
 
-
-				MeshAsset asset = assetManager.GetAssetLoader().LoadMesh(path);
-				if (asset)
+				for (auto [index, animation] : std::views::enumerate(fbxResult.animations))
 				{
-					assetManager.AddMesh(path, asset);
+                    assetManager.StoreAsset<Animation>(AssetPath::FromPath(path), std::move(animation), "Animation" + std::to_string(index));
+				}
+
+				if (auto meshOpt = assetManager.GetAssetLoader().LoadMesh(path))
+				{
+					assetManager.StoreAsset<Mesh>(AssetPath::FromPath(path), std::move(*meshOpt), "Mesh");
 				}
 				PROFILER_END();
 			};
@@ -205,24 +202,22 @@ namespace CLX
 				{
 				case eShaderT::Pixel:
 				{
-					auto asset = assetManager.GetAssetLoader().LoadPixelShader(path);
-					if (asset)
+					if (auto pixelShaderOpt = assetManager.GetAssetLoader().LoadPixelShader(path))
 					{
-						assetManager.AddPixelShader(path, asset);
+                        assetManager.StoreAsset<PixelShader>(AssetPath::FromPath(path), std::move(*pixelShaderOpt));
 					}
 					break;
 				}
 				case eShaderT::Vertex:
 				{
 					PROFILER_BEGIN("Load vertex shader");
-					auto asset = assetManager.GetAssetLoader().LoadVertexShader(path);
-					PROFILER_END();
-					if (asset)
+					if (auto vertexShaderOpt = assetManager.GetAssetLoader().LoadVertexShader(path))
 					{
 						PROFILER_BEGIN("Add shader");
-						assetManager.AddVertexShader(path, asset);
+                        assetManager.StoreAsset<VertexShader>(AssetPath::FromPath(path), std::move(*vertexShaderOpt));
 						PROFILER_END();
 					}
+					PROFILER_END();
 					break;
 				}
 				default:
@@ -235,32 +230,38 @@ namespace CLX
 
 		loaderMap[AssetExtensions::EntityComposition] = [](const std::filesystem::path& path, AssetManager& assetManager)
 			{
-				EntityCompositionAsset asset = assetManager.GetAssetLoader().LoadEntityComposition(path);
-				assetManager.AddEntityComposition(std::move(asset));
+                PROFILER_BEGIN("Load Entity Composition");
+				if (auto entityCompositionOpt = assetManager.GetAssetLoader().LoadEntityComposition(path))
+				{
+                    assetManager.StoreAsset<EntityComposition>(AssetPath::FromPath(path), std::move(*entityCompositionOpt));
+				}
+                PROFILER_END();
 			};
 
 		loaderMap[AssetExtensions::Scene] = [](const std::filesystem::path& path, AssetManager& assetManager)
 			{
-				std::optional<SceneAsset> asset = assetManager.GetAssetLoader().LoadScene(path);
-				if (asset)
+				PROFILER_BEGIN("Load Scene");
+				if (auto sceneOpt = assetManager.GetAssetLoader().LoadScene(path))
 				{
-					assetManager.AddScene(path, std::move(asset.value()));
+                    assetManager.StoreAsset<Scene>(AssetPath::FromPath(path), std::move(*sceneOpt));
 				}
+				PROFILER_END();
             };
 
         loaderMap[L".mp3"] = [](const std::filesystem::path& path, AssetManager& assetManager)
             {
-                AudioAsset asset = assetManager.GetAssetLoader().LoadAudio(path);
-                if (asset)
+				PROFILER_BEGIN("Load Audio");
+                if (auto audioOpt = assetManager.GetAssetLoader().LoadAudio(path))
                 {
-                    assetManager.AddAudio(path, asset);
+                    assetManager.StoreAsset<Audio>(AssetPath::FromPath(path), std::move(*audioOpt));
                 }
+				PROFILER_END();
             };
 
 		return loaderMap;
 	}
 
-	void LoadAssetsNew(const std::filesystem::path& path, AssetManager& assetManager)
+	static void LoadAssetsInternal(const std::filesystem::path& path, AssetManager& assetManager)
 	{
 		auto loaderMap = CreateLoaderMap();
 		auto loadOrder = GetLoadOrder(path, loaderMap);
@@ -281,11 +282,7 @@ namespace CLX
 			mDefaultLoader(*this);
 		}
 
-		LoadAssetsNew(std::filesystem::path(SIMPLE_DIR_SHADERS), *this);
-		LoadAssetsNew(std::filesystem::path(SIMPLE_DIR_ASSETS), *this);
-		//::CLX::LoadAssets(*this, std::filesystem::path(SIMPLE_DIR_ASSETS), CreateLoaderMap());
-		//::CLX::LoadAssets(*this, std::filesystem::path(SIMPLE_DIR_SHADERS), CreateLoaderMap());
-
-		
+		LoadAssetsInternal(std::filesystem::path(SIMPLE_DIR_SHADERS), *this);
+		LoadAssetsInternal(std::filesystem::path(SIMPLE_DIR_ASSETS), *this);
 	}
 }

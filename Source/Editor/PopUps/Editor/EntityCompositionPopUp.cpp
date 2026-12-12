@@ -14,45 +14,47 @@
 namespace CLX
 {
 
-    std::string GetEntityCompositionName(EntityCompositionAssetHandle handle)
+    static std::string GetEntityCompositionName(EntityCompositionAssetID entityCompositionAssetID, AssetManager& assetManager)
     {
-        ASSERT(handle.IsValid(), "Invalid entity composition asset handle");
-        return handle.GetRelativePath().stem().string();
+        ASSERT(entityCompositionAssetID != InvalidAssetID, "Invalid EntityComposition asset ID");
+        auto entityCompositionAssetOpt = assetManager.GetAsset<EntityComposition>(entityCompositionAssetID);
+        ASSERT(entityCompositionAssetOpt.has_value(), "Failed to get entity composition asset");
+        auto filePathOpt = assetManager.GetPathFromID<EntityComposition>(entityCompositionAssetID);
+        ASSERT(filePathOpt.has_value(), "Failed to get file path from entity composition asset handle");
+        return filePathOpt->GetPath().stem().string();
     }
 
     static void ShowInspector(std::set<EntityID>& selectedEntityIDs, EditorCommandTracker& commandTracker,
-        EntityCompositionAssetHandle entityCompositionAsset, EntityCompositionInstantiationManager& entityInstantiations,
+        EntityCompositionAssetID entityCompositionAssetID, EntityCompositionInstantiationManager& entityInstantiations,
         ComponentBufferData& componentBufferData, EntityID& copyEntityID, uint32_t& selectedComponentPopupIndex,
-        std::string& componentSearchBuffer, std::any& copiedComponent, const InputState& input, Blackboard& newBlackboard)
+        std::string& componentSearchBuffer, std::any& copiedComponent, const InputState& input, Blackboard& newBlackboard, AssetManager& assetManager)
     {
-        if (ImGui::Begin((GetEntityCompositionName(entityCompositionAsset) + " Inspector").c_str()))
+        auto entityCompositionAssetOpt = assetManager.GetAsset<EntityComposition>(entityCompositionAssetID);
+        ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
+        const std::string assetName = GetEntityCompositionName(entityCompositionAssetID, assetManager);
+        EntityComposition& entityComposition = entityCompositionAssetOpt.value().get();
+        if (ImGui::Begin((assetName + " Inspector").c_str()))
         {
-            if (!entityCompositionAsset.IsValid())
-            {
-                ImGui::End();
-                return;
-            }
-
             const EntityID selectedEntityID = selectedEntityIDs.size() == 1 ? *selectedEntityIDs.begin() : InvalidEntityID;
             if (selectedEntityID != InvalidEntityID)
             {
-                const Transform transform = GetEntityWorldTransform(entityCompositionAsset->GetECS(), selectedEntityID);
+                const Transform transform = GetEntityWorldTransform(entityComposition.GetECS(), selectedEntityID);
                 newBlackboard.Insert<Key_ReferenceTransform>(transform);
             }
 
-            const bool canChangeName = entityCompositionAsset ? entityCompositionAsset->GetRootEntity() != selectedEntityID : false;
-            auto entityNameAction = ShowEntityName(entityCompositionAsset->GetECS(), selectedEntityID, input, canChangeName);
+            const bool canChangeName = entityComposition.GetRootEntity() != selectedEntityID;
+            auto entityNameAction = ShowEntityName(entityComposition.GetECS(), selectedEntityID, input, canChangeName);
 
             auto editorActions = ShowEntityInspector(ShowEntityInspectorData
                 {
-                    entityCompositionAsset->GetECS(),
+                    entityComposition.GetECS(),
                     selectedEntityID,
                     componentBufferData,
                     copyEntityID,
                     selectedComponentPopupIndex,
                     componentSearchBuffer,
                     copiedComponent,
-                    entityCompositionAsset,
+                    entityCompositionAssetID,
                     entityInstantiations,
                     newBlackboard
                 }
@@ -70,10 +72,10 @@ namespace CLX
         ImGui::End();
     }
 
-    EntityCompositionPopUp::EntityCompositionPopUp(EntityCompositionAssetHandle assetHandle, RenderContext&& renderContext)
+    EntityCompositionPopUp::EntityCompositionPopUp(EntityCompositionAssetID assetID, AssetManager& assetManager, RenderContext&& renderContext)
         : mRenderContext(std::move(renderContext))
     {
-        SetCompositionAsset(assetHandle);
+        SetCompositionAssetID(assetID, assetManager);
         sGuizmoIDCounter++;
         mGuizmoID = sGuizmoIDCounter;
     }
@@ -87,26 +89,14 @@ namespace CLX
 
     void EntityCompositionPopUp::Update(const Blackboard& blackboard)
     {
-
-        mIsOpen = ImGui::Begin(GetEntityCompositionName(mEntityCompositionAsset).c_str());
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        mIsOpen = ImGui::Begin(GetEntityCompositionName(mEntityCompositionAssetID, assetManager).c_str());
         ImGuiUtility::CheckForWindowFocus();
         mIsWindowFocused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
         const AABB2i renderRect = GetImGuiRenderRect();
         ImGui::End();
 
-
-        if (!mEntityCompositionAsset.IsValid())
-        {
-            /*std::shared_ptr<EntityComposition> ec = std::make_shared<EntityComposition>(blackboard.Get<Key_ECSRegistry>());
-            const std::filesystem::path defaultPath = GetAbsoluteAssetPath(std::filesystem::path("EntityCompositions") / "Test.clxec");
-            blackboard.Get<Key_AssetManager>().AddEntityComposition(EntityCompositionAsset(ec, defaultPath));
-
-            mEntityCompositionAsset = blackboard.Get<Key_AssetManager>().GetEntityComposition(defaultPath);
-            mRootEntities = GetRootEntities(mEntityCompositionAsset->GetECS());
-            mEntityCompositionAsset->GetECS().GetComponent<NameComponent>(mEntityCompositionAsset->GetRootEntity())->name = "Root";*/
-        }
-
-        const bool hasValidEntityComposition = mEntityCompositionAsset.IsValid();
+        const bool hasValidEntityComposition = mEntityCompositionAssetID != InvalidAssetID;
 
         Blackboard newBlackboard = blackboard;
         newBlackboard.Insert<Key_CurrentCamera>(mCamera);
@@ -117,7 +107,10 @@ namespace CLX
 
         if (hasValidEntityComposition)
         {
-            mEntityCompositionAsset->GetECS().EditorUpdate(newBlackboard);
+            auto entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
+            ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
+
+            entityCompositionAssetOpt->get().GetECS().EditorUpdate(newBlackboard);
         }
 
         if (mIsOpen)
@@ -190,7 +183,7 @@ namespace CLX
         EntityCompositionInstantiationManager& compositionInstantiations = blackboard.Get<Key_EntityCompositionInstantiationManager>();
         std::any& copiedComponent = blackboard.Get<Key_CurrentCopiedComponent>();
 
-        const bool hasValidEntityComposition = mEntityCompositionAsset.IsValid();
+        const bool hasValidEntityComposition = mEntityCompositionAssetID != InvalidAssetID;
 
         Blackboard newBlackboard = blackboard;
         newBlackboard.Insert<Key_CurrentCamera>(mCamera);
@@ -198,7 +191,9 @@ namespace CLX
 
         if (hasValidEntityComposition)
         {
-            newBlackboard.Insert<Key_CurrentECS>(mEntityCompositionAsset->GetECS());
+            auto entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
+            ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
+            newBlackboard.Insert<Key_CurrentECS>(entityCompositionAssetOpt->get().GetECS());
         }
 
 
@@ -206,30 +201,34 @@ namespace CLX
         {
             if (hasValidEntityComposition)
             {
-                mEntityCompositionAsset->GetECS().Render(newBlackboard);
+                auto entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
+                ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
+                entityCompositionAssetOpt->get().GetECS().Render(newBlackboard);
                 blackboard.Get<Key_GraphicsFoundation>().Render(mRenderState, mRenderContext);
             }
         }
 
-        if (ImGui::Begin((GetEntityCompositionName(mEntityCompositionAsset) + " Hierarchy").c_str()))
+        if (ImGui::Begin((GetEntityCompositionName(mEntityCompositionAssetID, assetManager) + " Hierarchy").c_str()))
         {
 
             if (hasValidEntityComposition)
             {
                 if (ImGui::Button("Save"))
                 {
-                    SaveEntityCompositionAsset(mEntityCompositionAsset, blackboard);
+                    SaveEntityCompositionAsset(mEntityCompositionAssetID, assetManager, blackboard);
                 }
+                auto entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
+                ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
                 ShowEntityHierarchyWithAddButtons(
-                    mEntityCompositionAsset->GetECSHandle(),
+                    entityCompositionAssetOpt->get().GetECSHandle(),
                     mRootEntities,
                     commandTracker,
-                    std::string("##") + GetEntityCompositionName(mEntityCompositionAsset) + "EntityComposition",
+                    std::string("##") + GetEntityCompositionName(mEntityCompositionAssetID, assetManager) + "EntityComposition",
                     mSelectedEntityIDs,
-                    mEntityCompositionAsset->GetRootEntity(),
-                    { mEntityCompositionAsset->GetRootEntity() },
+                    entityCompositionAssetOpt->get().GetRootEntity(),
+                    { entityCompositionAssetOpt->get().GetRootEntity() },
                     mEntitySearchBuffer,
-                    mEntityCompositionAsset,
+                    mEntityCompositionAssetID,
                     compositionInstantiations,
                     dataTypeRegistry,
                     assetManager
@@ -242,7 +241,7 @@ namespace CLX
         ShowInspector(
             mSelectedEntityIDs,
             commandTracker,
-            mEntityCompositionAsset,
+            mEntityCompositionAssetID,
             compositionInstantiations,
             mComponentBufferData,
             mCopyEntityID,
@@ -250,10 +249,11 @@ namespace CLX
             mComponentSearchBuffer,
             copiedComponent,
             input,
-            newBlackboard
+            newBlackboard,
+            assetManager
         );
 
-        if (ImGui::Begin(GetEntityCompositionName(mEntityCompositionAsset).c_str()))
+        if (ImGui::Begin(GetEntityCompositionName(mEntityCompositionAssetID, assetManager).c_str()))
         {
             if (hasValidEntityComposition)
             {
@@ -265,19 +265,23 @@ namespace CLX
                 if (mSelectedEntityIDs.size() == 1)
                 {
                     const EntityID selectedEntityID = *mSelectedEntityIDs.begin();
+                    auto  entityCompositionAssetOpt = assetManager.GetAsset(mEntityCompositionAssetID);
+                    ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
                     ShowEntityImGuizmo(
-                        mEntityCompositionAsset->GetECS(),
-                        selectedEntityID,
-                        editorSceneSettings.transformMode,
-                        editorSceneSettings.transformOperation,
-                        mCamera,
-                        renderRect,
-                        editorSceneSettings.useSnap,
-                        editorSceneSettings.snapValue,
-                        mGuizmoID,
-                        mIsWindowFocused,
-                        mTransformEntityData,
-                        commandTracker
+                        {
+                            .ecs = entityCompositionAssetOpt->get().GetECS(),
+                            .entityID = selectedEntityID,
+                            .transformMode = editorSceneSettings.transformMode,
+                            .transformOperation = editorSceneSettings.transformOperation,
+                            .camera = mCamera,
+                            .renderRect = renderRect,
+                            .useSnap = editorSceneSettings.useSnap,
+                            .snapValue = editorSceneSettings.snapValue,
+                            .guizmoID = mGuizmoID,
+                            .applyTransformation = mIsWindowFocused,
+                            .transformEntityData = mTransformEntityData,
+                            .commandTracker = commandTracker
+                        }
                     );
                 }
 
@@ -290,18 +294,20 @@ namespace CLX
     }
 
 
-    void EntityCompositionPopUp::SetCompositionAsset(EntityCompositionAssetHandle asset)
+    void EntityCompositionPopUp::SetCompositionAssetID(EntityCompositionAssetID assetID, AssetManager& assetManager)
     {
-        if (!asset)
+        if (assetID == InvalidAssetID)
         {
             return;
         }
-        if (asset == mEntityCompositionAsset)
+        if (assetID == mEntityCompositionAssetID)
         {
             return;
         }
-        mEntityCompositionAsset = asset;
-        mRootEntities = GetRootEntities(mEntityCompositionAsset->GetECS());
+        auto entityCompositionAssetOpt = assetManager.GetAsset(assetID);
+        ASSERT(entityCompositionAssetOpt.has_value(), "Entity composition asset not found");
+        mEntityCompositionAssetID = assetID;
+        mRootEntities = GetRootEntities(entityCompositionAssetOpt->get().GetECS());
         mSelectedEntityIDs = { mRootEntities.front() };
     }
 

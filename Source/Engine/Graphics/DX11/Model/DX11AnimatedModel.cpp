@@ -6,11 +6,9 @@
 namespace CLX
 {
 	
-	DX11AnimatedModel::DX11AnimatedModel(std::vector<DX11Mesh>&& meshData, const Skeleton& skeleton, const std::string& name, const std::filesystem::path& path,
+	DX11AnimatedModel::DX11AnimatedModel(std::vector<DX11Mesh>&& meshData, const Skeleton& skeleton,
 		ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 		: mContext(context)
-		, mName(name)
-		, mPath(std::filesystem::relative(path))
 		, mSkeleton(skeleton)
 		, mMeshes(std::move(meshData))
 	{
@@ -21,16 +19,6 @@ namespace CLX
 	const AABB3f& DX11AnimatedModel::GetBoundingBox() const
 	{
 		return mBoundingBox;
-	}
-
-	const std::string& DX11AnimatedModel::GetName() const
-	{
-		return mName;
-	}
-
-	const std::filesystem::path& DX11AnimatedModel::GetPath() const
-	{
-		return mPath;
 	}
 
 	const Skeleton& DX11AnimatedModel::GetSkeleton() const

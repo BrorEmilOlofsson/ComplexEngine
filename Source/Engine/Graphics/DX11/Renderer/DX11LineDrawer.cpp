@@ -11,15 +11,15 @@ namespace CLX
 
 	void DX11LineDrawer::Init(ID3D11Device& device, AssetManager& assetManager)
 	{
-		mPixelShader = assetManager.GetPixelShader(GetPath(ePixelShaderType::Line));
-		mVertexShader = assetManager.GetVertexShader(GetPath(eVertexShaderType::Default));
+		mPixelShader = assetManager.GetAssetID<PixelShader>(GetAssetPath(ePixelShaderType::Line));
+		mVertexShader = assetManager.GetAssetID<VertexShader>(GetAssetPath(eVertexShaderType::Default));
 
 		CreateBuffers(device);
 		CreateInstanceBuffer(device);
 		mTransformBuffer.Init(device, ConstantBufferSlots::Transform);
 	}
 
-	void DX11LineDrawer::Render(const DrawLine line, ID3D11DeviceContext& context)
+	void DX11LineDrawer::Render(const DrawLine line, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
 		mData.meshData.vertices[0].position = line.startPosition;
 		mData.meshData.vertices[0].w = 1.0f;
@@ -43,8 +43,12 @@ namespace CLX
 		UINT stride = sizeof(Vertex);
 		UINT offset = 0;
 
-		mPixelShader->Bind();
-		mVertexShader->Bind();
+        auto pixelShaderOpt = assetManager.GetAsset<PixelShader>(mPixelShader);
+        ASSERT(pixelShaderOpt.has_value(), "Pixel shader not found");
+        auto vertexShaderOpt = assetManager.GetAsset<VertexShader>(mVertexShader);
+        ASSERT(vertexShaderOpt.has_value(), "Vertex shader not found");
+        pixelShaderOpt.value().get().Bind();
+        vertexShaderOpt.value().get().Bind();
 
 		context.IASetVertexBuffers(0, 1, mData.vertexBuffer.GetAddressOf(), &stride, &offset);
 		context.IASetIndexBuffer(mData.indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
@@ -52,18 +56,18 @@ namespace CLX
 		context.DrawIndexed(static_cast<UINT>(mData.meshData.indices.size()), 0, 0);
 	}
 
-	void DX11LineDrawer::Render(const std::span<const DrawLine> lines, ID3D11DeviceContext& context)
+	void DX11LineDrawer::Render(const std::span<const DrawLine> lines, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
 		//mInstanceData.meshData.vertices.resize(InstanceSizeLimit * 2, Vertex());
 		for (size_t i = 0; i < lines.size() / InstanceSizeLimit + 1; i++)
 		{
 			std::size_t start = i * InstanceSizeLimit;
 			std::size_t count = Min<size_t>(InstanceSizeLimit, lines.size() - start);
-			RenderInstanced(lines.subspan(start, count), context);
+			RenderInstanced(lines.subspan(start, count), context, assetManager);
 		}
 	}
 
-	void DX11LineDrawer::RenderInstanced(const std::span<const DrawLine> lines, ID3D11DeviceContext& context)
+	void DX11LineDrawer::RenderInstanced(const std::span<const DrawLine> lines, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
 		const size_t vertexCount = lines.size() * 2;
 
@@ -104,8 +108,12 @@ namespace CLX
 		UINT stride = sizeof(Vertex);
 		UINT offset = 0;
 
-		mPixelShader->Bind();
-		mVertexShader->Bind();
+        auto pixelShaderOpt = assetManager.GetAsset<PixelShader>(mPixelShader);
+        ASSERT(pixelShaderOpt.has_value(), "Pixel shader not found");
+        auto vertexShaderOpt = assetManager.GetAsset<VertexShader>(mVertexShader);
+        ASSERT(vertexShaderOpt.has_value(), "Vertex shader not found");
+		pixelShaderOpt.value().get().Bind();
+		vertexShaderOpt.value().get().Bind();
 
 		context.IASetVertexBuffers(0, 1, mInstanceData.vertexBuffer.GetAddressOf(), &stride, &offset);
 		context.IASetIndexBuffer(mInstanceData.indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);

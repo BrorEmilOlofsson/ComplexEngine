@@ -268,7 +268,7 @@ namespace CLX
 
         if (meshAsset)
         {
-            meshPath = meshAsset->GetPath();
+            meshPath = meshAsset.GetRelativePath();
         }
 
         json = meshPath;
@@ -282,7 +282,7 @@ namespace CLX
 
         if (modelAsset)
         {
-            meshPath = modelAsset->GetPath();
+            meshPath = modelAsset.GetRelativePath();
         }
 
         json = meshPath;
@@ -296,7 +296,7 @@ namespace CLX
 
         if (asset)
         {
-            meshPath = asset->GetPath();
+            meshPath = asset.GetRelativePath();
         }
 
         json = meshPath;
@@ -391,20 +391,17 @@ namespace CLX
         return json;
     }
 
-    nlohmann::json CustomToJSON(const std::array<TextureAssetHandle, 3>& textureAssets)
+    nlohmann::json CustomToJSON(const std::array<TextureAssetID, 3>& textureAssetIDs, AssetManager& assetManager)
     {
         nlohmann::json json;
 
-        TextureAssetHandle albedoTextureHandle = textureAssets[TextureSlots::Albedo];
-        TextureAssetHandle normalTextureHandle = textureAssets[TextureSlots::Normal];
-        TextureAssetHandle materialTextureHandle = textureAssets[TextureSlots::Material];
-        const std::filesystem::path albedoTexture = albedoTextureHandle ? albedoTextureHandle.GetRelativePath() : std::filesystem::path();
-        const std::filesystem::path normalTexture = normalTextureHandle ? normalTextureHandle.GetRelativePath() : std::filesystem::path();
-        const std::filesystem::path materialTexture = materialTextureHandle ? materialTextureHandle.GetRelativePath() : std::filesystem::path();
+        TextureAssetID albedoTextureAssetID = textureAssetIDs[TextureSlots::Albedo];
+        TextureAssetID normalTextureAssetID = textureAssetIDs[TextureSlots::Normal];
+        TextureAssetID materialTextureAssetID = textureAssetIDs[TextureSlots::Material];
 
-        json["Albedo"] = albedoTexture;
-        json["Normal"] = normalTexture;
-        json["Material"] = materialTexture;
+        json["Albedo"] = assetManager.GetPathFromID(albedoTextureAssetID).transform([](const auto& p) { return p.GetPath(); }).value_or("");
+        json["Normal"] = assetManager.GetPathFromID(normalTextureAssetID).transform([](const auto& p) { return p.GetPath(); }).value_or("");
+        json["Material"] = assetManager.GetPathFromID(materialTextureAssetID).transform([](const auto& p) { return p.GetPath(); }).value_or("");
 
         return json;
     }

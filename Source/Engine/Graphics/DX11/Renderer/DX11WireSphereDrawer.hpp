@@ -9,10 +9,12 @@
 #include "Engine/Utility/Vertex.hpp"
 #include "Engine/Graphics/ConstantBufferData.hpp"
 #include "Engine/Utility/DrawPrimitives/DrawPrimitives.hpp"
-#include "Engine/Asset/AssetTypes/PixelShaderAsset.hpp"
-#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
+#include "Engine/Asset/AssetID.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 #include "Engine/Utility/MeshData.hpp"
 #include "Engine/Graphics/DX11/ConstantBuffer/DX11ConstantBuffer.hpp"
+#include "Engine/Graphics/Shader/PixelShader.hpp"
+#include "Engine/Graphics/Shader/VertexShader.hpp"
 
 #include <wrl/client.h>
 #include <d3d11.h>
@@ -28,7 +30,7 @@ namespace CLX
 
 		void Init(ID3D11Device& device, class AssetManager& assetManager);
 
-		void Render(const DrawSphere& sphere, ID3D11DeviceContext& context);
+		void Render(const DrawSphere& sphere, ID3D11DeviceContext& context, AssetManager& assetManager);
 
 	private:
 
@@ -37,8 +39,8 @@ namespace CLX
 
 		MeshData<Vertex> mMeshData;
 		DX11ConstantBuffer<TransformBufferData> mTransformBuffer;
-		PixelShaderAssetHandle mPixelShader;
-		VertexShaderAssetHandle mVertexShader;
+		AssetID<PixelShader> mPixelShader;
+		AssetID<VertexShader> mVertexShader;
 	};
 }
 

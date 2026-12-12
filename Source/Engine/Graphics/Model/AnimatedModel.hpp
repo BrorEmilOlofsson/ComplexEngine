@@ -22,15 +22,15 @@ namespace CLX
         AnimatedModel& operator=(const AnimatedModel&) = delete;
         AnimatedModel& operator=(AnimatedModel&&) noexcept = default;
 
-        [[nodiscard]] const std::string& GetName() const
-        {
-            return mConcept->GetName();
-        }
+        //[[nodiscard]] const std::string& GetName() const
+        //{
+        //    return mConcept->GetName();
+        //}
 
-        [[nodiscard]] const std::filesystem::path& GetPath() const
-        {
-            return mConcept->GetPath();
-        }
+        //[[nodiscard]] const std::filesystem::path& GetPath() const
+        //{
+        //    return mConcept->GetPath();
+        //}
 
         [[nodiscard]] AABB3f GetBoundingBox() const
         {
@@ -84,8 +84,8 @@ namespace CLX
             AnimatedModelConcept() = default;
             virtual ~AnimatedModelConcept() = default;
 
-            virtual const std::string& GetName() const = 0;
-            virtual const std::filesystem::path& GetPath() const = 0;
+            //virtual const std::string& GetName() const = 0;
+            //virtual const std::filesystem::path& GetPath() const = 0;
             virtual AABB3f GetBoundingBox() const = 0;
             virtual const Skeleton& GetSkeleton() const = 0;
         };
@@ -99,15 +99,15 @@ namespace CLX
                 : mModel(std::move(model))
             {}
 
-            const std::string& GetName() const override
-            {
-                return mModel.GetName();
-            }
+            //const std::string& GetName() const override
+            //{
+            //    return mModel.GetName();
+            //}
 
-            const std::filesystem::path& GetPath() const override
-            {
-                return mModel.GetPath();
-            }
+            //const std::filesystem::path& GetPath() const override
+            //{
+            //    return mModel.GetPath();
+            //}
 
             AABB3f GetBoundingBox() const override
             {

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <set>
 #include <vector>
 #include <string>
@@ -7,7 +8,6 @@
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Utility/Camera.hpp"
 #include "Engine/Graphics/RenderState.hpp"
-#include "Engine/Asset/AssetTypes/EntityCompositionAsset.hpp"
 #include "Editor/Utility/ComponentBufferData.hpp"
 #include "Engine/Graphics/RenderContext.hpp"
 
@@ -19,22 +19,22 @@ namespace CLX
 	{
 	public:
 
-		explicit EntityCompositionPopUp(EntityCompositionAssetHandle assetHandle, RenderContext&& renderContext);
+		explicit EntityCompositionPopUp(EntityCompositionAssetID assetID, class AssetManager& assetManager, RenderContext&& renderContext);
 		explicit EntityCompositionPopUp(RenderContext&& renderContext);
 
 		void Update(const Blackboard& blackboard);
 		void Render(const Blackboard& blackboard);
 
-		EntityCompositionAssetHandle GetCompositionAsset()
+		EntityCompositionAssetID GetCompositionAssetID() const
 		{
-			return mEntityCompositionAsset;
+			return mEntityCompositionAssetID;
 		}
 
-		void SetCompositionAsset(EntityCompositionAssetHandle asset);
+		void SetCompositionAssetID(EntityCompositionAssetID assetID, class AssetManager& assetManager);
 
 	private:
 
-		EntityCompositionAssetHandle mEntityCompositionAsset;
+		EntityCompositionAssetID mEntityCompositionAssetID;
 		std::set<EntityID> mSelectedEntityIDs;
 		ComponentBufferData mComponentBufferData;
 		EntityID mCopyEntityID;

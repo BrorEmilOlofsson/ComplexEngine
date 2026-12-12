@@ -206,13 +206,18 @@ namespace CLX
 
     }
 
-    void SaveEntityCompositionAsset(const EntityCompositionAssetHandle& asset, const Blackboard& blackboard)
+    void SaveEntityCompositionAsset(const EntityCompositionAssetID assetID, AssetManager& assetManager, const Blackboard& blackboard)
     {
-        if (asset)
+        if (assetID != InvalidAssetID)
         {
+            auto path = assetManager.GetPathFromID(assetID);
+            ASSERT(path.has_value(), "Asset path not found");
+            auto entityCompositionOpt = assetManager.GetAsset<EntityComposition>(assetID);
+            ASSERT(entityCompositionOpt.has_value(), "EntityComposition not found");
+            auto& entityComposition = entityCompositionOpt.value().get();
             Blackboard newBlackboard = blackboard;
-            newBlackboard.Insert<Key_CurrentECS>(asset.Get().GetECS());
-            SaveEntityComposition(asset.GetRelativePath(), asset.Get(), newBlackboard);
+            newBlackboard.Insert<Key_CurrentECS>(entityComposition.GetECS());
+            SaveEntityComposition(path.value().GetPath(), entityComposition, newBlackboard);
         }
     }
 

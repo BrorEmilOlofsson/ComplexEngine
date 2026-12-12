@@ -7,58 +7,79 @@
 #include "Engine/ECSEngine/Utility/ECSUtilityFunctions.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
 #include "Engine/Scene/SceneManager.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 namespace CLX
 {
 
-    static void ShowInspector(SceneManager& sceneManager, Camera& camera, const InputState& input, EditorCommandTracker& commandTracker,
-        const Blackboard& blackboard, const std::string& imguiName, bool& isWindowActive, const std::set<EntityID>& selectedEntityIDs, ComponentBufferData& componentBufferData, EntityID& copyEntityID,
-        uint32_t& selectedComponentPopupIndex, std::string& componentSearchString, std::any& copiedComponent, EntityCompositionInstantiationManager& entityCompositionInstantiations,
-        std::function<void(EntityID)>& onEntitySelected)
+    struct ShowInspectorParams
     {
-        if (ImGui::Begin(imguiName.c_str(), &isWindowActive))
+        SceneManager& sceneManager;
+        Camera& camera;
+        const InputState& input;
+        EditorCommandTracker& commandTracker;
+        const Blackboard& blackboard;
+        const std::string& imguiName;
+        bool& isWindowActive;
+        const std::set<EntityID>& selectedEntityIDs;
+        ComponentBufferData& componentBufferData;
+        EntityID& copyEntityID;
+        uint32_t& selectedComponentPopupIndex;
+        std::string& componentSearchString;
+        std::any& copiedComponent;
+        EntityCompositionInstantiationManager& entityCompositionInstantiations;
+        std::function<void(EntityID)>& onEntitySelected;
+        AssetManager& assetManager;
+    };
+
+    static void ShowInspector(const ShowInspectorParams& p)
+    {
+        if (ImGui::Begin(p.imguiName.c_str(), &p.isWindowActive))
         {
-            const EntityID selectedEntityID = selectedEntityIDs.size() == 1 ? *selectedEntityIDs.begin() : InvalidEntityID;
+            const EntityID selectedEntityID = p.selectedEntityIDs.size() == 1 ? *p.selectedEntityIDs.begin() : InvalidEntityID;
             if (selectedEntityID == InvalidEntityID)
             {
                 ImGui::End();
                 return;
             }
 
-            ECS& ecs = sceneManager.GetActiveScene()->GetECS();
+            auto activeSceneAssetOpt = p.assetManager.GetAsset(p.sceneManager.GetActiveSceneID());
+            ASSERT(activeSceneAssetOpt.has_value(), "Active scene asset not found");
+            Scene& activeScene = activeSceneAssetOpt.value().get();
+            ECS& ecs = activeScene.GetECS();
 
-            auto entityNameAction = ShowEntityName(ecs, selectedEntityID, input, true);
+            auto entityNameAction = ShowEntityName(ecs, selectedEntityID, p.input, true);
 
             const Transform worldTransform = GetEntityWorldTransform(ecs, selectedEntityID);
 
-            Blackboard newBlackboard = blackboard;
-            newBlackboard.Insert<Key_CurrentCamera>(camera);
-            newBlackboard.Insert<Key_SceneRenderState>(sceneManager.GetActiveScene()->GetRenderState());
+            Blackboard newBlackboard = p.blackboard;
+            newBlackboard.Insert<Key_CurrentCamera>(p.camera);
+            newBlackboard.Insert<Key_SceneRenderState>(activeScene.GetRenderState());
             newBlackboard.Insert<Key_ReferenceTransform>(worldTransform);
-            newBlackboard.Insert<Key_OnEntitySelected>(onEntitySelected);
+            newBlackboard.Insert<Key_OnEntitySelected>(p.onEntitySelected);
             newBlackboard.Insert<Key_CurrentECS>(ecs);
             auto editorActions = ShowEntityInspector(ShowEntityInspectorData
                 {
                     ecs,
                     selectedEntityID,
-                    componentBufferData,
-                    copyEntityID,
-                    selectedComponentPopupIndex,
-                    componentSearchString,
-                    copiedComponent,
-                    EntityCompositionAssetHandle::Empty(),
-                    entityCompositionInstantiations,
+                    p.componentBufferData,
+                    p.copyEntityID,
+                    p.selectedComponentPopupIndex,
+                    p.componentSearchString,
+                    p.copiedComponent,
+                    InvalidID<EntityCompositionAssetID>(),
+                    p.entityCompositionInstantiations,
                     newBlackboard
                 }
             );
 
             if (entityNameAction)
             {
-                entityNameAction.value()(commandTracker);
+                entityNameAction.value()(p.commandTracker);
             }
             for (auto& action : editorActions)
             {
-                action(commandTracker);
+                action(p.commandTracker);
             }
         }
 
@@ -79,23 +100,27 @@ namespace CLX
         const InputState& input = blackboard.Get<Key_InputState>();
         EntityCompositionInstantiationManager& entityCompositionInstantiations = blackboard.Get<Key_EntityCompositionInstantiationManager>();
         std::any& copiedComponent = blackboard.Get<Key_CurrentCopiedComponent>();
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
 
-        ShowInspector(
-            sceneManager,
-            *mSceneCamera,
-            input,
-            commandTracker,
-            blackboard,
-            mImGuiName,
-            mIsActive,
-            mHierarchyPopUp->GetSelectedEntityIDs(),
-            mComponentBufferData,
-            mCopyEntityID,
-            mSelectedComponentPopupIndex,
-            mComponentSearchBuffer,
-            copiedComponent,
-            entityCompositionInstantiations,
-            mEntitySelectedCallback
+        ShowInspector(ShowInspectorParams
+            {
+                sceneManager,
+                *mSceneCamera,
+                input,
+                commandTracker,
+                blackboard,
+                mImGuiName,
+                mIsActive,
+                mHierarchyPopUp->GetSelectedEntityIDs(),
+                mComponentBufferData,
+                mCopyEntityID,
+                mSelectedComponentPopupIndex,
+                mComponentSearchBuffer,
+                copiedComponent,
+                entityCompositionInstantiations,
+                mEntitySelectedCallback,
+                assetManager
+            }
         );
     }
 }

@@ -3,15 +3,25 @@
 #include <filesystem>
 #include <variant>
 #include <vector>
-#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
+#include <optional>
+#include "Engine/Graphics/Texture/Texture.hpp"
+#include "Engine/Graphics/Mesh/Mesh.hpp"
+#include "Engine/Graphics/Model/Model.hpp"
+#include "Engine/Graphics/Model/AnimatedModel.hpp"
+#include "Engine/Graphics/Animation/Animation.hpp"
+#include "Engine/Graphics/Shader/PixelShader.hpp"
+#include "Engine/Graphics/Shader/VertexShader.hpp"
+#include "Engine/Scene/Scene.hpp"
+#include "Engine/Audio/Audio.hpp"
+#include "Engine/ECS/EntityComposition.hpp"
 
 namespace CLX
 {
 
 	struct FBXParseResult
 	{
-		std::variant<std::monostate, ModelAsset, AnimatedModelAsset> model;
-		std::vector<AnimationAsset> animations;
+		std::variant<std::monostate, Model, AnimatedModel> model;
+		std::vector<Animation> animations;
 	};
 
 	class AssetLoader final
@@ -20,12 +30,12 @@ namespace CLX
 
 		AssetLoader() = default;
 
-		[[nodiscard]] TextureAsset LoadTexture(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<Texture> LoadTexture(const std::filesystem::path& path) const
 		{
 			return mTextureLoader(path);
 		}
 
-		[[nodiscard]] MeshAsset LoadMesh(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<Mesh> LoadMesh(const std::filesystem::path& path) const
 		{
 			return mMeshLoader(path);
 		}
@@ -35,37 +45,37 @@ namespace CLX
 			return mFBXLoader(path);
 		}
 
-		[[nodiscard]] PixelShaderAsset LoadPixelShader(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<PixelShader> LoadPixelShader(const std::filesystem::path& path) const
 		{
 			return mPixelShaderLoader(path);
 		}
 
-		[[nodiscard]] VertexShaderAsset LoadVertexShader(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<VertexShader> LoadVertexShader(const std::filesystem::path& path) const
 		{
 			return mVertexShaderLoader(path);
 		}
 
-		[[nodiscard]] EntityCompositionAsset LoadEntityComposition(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<EntityComposition> LoadEntityComposition(const std::filesystem::path& path) const
 		{
 			return mEntityCompositionLoader(path);
 		}
 
-		[[nodiscard]] std::optional<SceneAsset> LoadScene(const std::filesystem::path& path) const
+		[[nodiscard]] std::optional<Scene> LoadScene(const std::filesystem::path& path) const
 		{
 			return mSceneLoader(path);
 		}
 
-        [[nodiscard]] AudioAsset LoadAudio(const std::filesystem::path& path) const
+        [[nodiscard]] std::optional<Audio> LoadAudio(const std::filesystem::path& path) const
         {
             return mAudioLoader(path);
         }
 
-		void SetTextureLoader(std::function<TextureAsset(const std::filesystem::path&)> loader)
+		void SetTextureLoader(std::function<std::optional<Texture>(const std::filesystem::path&)> loader)
 		{
 			mTextureLoader = std::move(loader);
 		}
 
-		void SetMeshLoader(std::function<MeshAsset(const std::filesystem::path&)> loader)
+		void SetMeshLoader(std::function<std::optional<Mesh>(const std::filesystem::path&)> loader)
 		{
 			mMeshLoader = std::move(loader);
 		}
@@ -75,40 +85,40 @@ namespace CLX
 			mFBXLoader = std::move(loader);
 		}
 
-		void SetPixelShaderLoader(std::function<PixelShaderAsset(const std::filesystem::path&)> loader)
+		void SetPixelShaderLoader(std::function<std::optional<PixelShader>(const std::filesystem::path&)> loader)
 		{
 			mPixelShaderLoader = std::move(loader);
 		}
 
-		void SetVertexShaderLoader(std::function<VertexShaderAsset(const std::filesystem::path&)> loader)
+		void SetVertexShaderLoader(std::function<std::optional<VertexShader>(const std::filesystem::path&)> loader)
 		{
 			mVertexShaderLoader = std::move(loader);
 		}
 
-		void SetEntityCompositionLoader(std::function<EntityCompositionAsset(const std::filesystem::path&)> loader)
+		void SetEntityCompositionLoader(std::function<std::optional<EntityComposition>(const std::filesystem::path&)> loader)
 		{
 			mEntityCompositionLoader = std::move(loader);
 		}
 
-		void SetSceneLoader(std::function<std::optional<SceneAsset>(const std::filesystem::path&)> loader)
+		void SetSceneLoader(std::function<std::optional<Scene>(const std::filesystem::path&)> loader)
 		{
 			mSceneLoader = std::move(loader);
         }
 
-		void SetAudioLoader(std::function<AudioAsset(const std::filesystem::path&)> loader)
+		void SetAudioLoader(std::function<std::optional<Audio>(const std::filesystem::path&)> loader)
 		{
 			mAudioLoader = std::move(loader);
 		}
 
 	private:
 
-		std::function<TextureAsset(const std::filesystem::path&)> mTextureLoader;
-		std::function<MeshAsset(const std::filesystem::path&)> mMeshLoader;
+		std::function<std::optional<Texture>(const std::filesystem::path&)> mTextureLoader;
+		std::function<std::optional<Mesh>(const std::filesystem::path&)> mMeshLoader;
 		std::function<FBXParseResult(const std::filesystem::path&)> mFBXLoader;
-		std::function<PixelShaderAsset(const std::filesystem::path&)> mPixelShaderLoader;
-		std::function<VertexShaderAsset(const std::filesystem::path&)> mVertexShaderLoader;
-		std::function<EntityCompositionAsset(const std::filesystem::path&)> mEntityCompositionLoader;
-        std::function<std::optional<SceneAsset>(const std::filesystem::path&)> mSceneLoader;
-        std::function<AudioAsset(const std::filesystem::path&)> mAudioLoader;
+		std::function<std::optional<PixelShader>(const std::filesystem::path&)> mPixelShaderLoader;
+		std::function<std::optional<VertexShader>(const std::filesystem::path&)> mVertexShaderLoader;
+		std::function<std::optional<EntityComposition>(const std::filesystem::path&)> mEntityCompositionLoader;
+        std::function<std::optional<Scene>(const std::filesystem::path&)> mSceneLoader;
+        std::function<std::optional<Audio>(const std::filesystem::path&)> mAudioLoader;
 	};
 }

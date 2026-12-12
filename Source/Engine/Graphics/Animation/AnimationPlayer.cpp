@@ -4,6 +4,7 @@
 #include <span>
 #include "Engine/Graphics/Model/Bone.hpp"
 #include "Engine/Math/RotationMath.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 namespace CLX
 {
@@ -119,13 +120,14 @@ namespace CLX
 		return Matrix4x4f::CreateTRSMatrix(t, ToMatrix(r), s);
 	}
 
-	void AnimationPlayer::UpdateTime(const float deltaTime)
+	void AnimationPlayer::UpdateTime(const float deltaTime, AssetManager& assetManager)
 	{
-		if (!mAnimationAsset.IsValid())
+		auto animationAssetOpt = assetManager.GetAsset<Animation>(mAnimationAssetID);
+		if (!animationAssetOpt.has_value())
 		{
 			return;
 		}
-		const Animation& animation = mAnimationAsset.Get();
+		const Animation& animation = animationAssetOpt.value();
 		mCurrentTime += deltaTime;
 
 		if (mCurrentTime > animation.duration)
@@ -134,19 +136,20 @@ namespace CLX
 		}
 	}
 
-	void AnimationPlayer::UpdateAnimation(std::span<const Bone> skeletonBones)
+	void AnimationPlayer::UpdateAnimation(std::span<const Bone> skeletonBones, AssetManager& assetManager)
 	{
-		UpdateAnimation(mCurrentTime, skeletonBones);
+		UpdateAnimation(mCurrentTime, skeletonBones, assetManager);
 	}
 
-	void AnimationPlayer::UpdateAnimation(const float currentTime, std::span<const Bone> skeletonBones)
+	void AnimationPlayer::UpdateAnimation(const float currentTime, std::span<const Bone> skeletonBones, AssetManager& assetManager)
 	{
-		if (!mAnimationAsset.IsValid())
+		auto animationAssetOpt = assetManager.GetAsset<Animation>(mAnimationAssetID);
+		if (!animationAssetOpt.has_value())
 		{
 			return;
 		}
 
-		const Animation& animation = mAnimationAsset.Get();
+		const Animation& animation = animationAssetOpt.value();
 
 		for (std::size_t boneIndex = 0; boneIndex < animation.boneKeyFrames.size(); boneIndex++)
 		{
@@ -154,15 +157,16 @@ namespace CLX
 		}
 	}
 
-	void AnimationPlayer::Update(const float deltaTime, std::span<const Bone> skeletonBones)
+	void AnimationPlayer::Update(const float deltaTime, std::span<const Bone> skeletonBones, AssetManager& assetManager)
 	{
-		if (!mAnimationAsset.IsValid())
-		{
-			return;
-		}
+        auto animationAssetOpt = assetManager.GetAsset<Animation>(mAnimationAssetID);
+        if (!animationAssetOpt.has_value())
+        {
+            return;
+        }
 
-		UpdateTime(deltaTime);
-		UpdateAnimation(skeletonBones);
+		UpdateTime(deltaTime, assetManager);
+		UpdateAnimation(skeletonBones, assetManager);
 	}
 
 }

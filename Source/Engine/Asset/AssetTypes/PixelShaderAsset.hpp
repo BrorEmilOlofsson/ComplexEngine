@@ -1,8 +1,12 @@
 #pragma once
 #include <filesystem>
+#include <string_view>
+#include <stdexcept>
 
 #include "Engine/Asset/Asset.hpp"
 #include "Engine/Asset/AssetHandle.hpp"
+#include "Engine/Asset/AssetPath.hpp"
+#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
 
 #include "Engine/Graphics/Shader/PixelShader.hpp"
 
@@ -21,35 +25,29 @@ namespace CLX
 		SkyBox
 	};
 
-	constexpr std::string_view ToString(ePixelShaderType pixelShaderType)
+	[[nodiscard]] constexpr std::string_view ToString(ePixelShaderType pixelShaderType)
 	{
 		switch (pixelShaderType)
 		{
 		case ePixelShaderType::UnlitDefault:
 			return "UnlitDefault";
-			break;
 		case ePixelShaderType::LitDefault:
 			return "LitDefault";
-			break;
 		case ePixelShaderType::ObjectID:
 			return "ObjectID";
-			break;
 		case ePixelShaderType::FullScreen:
 			return "FullScreen";
-			break;
 		case ePixelShaderType::Line:
 			return "Line";
-			break;
 		case ePixelShaderType::SkyBox:
 			return "SkyBox";
-			break;
 		default:
 			throw std::invalid_argument("Invalid argument pixel shader type");
 		}
 	}
 
-	inline std::filesystem::path GetPath(const ePixelShaderType type)
+	[[nodiscard]] inline AssetPath GetAssetPath(const ePixelShaderType type)
 	{
-		return std::string("Shaders/") + std::string(ToString(type)) + std::string("PS.cso");
+        return GetShaderAssetPath(std::string(ToString(type)) + std::string("PS.cso"));
 	}
 }

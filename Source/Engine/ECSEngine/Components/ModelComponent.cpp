@@ -9,14 +9,14 @@ namespace CLX
 {
 	static void Initialize(ModelComponent& component, AssetManager& assetManager)
 	{
-		component.textures[TextureSlots::Albedo] = assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Albedo));
-		component.textures[TextureSlots::Normal] = assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Normal));
-		component.textures[TextureSlots::Material] = assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Material));
+		component.textures[TextureSlots::Albedo] = assetManager.GetAssetID<Texture>(GetAssetPath(eTextureType::Default_Albedo));
+		component.textures[TextureSlots::Normal] = assetManager.GetAssetID<Texture>(GetAssetPath(eTextureType::Default_Normal));
+		component.textures[TextureSlots::Material] = assetManager.GetAssetID<Texture>(GetAssetPath(eTextureType::Default_Material));
 
-		component.model = assetManager.GetModel(GetPathByPrimitiveMeshType(ePrimitiveShape::Cube));
+		component.model = assetManager.GetAssetID<Model>(GetAssetPath(ePrimitiveShape::Cube));
 
-		component.pixelShader = assetManager.GetPixelShader(GetPath(ePixelShaderType::LitDefault));
-		component.vertexShader = assetManager.GetVertexShader(GetPath(eVertexShaderType::Default));
+		component.pixelShader = assetManager.GetAssetID<PixelShader>(GetAssetPath(ePixelShaderType::LitDefault));
+		component.vertexShader = assetManager.GetAssetID<VertexShader>(GetAssetPath(eVertexShaderType::Default));
 	}
 
 	void Initialize(ModelComponent& component, const Blackboard& blackboard)

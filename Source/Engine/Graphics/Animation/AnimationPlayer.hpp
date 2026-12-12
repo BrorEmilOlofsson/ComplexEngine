@@ -1,8 +1,10 @@
 #pragma once
-#include "Engine/Graphics/GraphicsConstants.hpp"
-#include "Engine/Asset/AssetTypes/AnimationAsset.hpp"
-#include "Engine/Graphics/Model/Bone.hpp"
+#include <array>
 #include <span>
+#include "Engine/Math/Matrix4x4.hpp"
+#include "Engine/Graphics/GraphicsConstants.hpp"
+#include "Engine/Graphics/Model/Bone.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 
 namespace CLX
 {
@@ -11,21 +13,21 @@ namespace CLX
 	{
 	public:
 
-		void UpdateTime(const float deltaTime);
-		void UpdateAnimation(std::span<const Bone> skeletonBones);
-		void UpdateAnimation(const float currentTime, std::span<const Bone> skeletonBones);
-		void Update(const float deltaTime, std::span<const Bone> skeletonBones);
+		void UpdateTime(const float deltaTime, AssetManager& assetManager);
+		void UpdateAnimation(std::span<const Bone> skeletonBones, AssetManager& assetManager);
+		void UpdateAnimation(const float currentTime, std::span<const Bone> skeletonBones, AssetManager& assetManager);
+		void Update(const float deltaTime, std::span<const Bone> skeletonBones, AssetManager& assetManager);
 
 		std::array<Matrix4x4f, GlobalMaxBones> localBoneMatrices;
 
 
-		void SetAnimation(const AnimationAssetHandle& animationAsset)
+		void SetAnimation(const AnimationAssetID& animationAssetID)
 		{
-			mAnimationAsset = animationAsset;
+			mAnimationAssetID = animationAssetID;
 			mCurrentTime = 0.f;
 		}
 		
-		AnimationAssetHandle mAnimationAsset;
+		AnimationAssetID mAnimationAssetID = InvalidID<AnimationAssetID>();
 		float mCurrentTime = 0.f;
 
 	private:

@@ -1,4 +1,5 @@
 #pragma once
+#include <string_view>
 #include "Engine/Utility/StrongType.hpp"
 #include "Engine/Utility/FixedString.hpp"
 #include "Engine/Asset/AssetTypes/AssetTypes.hpp"
@@ -7,10 +8,9 @@
 namespace CLX
 {
 	template<typename Tag>
-	using AssetPath = StrongType<FixedString<256>, Tag>;
+	using AssetPathOld = StrongType<FixedString<256>, Tag>;
 
-	using AssetPath_OBJ = AssetPath<struct Tag_OBJ>;
-    using AssetPath_EntityComposition = AssetPath<struct Tag_EntityComposition>;
+	using AssetPath_OBJ = AssetPathOld<struct Tag_OBJ>;
 
 	template<typename T>
 	struct AssetPathMapper;
@@ -19,15 +19,6 @@ namespace CLX
     struct AssetPathMapper<AssetPath_OBJ>
     {
         static constexpr std::wstring_view extension = L".obj";
-        //using AssetType = ;
-    };
-
-    template<>
-    struct AssetPathMapper<AssetPath_EntityComposition>
-    {
-        static constexpr std::wstring_view extension = AssetExtensions::EntityComposition;
-        using AssetType = EntityCompositionAsset;
-        using AssetHandleType = EntityCompositionAssetHandle;
     };
 
 	

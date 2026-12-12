@@ -8,15 +8,17 @@
 #include "Engine/Win/WinDefines.hpp"
 
 #include <d3d11.h>
+#include <wrl/client.h>
 
 #include "Engine/Graphics/DX11/Mesh/DX11Mesh.hpp"
 #include "Engine/Utility/Color.hpp"
 #include "Engine/Graphics/DX11/ConstantBuffer/DX11ConstantBuffer.hpp"
 #include "Engine/Graphics/ConstantBufferData.hpp"
-#include "Engine/Asset/AssetTypes/PixelShaderAsset.hpp"
-#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
+#include "Engine/Asset/AssetID.hpp"
 #include "Engine/Utility/DrawPrimitives/DrawPrimitives.hpp"
-
+#include "Engine/Graphics/Shader/PixelShader.hpp"
+#include "Engine/Graphics/Shader/VertexShader.hpp"
+#include "Engine/Utility/MeshData.hpp"
 
 namespace CLX
 {
@@ -40,9 +42,9 @@ namespace CLX
 
 		void Init(ID3D11Device& device, AssetManager& assetManager);
 
-		void Render(const DrawLine line, ID3D11DeviceContext& context);
-		void Render(const std::span<const DrawLine> lines, ID3D11DeviceContext& context);
-		void RenderInstanced(const std::span<const DrawLine> lines, ID3D11DeviceContext& context);
+		void Render(const DrawLine line, ID3D11DeviceContext& context, AssetManager& assetManager);
+		void Render(const std::span<const DrawLine> lines, ID3D11DeviceContext& context, AssetManager& assetManager);
+		void RenderInstanced(const std::span<const DrawLine> lines, ID3D11DeviceContext& context, AssetManager& assetManager);
 
 	public:
 
@@ -62,8 +64,8 @@ namespace CLX
 		Data mInstanceData;
 
 		DX11ConstantBuffer<TransformBufferData> mTransformBuffer;
-		PixelShaderAssetHandle mPixelShader;
-		VertexShaderAssetHandle mVertexShader;
+		AssetID<PixelShader> mPixelShader;
+		AssetID<VertexShader> mVertexShader;
 
 		static constexpr size_t InstanceSizeLimit = 4046;
 	};

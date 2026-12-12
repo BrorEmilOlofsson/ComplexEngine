@@ -23,16 +23,6 @@ namespace CLX
 		Model& operator=(Model&&) noexcept = default;
 		Model& operator=(const Model&) = delete;
 
-		[[nodiscard]] const std::string& GetName() const
-		{
-			return mConcept->GetName();
-		}
-
-		[[nodiscard]] const std::filesystem::path& GetPath() const
-		{
-			return mConcept->GetPath();
-		}
-
 		[[nodiscard]] AABB3f GetBoundingBox() const
 		{
 			return mConcept->GetBoundingBox();
@@ -69,8 +59,6 @@ namespace CLX
 			ModelConcept() = default;
 			virtual ~ModelConcept() = default;
 
-			virtual const std::string& GetName() const = 0;
-			virtual const std::filesystem::path& GetPath() const = 0;
 			virtual AABB3f GetBoundingBox() const = 0;
 		};
 
@@ -82,16 +70,6 @@ namespace CLX
 			explicit ModelModel(T&& model)
 				: mModel(std::move(model))
 			{
-			}
-
-			const std::string& GetName() const override
-			{
-				return mModel.GetName();
-			}
-
-			const std::filesystem::path& GetPath() const override
-			{
-				return mModel.GetPath();
 			}
 
 			AABB3f GetBoundingBox() const override

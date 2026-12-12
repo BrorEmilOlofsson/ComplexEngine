@@ -1,16 +1,16 @@
 #pragma once
-#include "Engine/Asset/AssetTypes/AnimatedModelAsset.hpp"
+#include <array>
 #include "Engine/Graphics/Animation/AnimationPlayer.hpp"
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 
 namespace CLX
 {
 
 	struct AnimatedModelComponent
 	{
-		AnimatedModelAssetHandle modelHandle;
-        AnimationAssetHandle defaultAnimation;
-		std::array<TextureAssetHandle, 3> textures;
+		AnimatedModelAssetID modelHandle;
+        AnimationAssetID defaultAnimation;
+		std::array<TextureAssetID, 3> textures;
 		AnimationPlayer animationPlayer;
 	};
 

@@ -25,13 +25,13 @@ namespace CLX
 		void Init(ID3D11Device& device, MeshData<Vertex>&& meshData);
 
 		template<typename GetTransformMatrixFunc>
-		void Render(ID3D11DeviceContext& context, PixelShaderAssetHandle pixelShader, VertexShaderAssetHandle vertexShader, const auto& drawList, GetTransformMatrixFunc&& getTransformMatrixFunction)
+		void Render(ID3D11DeviceContext& context, PixelShader& pixelShader, VertexShader& vertexShader, const auto& drawList, GetTransformMatrixFunc&& getTransformMatrixFunction)
 		{
 			RenderMeshes(context, drawList, mMeshData, mTransformBuffer, mVertexBuffer.Get(), mIndexBuffer.Get(), pixelShader, vertexShader, std::forward<GetTransformMatrixFunc>(getTransformMatrixFunction));
 		}
 
 		template<typename GetTransformMatrixFunc>
-		void Render(ID3D11DeviceContext& context, PixelShaderAssetHandle pixelShader, VertexShaderAssetHandle vertexShader, const auto& drawList, DX11ConstantBuffer<ColorBufferData>& colorCB, GetTransformMatrixFunc&& getTransformMatrixFunction)
+		void Render(ID3D11DeviceContext& context, PixelShader& pixelShader, VertexShader& vertexShader, const auto& drawList, DX11ConstantBuffer<ColorBufferData>& colorCB, GetTransformMatrixFunc&& getTransformMatrixFunction)
 		{
 			PROFILER_FUNCTION();
 			RenderMeshes(context, drawList, mMeshData, mTransformBuffer, colorCB, mVertexBuffer.Get(), mIndexBuffer.Get(), pixelShader, vertexShader, std::forward<GetTransformMatrixFunc>(getTransformMatrixFunction));

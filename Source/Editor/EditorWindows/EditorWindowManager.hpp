@@ -2,6 +2,7 @@
 #include <vector>
 #include <memory>
 #include "Editor/PopUps/Editor/EntityCompositionPopUp.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 #include "Engine/Utility/Blackboard.hpp"
 #include "Engine/Graphics/RenderContext.hpp"
 
@@ -17,7 +18,7 @@ namespace CLX
         void UpdateWindows(const Blackboard& blackboard);
         void RenderWindows(const Blackboard& blackboard);
 
-        void CreateWindow(EntityCompositionAssetHandle assetHandle, RenderContext&& renderContext);
+        void CreateWindow(EntityCompositionAssetID assetID, class AssetManager& assetManager, RenderContext&& renderContext);
 
 
     private:

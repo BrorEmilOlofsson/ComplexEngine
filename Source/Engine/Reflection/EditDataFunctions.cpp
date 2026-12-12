@@ -504,7 +504,7 @@ namespace CLX
     static ViewAndEditResult ViewAndEditValue(EntityID& entityID, const ECS& ecs, const std::string& variableName)
     {
         EntitySerializationID entitySerializationID = InvalidID<EntitySerializationID>();
-        
+
 
         ImGui::Text(variableName.c_str());
         ImGui::SameLine();
@@ -772,498 +772,511 @@ namespace CLX
     //	return viewAndEditResult;
     //}
 
-    static ViewAndEditResult ViewAndEditValue(MeshAssetHandle& meshAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-        std::filesystem::path meshFilePath;
-
-        if (meshAsset)
-        {
-            meshFilePath = meshAsset->GetName();
-        }
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("Mesh:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", meshFilePath.string().data(), meshFilePath.string().size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = path.extension();
-
-            if (extension.string() == ".fbx")
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        meshAsset = assetManager.GetMesh(path);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(MeshAssetHandle& mesh, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(mesh, blackboard.Get<Key_AssetManager>());
-    }
-
-    static ViewAndEditResult ViewAndEditValue(ModelAssetHandle& modelAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-        std::filesystem::path path;
-
-        if (modelAsset)
-        {
-            path = modelAsset->GetPath();
-        }
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("Model:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", path.string().data(), path.string().size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path droppedPath = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = droppedPath.extension();
-
-            if (extension.string() == ".fbx")
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        modelAsset = assetManager.GetModel(droppedPath);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(ModelAssetHandle& model, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(model, blackboard.Get<Key_AssetManager>());
-    }
-
-    static ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& animatedModelAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-        std::filesystem::path path;
-
-        if (animatedModelAsset)
-        {
-            path = animatedModelAsset->GetPath();
-        }
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("Model:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", path.string().data(), path.string().size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path droppedPath = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = droppedPath.extension();
-
-            if (extension.string() == ".fbx")
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        animatedModelAsset = assetManager.GetAnimatedModel(droppedPath);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& model, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(model, blackboard.Get<Key_AssetManager>());
-    }
-
-    static ViewAndEditResult ViewAndEditValue(TextureAssetHandle& textureAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-
-        std::string textureName = textureAsset ? textureAsset.GetRelativePath().stem().string() : "None";
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("Texture:");
-
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", textureName.data(), textureName.size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = path.extension();
-
-            if (extension == ".dds")
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        textureAsset = assetManager.GetTexture(path);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(TextureAssetHandle& texture, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(texture, blackboard.Get<Key_AssetManager>());
-    }
-
-    [[nodiscard]] static bool IsPixelShader(const std::filesystem::path& path)
-    {
-        return path.string().find("PS") != std::string::npos;
-    }
-
-    [[nodiscard]] static bool IsVertexShader(const std::filesystem::path& path)
-    {
-        return path.string().find("VS") != std::string::npos;
-    }
-
-    static ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shader, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-
-        std::filesystem::path currentPath;
-
-        std::vector<std::filesystem::path> shaderFilePaths = FileUtility::GetPathsFromDirectory(std::filesystem::absolute(SIMPLE_DIR_SHADERS));
-        auto pixelShaderFilePaths = shaderFilePaths | std::views::filter(IsPixelShader);
-
-        if (shader)
-        {
-            currentPath = shader.GetRelativePath();
-        }
-
-        for (std::filesystem::path& shaderFilePath : shaderFilePaths)
-        {
-            shaderFilePath = std::filesystem::path("Shaders") / shaderFilePath;
-        }
-
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("VertexShader:");
-        ImGui::SameLine();
-        ImGui::SetNextItemWidth(200);
-
-        if (ImGui::BeginCombo("##PixelShaderECSEditorFunction", currentPath.string().c_str()))
-        {
-            for (const auto& path : pixelShaderFilePaths)
-            {
-                const bool isSelected = path == currentPath;
-
-                if (ImGui::Selectable(path.string().c_str(), isSelected))
-                {
-                    currentPath = path;
-                }
-            }
-        }
-
-        if (viewAndEditResult.isEdited)
-        {
-            currentPath = std::filesystem::path("Shaders") / currentPath;
-
-            PixelShaderAssetHandle foundShader = assetManager.GetPixelShader(currentPath);
-
-            if (foundShader)
-            {
-                shader = foundShader;
-                viewAndEditResult.isEdited = true;
-                viewAndEditResult.isActive = true;
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shaderAsset, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(shaderAsset, blackboard.Get<Key_AssetManager>());
-    }
-
-    static ViewAndEditResult ViewAndEditValue(VertexShaderAssetHandle& shaderAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-
-        std::filesystem::path currentPath;
-
-        std::vector<std::filesystem::path> shaderFilePaths = FileUtility::GetPathsFromDirectory(std::filesystem::absolute(SIMPLE_DIR_SHADERS));
-        auto vertexShaderFilePaths = shaderFilePaths | std::views::filter(IsVertexShader);
-
-        if (shaderAsset)
-        {
-            currentPath = shaderAsset.GetRelativePath();
-        }
-
-        for (std::filesystem::path& shaderFilePath : shaderFilePaths)
-        {
-            shaderFilePath = std::filesystem::path("Shaders") / shaderFilePath;
-        }
-
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("VertexShader:");
-        ImGui::SameLine();
-        ImGui::SetNextItemWidth(200);
-
-        if (ImGui::BeginCombo("##VertexShaderECSEditorFunction", currentPath.string().c_str()))
-        {
-            for (const auto& vertexShaderPath : vertexShaderFilePaths)
-            {
-                const bool isSelected = vertexShaderPath == currentPath;
-
-                if (ImGui::Selectable(vertexShaderPath.string().c_str(), isSelected))
-                {
-                    currentPath = vertexShaderPath;
-                }
-            }
-        }
-
-        if (viewAndEditResult.isEdited)
-        {
-            currentPath = std::filesystem::path("Shaders") / currentPath;
-
-            VertexShaderAssetHandle foundShader = assetManager.GetVertexShader(currentPath);
-
-            if (foundShader)
-            {
-                shaderAsset = foundShader;
-                viewAndEditResult.isEdited = true;
-                viewAndEditResult.isActive = true;
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(VertexShaderAssetHandle& shaderAsset, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(shaderAsset, blackboard.Get<Key_AssetManager>());
-    }
-
-    static ViewAndEditResult ViewAndEditValue(AnimationAssetHandle& animationAsset, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-        std::filesystem::path filePath;
-
-        if (animationAsset)
-        {
-            filePath = animationAsset.GetRelativePath();
-        }
-
-        ImGui::AlignTextToFramePadding();
-
-        ImGui::Text("Animation:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", filePath.string().data(), filePath.string().size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = path.extension();
-
-            if (extension.string() == ".fbx")
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        animationAsset = assetManager.GetAnimation(path);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(AnimationAssetHandle& animationAsset, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(animationAsset, blackboard.Get<Key_AssetManager>());
-    }
-
-    template<IsAssetHandle T>
-    static ViewAndEditResult ViewAndEditAsset(T& assetHandle, const std::string* variableName, AssetManager& assetManager)
-    {
-        using AssetType = typename T::AssetType;
-        ViewAndEditResult viewAndEditResult;
-        const std::filesystem::path filePath = assetHandle ? assetHandle.GetRelativePath() : std::filesystem::path();
-
-        ImGui::AlignTextToFramePadding();
-
-        if (variableName)
-        {
-            ImGui::Text(variableName->c_str());
-        }
-        ImGui::Text("Path:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", filePath.string().data(), filePath.string().size());
-        ImGui::EndDisabled();
-
-        ImGui::SameLine();
-        if (ImGui::Button("Pick"))
-        {
-            ImGui::OpenPopup("SelectAssetPopup");
-        }
-
-        if (ImGui::BeginPopup("SelectAssetPopup"))
-        {
-            const auto& assets = assetManager.GetAssets<AssetType>();
-
-            if (ImGui::Selectable("None", assetHandle == T::Empty()))
-            {
-                assetHandle = T{};
-                viewAndEditResult.isEdited = true;
-                viewAndEditResult.isActive = true;
-            }
-
-            for (auto& [path, asset] : assets)
-            {
-                const bool isSelected = assetHandle && assetHandle.GetRelativePath() == path;
-                if (ImGui::Selectable(path.string().c_str(), isSelected))
-                {
-                    assetHandle = T(asset);
-                    viewAndEditResult.isEdited = true;
-                    viewAndEditResult.isActive = true;
-                }
-            }
-            ImGui::EndPopup();
-        }
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = path.extension();
-
-            if (ImGui::BeginDragDropTarget())
-            {
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                {
-                    assetHandle = assetManager.GetAsset<AssetType>(path);
-                    viewAndEditResult.isEdited = true;
-                    viewAndEditResult.isActive = true;
-                }
-                ImGui::EndDragDropTarget();
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    static ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const std::string* variableName, AssetManager& assetManager)
-    {
-        ViewAndEditResult viewAndEditResult;
-        const std::filesystem::path filePath = sceneAsset ? sceneAsset.GetRelativePath() : std::filesystem::path();
-
-        ImGui::AlignTextToFramePadding();
-
-        if (variableName)
-        {
-            ImGui::Text(variableName->c_str());
-        }
-        ImGui::Text("Scene:");
-        ImGui::SameLine();
-        ImGui::BeginDisabled();
-        ImGui::InputText("", filePath.string().data(), filePath.string().size());
-        ImGui::EndDisabled();
-
-        if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
-        {
-            const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-            const std::filesystem::path extension = path.extension();
-
-            if (std::wstring_view(extension.c_str()) == AssetExtensions::Scene)
-            {
-                if (ImGui::BeginDragDropTarget())
-                {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                    {
-                        sceneAsset = assetManager.GetScene(path);
-                        viewAndEditResult.isEdited = true;
-                        viewAndEditResult.isActive = true;
-                    }
-                    ImGui::EndDragDropTarget();
-                }
-            }
-        }
-
-        return viewAndEditResult;
-    }
-
-    ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const Blackboard& blackboard, const DataTypeMemberVariable* memberData)
-    {
-        return ViewAndEditValue(sceneAsset, memberData ? &memberData->customName : nullptr, blackboard.Get<Key_AssetManager>());
-    }
-
-    ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, AssetManager& assetManager)
-    {
-        return ViewAndEditAsset(entityCompositionAsset, nullptr, assetManager);
-    }
-
-    ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(entityCompositionAsset, blackboard.Get<Key_AssetManager>());
-    }
-
-    ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, AssetManager& assetManager)
-    {
-        return ViewAndEditAsset(audioAsset, nullptr, assetManager);
-    }
-
-    ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, const Blackboard& blackboard)
-    {
-        return ViewAndEditValue(audioAsset, blackboard.Get<Key_AssetManager>());
-    }
+    //static ViewAndEditResult ViewAndEditValue(MeshAssetHandle& meshAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+    //    std::filesystem::path meshFilePath;
+
+    //    if (meshAsset)
+    //    {
+    //        meshFilePath = meshAsset.GetRelativePath();
+    //    }
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("Mesh:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", meshFilePath.string().data(), meshFilePath.string().size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = path.extension();
+
+    //        if (extension.string() == ".fbx")
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    meshAsset = assetManager.GetAsset<Mesh>(path);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(MeshAssetHandle& mesh, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(mesh, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(ModelAssetHandle& modelAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+    //    std::filesystem::path path;
+
+    //    if (modelAsset)
+    //    {
+    //        path = modelAsset.GetRelativePath();
+    //    }
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("Model:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", path.string().data(), path.string().size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path droppedPath = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = droppedPath.extension();
+
+    //        if (extension.string() == ".fbx")
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    modelAsset = assetManager.GetAsset<Model>(droppedPath);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(ModelAssetHandle& model, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(model, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& animatedModelAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+    //    std::filesystem::path path;
+
+    //    if (animatedModelAsset)
+    //    {
+    //        path = animatedModelAsset.GetRelativePath();
+    //    }
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("Model:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", path.string().data(), path.string().size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path droppedPath = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = droppedPath.extension();
+
+    //        if (extension.string() == ".fbx")
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    animatedModelAsset = assetManager.GetAsset<AnimatedModel>(droppedPath);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& model, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(model, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(TextureAssetHandle& textureAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+
+    //    std::string textureName = textureAsset ? textureAsset.GetRelativePath().stem().string() : "None";
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("Texture:");
+
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", textureName.data(), textureName.size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = path.extension();
+
+    //        if (extension == ".dds")
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    textureAsset = assetManager.GetAsset<Texture>(path);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(TextureAssetHandle& texture, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(texture, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //[[nodiscard]] static bool IsPixelShader(const std::filesystem::path& path)
+    //{
+    //    return path.string().find("PS") != std::string::npos;
+    //}
+
+    //[[nodiscard]] static bool IsVertexShader(const std::filesystem::path& path)
+    //{
+    //    return path.string().find("VS") != std::string::npos;
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shader, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+
+    //    std::filesystem::path currentPath;
+
+    //    std::vector<std::filesystem::path> shaderFilePaths = FileUtility::GetPathsFromDirectory(std::filesystem::absolute(SIMPLE_DIR_SHADERS));
+    //    auto pixelShaderFilePaths = shaderFilePaths | std::views::filter(IsPixelShader);
+
+    //    if (shader)
+    //    {
+    //        currentPath = shader.GetRelativePath();
+    //    }
+
+    //    for (std::filesystem::path& shaderFilePath : shaderFilePaths)
+    //    {
+    //        shaderFilePath = std::filesystem::path("Shaders") / shaderFilePath;
+    //    }
+
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("VertexShader:");
+    //    ImGui::SameLine();
+    //    ImGui::SetNextItemWidth(200);
+
+    //    if (ImGui::BeginCombo("##PixelShaderECSEditorFunction", currentPath.string().c_str()))
+    //    {
+    //        for (const auto& path : pixelShaderFilePaths)
+    //        {
+    //            const bool isSelected = path == currentPath;
+
+    //            if (ImGui::Selectable(path.string().c_str(), isSelected))
+    //            {
+    //                currentPath = path;
+    //            }
+    //        }
+    //    }
+
+    //    if (viewAndEditResult.isEdited)
+    //    {
+    //        currentPath = std::filesystem::path("Shaders") / currentPath;
+
+    //        PixelShaderAssetHandle foundShader = assetManager.GetAsset<PixelShader>(currentPath);
+
+    //        if (foundShader)
+    //        {
+    //            shader = foundShader;
+    //            viewAndEditResult.isEdited = true;
+    //            viewAndEditResult.isActive = true;
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shaderAsset, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(shaderAsset, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(VertexShaderAssetID& shaderAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+
+    //    std::filesystem::path currentPath;
+
+    //    std::vector<std::filesystem::path> shaderFilePaths = FileUtility::GetPathsFromDirectory(std::filesystem::absolute(SIMPLE_DIR_SHADERS));
+    //    auto vertexShaderFilePaths = shaderFilePaths | std::views::filter(IsVertexShader);
+
+    //    if (shaderAsset)
+    //    {
+    //        currentPath = shaderAsset.GetRelativePath();
+    //    }
+
+    //    for (std::filesystem::path& shaderFilePath : shaderFilePaths)
+    //    {
+    //        shaderFilePath = std::filesystem::path("Shaders") / shaderFilePath;
+    //    }
+
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("VertexShader:");
+    //    ImGui::SameLine();
+    //    ImGui::SetNextItemWidth(200);
+
+    //    if (ImGui::BeginCombo("##VertexShaderECSEditorFunction", currentPath.string().c_str()))
+    //    {
+    //        for (const auto& vertexShaderPath : vertexShaderFilePaths)
+    //        {
+    //            const bool isSelected = vertexShaderPath == currentPath;
+
+    //            if (ImGui::Selectable(vertexShaderPath.string().c_str(), isSelected))
+    //            {
+    //                currentPath = vertexShaderPath;
+    //            }
+    //        }
+    //    }
+
+    //    if (viewAndEditResult.isEdited)
+    //    {
+    //        currentPath = std::filesystem::path("Shaders") / currentPath;
+
+    //        VertexShaderAssetHandle foundShader = assetManager.GetAsset<VertexShader>(currentPath);
+
+    //        if (foundShader)
+    //        {
+    //            shaderAsset = foundShader;
+    //            viewAndEditResult.isEdited = true;
+    //            viewAndEditResult.isActive = true;
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(VertexShaderAssetHandle& shaderAsset, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(shaderAsset, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(AnimationAssetID& animationAsset, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+    //    std::filesystem::path filePath;
+
+    //    if (animationAsset)
+    //    {
+    //        filePath = animationAsset.GetRelativePath();
+    //    }
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    ImGui::Text("Animation:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", filePath.string().data(), filePath.string().size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = path.extension();
+
+    //        if (extension.string() == ".fbx")
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    animationAsset = assetManager.GetAssetID<Animation>(path);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(AnimationAssetID& animationAsset, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(animationAsset, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //template<IsAssetHandle T>
+    //static ViewAndEditResult ViewAndEditAsset(T& assetHandle, const std::string* variableName, AssetManager& assetManager)
+    //{
+    //    using AssetType = typename T::AssetType;
+    //    ViewAndEditResult viewAndEditResult;
+    //    const std::filesystem::path filePath = assetHandle ? assetHandle.GetRelativePath() : std::filesystem::path();
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    if (variableName)
+    //    {
+    //        ImGui::Text(variableName->c_str());
+    //    }
+    //    ImGui::Text("Path:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", filePath.string().data(), filePath.string().size());
+    //    ImGui::EndDisabled();
+
+    //    ImGui::SameLine();
+    //    if (ImGui::Button("Pick"))
+    //    {
+    //        ImGui::OpenPopup("SelectAssetPopup");
+    //    }
+
+    //    if (ImGui::BeginPopup("SelectAssetPopup"))
+    //    {
+    //        AssetStorage& assets = assetManager.GetAssets<AssetType>();
+    //        //assets.
+
+    //        if (ImGui::Selectable("None", assetHandle == T::Empty()))
+    //        {
+    //            assetHandle = T{};
+    //            viewAndEditResult.isEdited = true;
+    //            viewAndEditResult.isActive = true;
+    //        }
+
+    //        for (auto [assetId, asset] : assets.View<AssetType>())
+    //        {
+    //            const std::filesystem::path path = asset.GetRelativePath();
+    //            const bool isSelected = assetHandle && assetHandle.GetRelativePath() == path;
+    //            if (ImGui::Selectable(path.string().c_str(), isSelected))
+    //            {
+    //                assetHandle = T(asset);
+    //                viewAndEditResult.isEdited = true;
+    //                viewAndEditResult.isActive = true;
+    //            }
+    //        }
+
+    //        //for (auto& [path, asset] : assets)
+    //        //{
+    //        //    const bool isSelected = assetHandle && assetHandle.GetRelativePath() == path;
+    //        //    if (ImGui::Selectable(path.string().c_str(), isSelected))
+    //        //    {
+    //        //        assetHandle = T(asset);
+    //        //        viewAndEditResult.isEdited = true;
+    //        //        viewAndEditResult.isActive = true;
+    //        //    }
+    //        //}
+    //        ImGui::EndPopup();
+    //    }
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = path.extension();
+
+    //        if (ImGui::BeginDragDropTarget())
+    //        {
+    //            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //            {
+    //                assetHandle = assetManager.GetAsset<AssetType>(path);
+    //                viewAndEditResult.isEdited = true;
+    //                viewAndEditResult.isActive = true;
+    //            }
+    //            ImGui::EndDragDropTarget();
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //static ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const std::string* variableName, AssetManager& assetManager)
+    //{
+    //    ViewAndEditResult viewAndEditResult;
+    //    const std::filesystem::path filePath = sceneAsset ? sceneAsset.GetRelativePath() : std::filesystem::path();
+
+    //    ImGui::AlignTextToFramePadding();
+
+    //    if (variableName)
+    //    {
+    //        ImGui::Text(variableName->c_str());
+    //    }
+    //    ImGui::Text("Scene:");
+    //    ImGui::SameLine();
+    //    ImGui::BeginDisabled();
+    //    ImGui::InputText("", filePath.string().data(), filePath.string().size());
+    //    ImGui::EndDisabled();
+
+    //    if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
+    //    {
+    //        const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+    //        const std::filesystem::path extension = path.extension();
+
+    //        if (std::wstring_view(extension.c_str()) == AssetExtensions::Scene)
+    //        {
+    //            if (ImGui::BeginDragDropTarget())
+    //            {
+    //                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+    //                {
+    //                    sceneAsset = assetManager.GetAsset<Scene>(path);
+    //                    viewAndEditResult.isEdited = true;
+    //                    viewAndEditResult.isActive = true;
+    //                }
+    //                ImGui::EndDragDropTarget();
+    //            }
+    //        }
+    //    }
+
+    //    return viewAndEditResult;
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const Blackboard& blackboard, const DataTypeMemberVariable* memberData)
+    //{
+    //    return ViewAndEditValue(sceneAsset, memberData ? &memberData->customName : nullptr, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, AssetManager& assetManager)
+    //{
+    //    return ViewAndEditAsset(entityCompositionAsset, nullptr, assetManager);
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(entityCompositionAsset, blackboard.Get<Key_AssetManager>());
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, AssetManager& assetManager)
+    //{
+    //    return ViewAndEditAsset(audioAsset, nullptr, assetManager);
+    //}
+
+    //ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, const Blackboard& blackboard)
+    //{
+    //    return ViewAndEditValue(audioAsset, blackboard.Get<Key_AssetManager>());
+    //}
 
     /*ViewAndEditResult ViewAndEditValue(Fly::ClassInstanceProxy& aClassInstance, [[maybe_unused]] const std::string&)
     {
@@ -1330,15 +1343,21 @@ namespace CLX
         return false;
     }*/
 
-    ViewAndEditResult ViewAndEditValue(std::array<TextureAssetHandle, 3>& textureAssets, AssetManager& assetManager)
+    ViewAndEditResult ViewAndEditValue(std::array<TextureAssetID, 3>& textureAssetIDs, AssetManager& assetManager)
     {
         ViewAndEditResult viewAndEditResult;
 
         ImGui::AlignTextToFramePadding();
 
-        ImTextureID albedoTextureID = textureAssets[TextureSlots::Albedo] ? textureAssets[TextureSlots::Albedo]->GetShaderResourceView() : nullptr;
-        ImTextureID normalTextureID = textureAssets[TextureSlots::Normal] ? textureAssets[TextureSlots::Normal]->GetShaderResourceView() : nullptr;
-        ImTextureID materialTextureID = textureAssets[TextureSlots::Material] ? textureAssets[TextureSlots::Material]->GetShaderResourceView() : nullptr;
+        std::array<std::optional<std::reference_wrapper<Texture>>, 3> textureAssets
+        {
+            assetManager.GetAsset<Texture>(textureAssetIDs[TextureSlots::Albedo]),
+            assetManager.GetAsset<Texture>(textureAssetIDs[TextureSlots::Normal]),
+            assetManager.GetAsset<Texture>(textureAssetIDs[TextureSlots::Material])
+        };
+        ImTextureID albedoTextureID = textureAssets[TextureSlots::Albedo].has_value() ? textureAssets[TextureSlots::Albedo]->get().GetShaderResourceView() : nullptr;
+        ImTextureID normalTextureID = textureAssets[TextureSlots::Normal].has_value() ? textureAssets[TextureSlots::Normal]->get().GetShaderResourceView() : nullptr;
+        ImTextureID materialTextureID = textureAssets[TextureSlots::Material].has_value() ? textureAssets[TextureSlots::Material]->get().GetShaderResourceView() : nullptr;
 
         ImGui::Dummy(ImVec2(0, 10));
 
@@ -1355,7 +1374,8 @@ namespace CLX
 
             if (textureAssets[i])
             {
-                textureName = textureAssets[i].GetRelativePath().stem().string();
+                const auto path = assetManager.GetPathFromID(textureAssetIDs[i]).transform([](const auto& p) { return p.GetPath(); }).value_or("");
+                textureName = path.stem().string();
             }
 
             ImTextureID textureID = nullptr;
@@ -1394,48 +1414,49 @@ namespace CLX
 
             if (const ImGuiPayload* currentPayload = ImGui::GetDragDropPayload())
             {
-                const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
-                const std::filesystem::path extension = path.extension();
+                throw std::runtime_error("Drag and drop functionality for textures is currently disabled. Please implement the necessary logic to handle texture drag and drop.");
+                //const std::filesystem::path path = std::filesystem::path(reinterpret_cast<const char*>(currentPayload->Data));
+                //const std::filesystem::path extension = path.extension();
 
-                if (extension.string() == ".dds")
-                {
-                    if (ImGui::BeginDragDropTarget())
-                    {
-                        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
-                        {
-                            TextureAssetHandle textureAsset = assetManager.GetTexture(path);
+                //if (extension.string() == ".dds")
+                //{
+                //    if (ImGui::BeginDragDropTarget())
+                //    {
+                //        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Asset"))
+                //        {
+                //            AssetID<Texture> droppedTextureAssetID = assetManager.GetAssetID<Texture>(path);
+                //            auto textureOpt = assetManager.GetAsset<Texture>(droppedTextureAssetID);
+                //            ASSERT(textureOpt.has_value(), "Dropped texture asset not found in asset manager");
+                //            Texture& texture = textureOpt.value().get();
+                //            void* shaderResourceView = texture.GetShaderResourceView();
 
-                            void* shaderResourceView = textureAsset->GetShaderResourceView();
+                //            switch (i)
+                //            {
+                //            case TextureSlots::Albedo:
+                //                albedoTextureID = shaderResourceView;
+                //                break;
+                //            case TextureSlots::Normal:
+                //                normalTextureID = shaderResourceView;
+                //                break;
+                //            case TextureSlots::Material:
+                //                materialTextureID = shaderResourceView;
+                //                break;
+                //            }
 
-                            switch (i)
-                            {
-                            case TextureSlots::Albedo:
-                                albedoTextureID = shaderResourceView;
-                                break;
-                            case TextureSlots::Normal:
-                                normalTextureID = shaderResourceView;
-                                break;
-                            case TextureSlots::Material:
-                                materialTextureID = shaderResourceView;
-                                break;
-                            }
+                //            bool isCubeMap = false/*IsCubeMap()*/;
 
+                //            if (!isCubeMap)
+                //            {
+                //                textureAssetIDs[i] = droppedTextureAssetID;
+                //                viewAndEditResult.isEdited = true;
+                //                viewAndEditResult.isActive = true;
+                //            }
+                //        }
 
+                //        ImGui::EndDragDropTarget();
+                //    }
 
-                            bool isCubeMap = false/*IsCubeMap()*/;
-
-                            if (!isCubeMap)
-                            {
-                                textureAssets[i] = textureAsset;
-                                viewAndEditResult.isEdited = true;
-                                viewAndEditResult.isActive = true;
-                            }
-                        }
-
-                        ImGui::EndDragDropTarget();
-                    }
-
-                }
+                //}
             }
 
             ImGui::Text("%s", labelText);
@@ -1446,7 +1467,7 @@ namespace CLX
                 ImGui::SetTooltip(textureName.c_str());
             }
 
-            if (i < textureAssets.size() - 1)
+            if (i < textureAssetIDs.size() - 1)
             {
                 ImGui::SameLine();
             }
@@ -1455,7 +1476,7 @@ namespace CLX
         return viewAndEditResult;
     }
 
-    ViewAndEditResult ViewAndEditValue(std::array<TextureAssetHandle, 3>& textureAssets, const Blackboard& blackboard)
+    ViewAndEditResult ViewAndEditValue(std::array<TextureAssetID, 3>& textureAssets, const Blackboard& blackboard)
     {
         return ViewAndEditValue(textureAssets, blackboard.Get<Key_AssetManager>());
     }

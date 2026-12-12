@@ -1,7 +1,7 @@
 #pragma once
 #include "Editor/Core/PopUp.hpp"
 #include "Engine/Utility/Blackboard.hpp"
-#include "Engine/Utility/File/FileUtility.hpp"
+#include "Engine/Asset/AssetPath.hpp"
 
 namespace CLX
 {

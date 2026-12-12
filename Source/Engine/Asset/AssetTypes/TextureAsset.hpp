@@ -1,7 +1,12 @@
 #pragma once
+#include <filesystem>
+#include <optional>
+#include <string_view>
+#include <stdexcept>
+
 #include "Engine/Asset/Asset.hpp"
 #include "Engine/Asset/AssetHandle.hpp"
-#include <filesystem>
+#include "Engine/Asset/AssetPath.hpp"
 
 #include "Engine/Graphics/Texture/Texture.hpp"
 
@@ -87,11 +92,11 @@ namespace CLX
 		TGA_Skansen
 	};
 
-	inline constexpr std::filesystem::path GetPathByTextureType(const eTextureType type)
+	[[nodiscard]] inline AssetPath GetAssetPath(const eTextureType type)
 	{
 		auto getPath = [](const std::filesystem::path& relativePath)
 			{
-				return std::filesystem::path(SIMPLE_DIR_TEXTURES) / relativePath;
+				return AssetPath::FromPath("Textures\\" / relativePath);
 			};
 		switch (type)
 		{
@@ -109,63 +114,63 @@ namespace CLX
 			return getPath("T_Sunlight_C.dds");
 		}
 
-		return std::filesystem::path();
+        throw std::invalid_argument("Invalid argument texture type");
 	}
 
-	inline constexpr std::filesystem::path GetPath(const eSkyBox skyBox)
+	[[nodiscard]] inline AssetPath GetAssetPath(const eSkyBox skyBox)
 	{
 		auto getPath = [](const std::filesystem::path& relativePath)
 		{
-			return std::filesystem::path(SIMPLE_DIR_TEXTURES) / relativePath;
+				return AssetPath::FromPath("Textures\\Cubemaps" / relativePath);
 		};
 		switch (skyBox)
 		{
 		case eSkyBox::DayCloud:
-			return getPath("Cubemaps\\T_DayCloud_E.dds");
+			return getPath("T_DayCloud_E.dds");
 		case eSkyBox::NightStar:
-			return getPath("Cubemaps\\T_NightStars_E.dds");
+			return getPath("T_NightStars_E.dds");
 		case eSkyBox::DayGrassland:
-			return getPath("Cubemaps\\T_CloudAnime_E.dds");
+			return getPath("T_CloudAnime_E.dds");
 		case eSkyBox::AutumnForest:
-			return getPath("Cubemaps\\T_AutumnForest_E.dds");
+			return getPath("T_AutumnForest_E.dds");
 		case eSkyBox::TGA_Skansen:
-			return getPath("Cubemaps\\T_Skansen_E.dds");
+			return getPath("T_Skansen_E.dds");
 		}
-		return std::filesystem::path();
+        throw std::invalid_argument("Invalid argument skybox type");
 	}
 
 
-	inline constexpr std::filesystem::path GetPath(const eIconType iconType)
+	[[nodiscard]] inline AssetPath GetAssetPath(const eIconType iconType)
 	{
 		auto getPath = [](const std::filesystem::path& relativePath)
 			{
-				return std::filesystem::path(SIMPLE_DIR_TEXTURES) / relativePath;
+				return AssetPath::FromPath("Textures\\Icons_Editor" / relativePath);
 			};
 		switch (iconType)
 		{
 		case eIconType::FBX:
-			return getPath("Icons_Editor\\Icon_FBX.dds");
+			return getPath("Icon_FBX.dds");
 		case eIconType::Folder:
-			return getPath("Icons_Editor\\Icon_Folder.dds");
+			return getPath("Icon_Folder.dds");
 		case eIconType::CubeMap:
-			return getPath("Icons_Editor\\Icon_CubeMap.dds");
+			return getPath("Icon_CubeMap.dds");
 		case eIconType::PNG:
-			return getPath("Icons_Editor\\Icon_PNG.dds");
+			return getPath("Icon_PNG.dds");
 		case eIconType::JPG:
-			return getPath("Icons_Editor\\Icon_JPG.dds");
+			return getPath("Icon_JPG.dds");
 		case eIconType::OBJ:
-			return getPath("Icons_Editor\\Icon_OBJ.dds");
+			return getPath("Icon_OBJ.dds");
 		case eIconType::MP3:
-			return getPath("Icons_Editor\\Icon_MP3.dds");
+			return getPath("Icon_MP3.dds");
 		case eIconType::Scene:
-			return getPath("Icons_Editor\\Icon_Scene.dds");
+			return getPath("Icon_Scene.dds");
 		case eIconType::Cursor:
-			return getPath("Icons_Editor\\Icon_Cursor.dds");
+			return getPath("Icon_Cursor.dds");
 		case eIconType::FlyScript:
-			return getPath("Icons_Editor\\Icon_FlyScript.dds");
+			return getPath("Icon_FlyScript.dds");
 		case eIconType::Unknown:
-			return getPath("Icons_Editor\\Icon_Question.dds");
+			return getPath("Icon_Question.dds");
 		}
-		return std::filesystem::path();
+        throw std::invalid_argument("Invalid argument icon type");
 	}
 }

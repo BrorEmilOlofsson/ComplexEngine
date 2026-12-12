@@ -22,9 +22,9 @@ namespace CLX
 
     static void* GetSRVFromIconType(const eIconType iconType, AssetManager& assetManager)
     {
-        TextureAssetHandle handle = assetManager.GetTexture(GetPath(iconType));
-        assert(handle);
-        return handle->GetShaderResourceView();
+        auto assetOpt = assetManager.GetAsset<Texture>(GetAssetPath(iconType));
+        ASSERT(assetOpt.has_value(), "Failed to get texture asset handle");
+        return assetOpt.value().get().GetShaderResourceView();
     }
 
     static void* GetSRVFromFileExtension(const std::filesystem::path& extension, const std::filesystem::path& path, AssetManager& assetManager)
@@ -38,11 +38,13 @@ namespace CLX
 
         if (extension == ".dds")
         {
-            TextureAssetHandle texture = assetManager.GetTexture(path);
+            auto textureOpt = assetManager.GetAsset<Texture>(AssetPath::FromPath(path));
+            ASSERT(textureOpt.has_value(), "Failed to get texture asset handle");
+            Texture& texture = textureOpt.value().get();
 
-            if (texture->GetSlot() != TextureSlots::CubeMap)
+            if (texture.GetSlot() != TextureSlots::CubeMap)
             {
-                return texture->GetShaderResourceView();
+                return texture.GetShaderResourceView();
             }
             else
             {
@@ -65,8 +67,11 @@ namespace CLX
         }
         else if (textureID == GetSRVFromIconType(eIconType::Scene, assetManager))
         {
-            const std::filesystem::path scenePath = std::filesystem::path("Assets/Scenes/") / path;
-            sceneManager.ChangeScene(assetManager.GetScene(scenePath));
+            auto sceneAssetID = assetManager.GetAssetID<Scene>(AssetPath::FromPath(path));
+            if (sceneAssetID != InvalidAssetID)
+            {
+                sceneManager.ChangeScene(sceneAssetID);
+            }
         }
         else if (extension == L".fly")
         {
@@ -77,23 +82,26 @@ namespace CLX
         }
         else if (extension == AssetExtensions::EntityComposition)
         {
-            EntityCompositionAssetHandle entityCompositionAsset = assetManager.GetEntityComposition(path);
-            if (entityCompositionAsset.IsValid())
+            EntityCompositionAssetID entityCompositionAssetID = assetManager.GetAssetID<EntityComposition>(AssetPath::FromPath(path));
+            if (entityCompositionAssetID != InvalidAssetID)
             {
-                windowManager.CreateWindow(entityCompositionAsset, graphics.CreateRenderContext(mainWindowView.GetClientSize()));
+                windowManager.CreateWindow(entityCompositionAssetID, assetManager, graphics.CreateRenderContext(mainWindowView.GetClientSize()));
             }
         }
     }
 
     static void DeleteAsset(const std::filesystem::path& path, AssetManager& assetManager)
     {
-        assetManager.Remove(path);
+        path;
+        assetManager;
+        throw std::runtime_error("DeleteAsset function is not implemented yet. Deleting assets is not supported in this version of the engine.");
+        //assetManager.RemoveAsset(path);
 
-        if (std::filesystem::remove(path))
-        {
-            Console::Print("Removed ", ConsoleTextColor::White, false);
-            Console::Print(path.string(), ConsoleTextColor::Green, true);
-        }
+        //if (std::filesystem::remove(path))
+        //{
+        //    Console::Print("Removed ", ConsoleTextColor::White, false);
+        //    Console::Print(path.string(), ConsoleTextColor::Green, true);
+        //}
     }
 
     static void RenameAsset(const std::filesystem::path& path, const std::string& newName, AssetManager& assetManager)
@@ -108,7 +116,7 @@ namespace CLX
             return;
         }
 
-        assetManager.Rename(path, newName);
+        assetManager.RenameAsset(AssetPath::FromPath(path), AssetPath::FromPath(newName));
     }
 
     EntityComposition CreateEntityComposition(ECSManager& ecsManager, const ECSRegistry& ecsRegistry, EntitySerializationIDGenerator& entityIDGenerator, std::string name)
@@ -186,9 +194,10 @@ namespace CLX
             if (ImGui::Button("Create"))
             {
                 const std::filesystem::path path = directoryPath / (ToWString(name) + std::wstring(AssetExtensions::EntityComposition));
-                EntityCompositionAsset asset(CreateEntityComposition(ecsManager, ecsRegistry, entityIDGenerator, name), path);
-                auto assetHandle = assetManager.AddEntityComposition(asset);
-                SaveEntityCompositionAsset(assetHandle, blackboard);
+                EntityComposition comp = CreateEntityComposition(ecsManager, ecsRegistry, entityIDGenerator, name);
+                assetManager.StoreAsset<EntityComposition>(AssetPath::FromPath(path), std::move(comp));
+                auto assetHandle = assetManager.GetAssetID<EntityComposition>(AssetPath::FromPath(path));
+                SaveEntityCompositionAsset(assetHandle, assetManager, blackboard);
 
                 ImGui::CloseCurrentPopup();
             }
@@ -295,35 +304,35 @@ namespace CLX
                 static AssetPath_OBJ assetPath;
                 std::string pathStr = path.string();
                 assetPath = AssetPath_OBJ(FixedString<256>::FromString(pathStr));
-                ObjectSource(assetPath, "OBJ");
+                ObjectSource(assetPath, std::string("OBJ"));
             }
-            else if (extension == AssetExtensions::EntityComposition)
+            else if (!std::filesystem::is_directory(path))
             {
-                static AssetPath_EntityComposition assetPath;
-                std::string pathStr = path.string();
-                assetPath = AssetPath_EntityComposition(FixedString<256>::FromString(pathStr));
-                ObjectSource(assetPath, std::string("EntityComposition: ") + path.string());
-            }
-            else if (ImGui::BeginDragDropSource())
-            {
-                if (!std::filesystem::is_directory(path))
+                auto showDropImage = [textureID]()
+                    {
+                        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+                        ImGui::BeginTooltip();
+                        ImGui::ImageButton(textureID, ImVec2(64.0f, 64.0f));
+                        ImGui::EndTooltip();
+                        ImGui::PopStyleVar();
+                    };
+
+                auto showObjectSource = [&showDropImage]<typename T>(AssetID<T> assetID)
                 {
+                    ASSERT(assetID != InvalidAssetID, "Invalid EntityComposition asset ID");
+                    ObjectSource(assetID, showDropImage);
+                };
 
-                    char buffer[256]{};
-                    strcpy_s(buffer, path.string().c_str());
-
-                    ImGui::SetDragDropPayload("Asset", buffer, sizeof(buffer));
-
-                    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-
-                    ImGui::BeginTooltip();
-                    ImGui::ImageButton(textureID, ImVec2(64.0f, 64.0f));
-                    ImGui::EndTooltip();
-
-                    ImGui::PopStyleVar();
+                if (extension == ".clxec")
+                {
+                    EntityCompositionAssetID id = data.assetManager.GetAssetID<EntityComposition>(AssetPath::FromPath(path));
+                    showObjectSource(id);
                 }
-
-                ImGui::EndDragDropSource();
+                else if (extension == ".dds")
+                {
+                    TextureAssetID id = data.assetManager.GetAssetID<Texture>(AssetPath::FromPath(path));
+                    showObjectSource(id);
+                }
             }
 
             if (ImGui::IsItemHovered())
@@ -498,7 +507,7 @@ namespace CLX
         OperatingSystem& os = blackboard.Get<Key_OperatingSystem>();
         GraphicsFoundation& graphicsFoundation = blackboard.Get<Key_GraphicsFoundation>();
         WindowView windowView = blackboard.Get<Key_WindowView>();
-        
+
         const DrawFilesInFolderData data
         {
             .sceneManager = sceneManager,

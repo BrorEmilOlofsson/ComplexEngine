@@ -112,23 +112,14 @@ namespace CLX
         ECSRegistry* ecsRegistry = &mECSRegistry;
         ECSManager* ecsManager = &mECSManager;
         EntitySerializationIDGenerator* entityIDGenerator = &mEntityIDGenerator;
-        auto entityCompositionLoader = [blackboard, ecsRegistry, ecsManager, entityIDGenerator](const std::filesystem::path& path)
+        auto entityCompositionLoader = [blackboard, ecsRegistry, ecsManager, entityIDGenerator](const std::filesystem::path& path) -> std::optional<EntityComposition>
             {
-                std::optional<EntityComposition> entityComposition = LoadEntityComposition(path, *ecsRegistry, *entityIDGenerator, *ecsManager, *blackboard);
-                if (entityComposition)
-                {
-                    return EntityCompositionAsset(std::move(*entityComposition), path);
-                }
-                return EntityCompositionAsset::Empty();
+                return LoadEntityComposition(path, *ecsRegistry, *entityIDGenerator, *ecsManager, *blackboard);
             };
         mAssetManager->GetAssetLoader().SetEntityCompositionLoader(entityCompositionLoader);
-        mAssetManager->GetAssetLoader().SetAudioLoader([this](const std::filesystem::path& path)
+        mAssetManager->GetAssetLoader().SetAudioLoader([this](const std::filesystem::path& path) -> std::optional<Audio>
             {
-                if (auto audio = mAudioManager.LoadAudio(path))
-                {
-                    return AudioAsset(std::move(*audio), path);
-                }
-                return AudioAsset::Empty();
+                return mAudioManager.LoadAudio(path);
             });
 
         mBlackboard->Insert<Key_ECSRegistry>(mECSRegistry);
@@ -148,14 +139,14 @@ namespace CLX
         mBlackboard->Insert<Key_EntityIDGenerator>(mEntityIDGenerator);
         mBlackboard->Insert<Key_AudioManager>(mAudioManager);
 
-        mAssetManager->GetAssetLoader().SetSceneLoader([this](const std::filesystem::path& path) -> std::optional<SceneAsset>
+        mAssetManager->GetAssetLoader().SetSceneLoader([this](const std::filesystem::path& path) -> std::optional<Scene>
             {
                 RenderContext renderContext = mGraphicsFoundation.CreateRenderContext(Dimension2u(1080, 720));
                 std::expected<Scene, eSceneLoaderError> scene = SceneLoader::LoadScene(std::move(renderContext), path, mBlackboard);
 
                 if (scene.has_value())
                 {
-                    return  SceneAsset(std::move(scene.value()), path);
+                    return Scene(std::move(scene.value()));
                 }
 
                 return std::nullopt;
@@ -193,17 +184,23 @@ namespace CLX
 
     void Engine::LateInit()
     {
-        std::filesystem::path sceneFilePath = mLoadedGameSettings.startScenePath;
+        const AssetPath sceneFilePath = AssetPath::FromPath(mLoadedGameSettings.startScenePath);
 
-        SceneAssetHandle defaultScene = mAssetManager->GetScene(sceneFilePath);
-        if (!defaultScene)
+        SceneAssetID defaultScene = mAssetManager->GetAssetID<Scene>(sceneFilePath);
+        if (defaultScene == InvalidAssetID)
         {
-            mAssetManager->CreateScene(std::filesystem::path(SIMPLE_DIR_SCENES) / (std::filesystem::path(std::wstring(L"DefaultScene") + std::wstring(AssetExtensions::Scene))));
+            const AssetPath defaultScenePath = AssetPath::FromPath(std::filesystem::path(SIMPLE_DIR_SCENES) / (std::filesystem::path(std::wstring(L"DefaultScene") + std::wstring(AssetExtensions::Scene))));
+            Scene scene = Scene(mBlackboard, mGraphicsFoundation.CreateRenderContext(mOperatingSystem.get().GetWindow(mMainWindow).GetClientSize()));
+            defaultScene = mAssetManager->CreateAsset<Scene>(defaultScenePath, std::move(scene));
+            //mAssetManager->CreateScene(std::filesystem::path(SIMPLE_DIR_SCENES) / (std::filesystem::path(std::wstring(L"DefaultScene") + std::wstring(AssetExtensions::Scene))));
         }
         mSceneManager.ChangeSceneDirectly(defaultScene);
 
         RenderContext r = mGraphicsFoundation.CreateRenderContext(mOperatingSystem.get().GetWindow(mMainWindow).GetClientSize());
-        mSceneManager.GetActiveScene()->GetRenderContext() = std::move(r);
+        auto activeSceneAssetOpt = mAssetManager->GetAsset(mSceneManager.GetActiveSceneID());
+        ASSERT(activeSceneAssetOpt.has_value(), "Active scene asset not found");
+        auto& activeScene = activeSceneAssetOpt.value().get();
+        activeScene.GetRenderContext() = std::move(r);
 
 #ifndef _EDITOR
         mSceneManager.BeginPlay();
@@ -244,7 +241,11 @@ namespace CLX
             FileUtility::CopyFiles(windowFrameBuffer.droppedFiles, mCurrentDropPath);
         }
 
-        mSceneManager.GetActiveScene()->BeginFrame(mOperatingSystem.get().GetWindow(mMainWindow).GetClientSize(), mOperatingSystem.get().GetCursorScreenPosition());
+        auto sceneAssetOpt = mAssetManager->GetAsset(mSceneManager.GetActiveSceneID());
+        ASSERT(sceneAssetOpt.has_value(), "Active scene asset not found");
+        Scene& activeScene = sceneAssetOpt.value().get();
+        const OperatingSystem& os = mOperatingSystem.get();
+        activeScene.BeginFrame(os.GetWindow(mMainWindow).GetClientSize(), os.GetCursorScreenPosition());
 
         return !mShouldExit.load();
     }
@@ -269,9 +270,12 @@ namespace CLX
     void Engine::EndFrame()
     {
         PROFILER_FUNCTION(profiler::colors::Indigo800);
+        auto sceneAssetOpt = mAssetManager->GetAsset(mSceneManager.GetActiveSceneID());
+        ASSERT(sceneAssetOpt.has_value(), "Active scene asset not found");
+        [[maybe_unused]] Scene& activeScene = sceneAssetOpt.value().get();
         RenderContext* renderContext = nullptr;
 #ifndef _EDITOR
-        renderContext = mSceneManager.GetActiveScene()->GetRenderState().GetRenderContext();
+        renderContext = activeScene.GetRenderState().GetRenderContext();
 #endif
         mGraphicsFoundation.EndFrame();
         mOperatingSystem.get().EndFrame(renderContext);
@@ -287,7 +291,10 @@ namespace CLX
         PROFILER_FUNCTION(profiler::colors::Cyan700);
 
         const float deltaTimeCapped = Min(mFrameTimer.GetDeltaTime().count(), 0.1f);
-        mSceneManager.GetActiveScene()->GetRenderState().SetAmbientLight(AmbientLight{});
+        auto sceneAssetOpt = mAssetManager->GetAsset(mSceneManager.GetActiveSceneID());
+        ASSERT(sceneAssetOpt.has_value(), "Active scene asset not found");
+        Scene& activeScene = sceneAssetOpt.value().get();
+        activeScene.GetRenderState().SetAmbientLight(AmbientLight{});
         mBlackboard->Insert<Key_DeltaTime>(deltaTimeCapped);
         mSceneManager.Update(deltaTimeCapped);
         mAudioManager.Update();
@@ -297,12 +304,19 @@ namespace CLX
     {
         PROFILER_FUNCTION(profiler::colors::Cyan700);
 
-        mSceneManager.GetActiveScene()->Render();
+        auto sceneAssetOpt = mAssetManager->GetAsset(mSceneManager.GetActiveSceneID());
+
+        ASSERT(sceneAssetOpt.has_value(), "Active scene asset not found");
+        if (sceneAssetOpt.has_value())
+        {
+            Scene& activeScene = sceneAssetOpt.value().get();
+            activeScene.Render();
 
 #ifndef _EDITOR
-        mSceneManager.GetActiveScene()->GetRenderState().SetRenderRect(AABB2i::FromDefaultAndExtent(ToVector2(mOperatingSystem.get().GetWindow(mMainWindow).GetClientSize())));
+            activeScene.GetRenderState().SetRenderRect(AABB2i::FromDefaultAndExtent(ToVector2(mOperatingSystem.get().GetWindow(mMainWindow).GetClientSize())));
 #endif
-        mGraphicsFoundation.Render(mSceneManager.GetActiveScene()->GetRenderState(), mSceneManager.GetActiveScene()->GetRenderContext());
+            mGraphicsFoundation.Render(activeScene.GetRenderState(), activeScene.GetRenderContext());
+        }
     }
 
     WindowView Engine::GetMainWindow()

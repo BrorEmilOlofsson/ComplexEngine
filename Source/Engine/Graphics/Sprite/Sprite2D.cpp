@@ -3,13 +3,4 @@
 
 namespace CLX
 {
-	void Sprite2D::SetTexture(TextureAssetHandle texture)
-	{
-		mTexture = texture;
-	}
-
-	TextureAssetHandle Sprite2D::GetTexture() const
-	{
-		return mTexture;
-	}
 }

@@ -1,7 +1,9 @@
 #pragma once
-#include <External/nlohmann/json.hpp>
+#include <optional>
 #include <vector>
-#include <string>
+#include <filesystem>
+#include <span>
+#include <External/nlohmann/json.hpp>
 
 namespace CLX
 {
@@ -17,42 +19,22 @@ namespace CLX
 		
 	};
 
-    inline std::filesystem::path GetRelativeAssetPath(const std::filesystem::path& absolutePath)
-    {
-        return std::filesystem::relative(absolutePath, SIMPLE_DIR_ASSETS);
-    }
-
-	inline std::filesystem::path GetRelativeAssetPath()
-	{
-		return std::filesystem::path(SIMPLE_DIR_ASSETS);
-	}
-
-	inline std::filesystem::path GetAbsoluteAssetPath(const std::filesystem::path& relativePath)
-	{
-        return std::filesystem::absolute(SIMPLE_DIR_ASSETS / relativePath);
-	}
-
-	inline std::filesystem::path GetAbsoluteAssetPath()
-	{
-		return std::filesystem::absolute(SIMPLE_DIR_ASSETS);
-	}
-
-	inline std::filesystem::path GetAbsoluteSettingsPath()
+	[[nodiscard]] inline std::filesystem::path GetAbsoluteSettingsPath()
 	{
 		return std::filesystem::absolute(std::filesystem::path(COMPLEX_DIR_SETTINGS));
 	}
 
-	inline std::filesystem::path GetAbsoluteProjectSettingsPath()
+	[[nodiscard]] inline std::filesystem::path GetAbsoluteProjectSettingsPath()
 	{
 		return std::filesystem::absolute(std::filesystem::path(COMPLEX_DIR_SETTINGS) / "project_settings.json");
 	}
 
-	inline std::filesystem::path GetAbsoluteGameSettingsPath()
+	[[nodiscard]] inline std::filesystem::path GetAbsoluteGameSettingsPath()
 	{
 		return std::filesystem::absolute(std::filesystem::path(COMPLEX_DIR_SETTINGS) / "game_settings.json");
 	}
 
-	inline std::filesystem::path GetAbsoluteImGuiSettingsPath()
+	[[nodiscard]] inline std::filesystem::path GetAbsoluteImGuiSettingsPath()
 	{
 		return std::filesystem::absolute(std::filesystem::path(COMPLEX_DIR_SETTINGS) / "imgui.ini");
 	}

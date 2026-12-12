@@ -20,13 +20,13 @@ namespace CLX
         }
     }
 
-    void EditorWindowManager::CreateWindow(const EntityCompositionAssetHandle assetHandle, RenderContext&& renderContext)
+    void EditorWindowManager::CreateWindow(const EntityCompositionAssetID assetID, AssetManager& assetManager, RenderContext&& renderContext)
     {
-        ASSERT(assetHandle.IsValid(), "Invalid entity composition asset handle");
-        if (std::ranges::find_if(mEntityCompositionWindows, [&](const auto& window) { return window->GetCompositionAsset() == assetHandle; }) != mEntityCompositionWindows.end())
+        ASSERT(assetID != InvalidAssetID, "Invalid entity composition asset ID");
+        if (std::ranges::find_if(mEntityCompositionWindows, [&](const auto& window) { return window->GetCompositionAssetID() == assetID; }) != mEntityCompositionWindows.end())
         {
             return;
         }
-        mEntityCompositionWindows.push_back(std::make_unique<EntityCompositionPopUp>(assetHandle, std::move(renderContext)));
+        mEntityCompositionWindows.push_back(std::make_unique<EntityCompositionPopUp>(assetID, assetManager, std::move(renderContext)));
     }
 }

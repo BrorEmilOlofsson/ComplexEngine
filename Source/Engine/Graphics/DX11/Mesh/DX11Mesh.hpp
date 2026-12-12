@@ -30,8 +30,7 @@ namespace CLX
 	{
 	public:
 
-		DX11Mesh(const MeshData<Vertex>& meshData, const std::filesystem::path& meshName, const std::filesystem::path& relativePath,
-			ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext);
+		DX11Mesh(const MeshData<Vertex>& meshData, ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext);
 
 		DX11Mesh(DX11Mesh&&) noexcept = default;
 		DX11Mesh(const DX11Mesh&) = delete;
@@ -39,8 +38,6 @@ namespace CLX
 		DX11Mesh& operator=(const DX11Mesh&) = delete;
 
 		[[nodiscard]] const AABB3f& GetBoundingBox() const;
-		[[nodiscard]] const std::filesystem::path& GetName() const;
-		[[nodiscard]] const std::filesystem::path& GetPath() const;
 
 		[[nodiscard]] DX11VertexBuffer& GetVertexBuffer()
 		{
@@ -69,9 +66,6 @@ namespace CLX
 
 		DX11VertexBuffer mVertexBuffer;
 		Microsoft::WRL::ComPtr<ID3D11Buffer> mIndexBuffer;
-
-		std::filesystem::path mName;
-		std::filesystem::path mRelativePath;
 
 		AABB3f mBoundingBox;
 

@@ -1,5 +1,15 @@
 #pragma once
+#include <type_traits>
+#include <vector>
+#include <string>
+#include <array>
+#include <concepts>
+#include <External/imgui/imgui.h>
+
+#include "Engine/Utility/ImGui/ImGuiUtility.hpp"
+#include "Engine/Reflection/ViewAndEditResult.hpp"
 #include "Engine/Reflection/MemberVariable.hpp"
+#include "Engine/Math/Angle.hpp"
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Vector3.hpp"
 #include "Engine/Math/Vector4.hpp"
@@ -17,16 +27,12 @@
 #include "Engine/Utility/Blackboard.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
 #include "Engine/CLXSTL/enum_utility.hpp"
-#include "Engine/Reflection/ViewAndEditResult.hpp"
-#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
 #include "Engine/Graphics/Light/PointLight.hpp"
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
 #include "Engine/Utility/Camera.hpp"
 #include "Engine/Math/Shapes/Shape.hpp"
-
-#include <string>
-#include <array>
-#include <External/imgui/imgui.h>
+#include "Engine/Asset/AssetID.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 	//CLX::ViewAndEditResult ViewAndEditValue(float& value, const std::string& variableName);
 namespace CLX
@@ -75,7 +81,7 @@ namespace CLX
 	//ViewAndEditResult ViewAndEditValue(Color& value, const DataTypeMemberVariable* memberData = nullptr);
 	ViewAndEditResult ViewAndEditValue(RGBColor& value, const std::string& variableName);
 	//ViewAndEditResult ViewAndEditValue(RGBColor& value, const DataTypeMemberVariable* memberData = nullptr);
-	
+
 	template<typename T, typename MemberData>
 		requires std::convertible_to<MemberData, const DataTypeMemberVariable*> && requires(T& value)
 	{
@@ -250,18 +256,63 @@ namespace CLX
 
 	ViewAndEditResult ViewAndEditValue(EntityID& entityID, const Blackboard& blackboard, const DataTypeMemberVariable* memberData);
 
-	ViewAndEditResult ViewAndEditValue(MeshAssetHandle& meshAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(ModelAssetHandle& modelAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& animatedModelAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(TextureAssetHandle& textureAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shaderAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(VertexShaderAssetHandle& shaderAsset, const Blackboard& blackboard);
-	ViewAndEditResult ViewAndEditValue(AnimationAssetHandle& animationAsset, const Blackboard& blackboard);
-    ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const Blackboard& blackboard, const DataTypeMemberVariable* memberData);
-    ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, const Blackboard& blackboard);
-    ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(MeshAssetHandle& meshAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(ModelAssetHandle& modelAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(AnimatedModelAssetHandle& animatedModelAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(TextureAssetHandle& textureAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(PixelShaderAssetHandle& shaderAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(VertexShaderAssetHandle& shaderAsset, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(AnimationAssetHandle& animationAsset, const Blackboard& blackboard);
+ //   ViewAndEditResult ViewAndEditValue(SceneAssetHandle& sceneAsset, const Blackboard& blackboard, const DataTypeMemberVariable* memberData);
+ //   ViewAndEditResult ViewAndEditValue(EntityCompositionAssetHandle& entityCompositionAsset, const Blackboard& blackboard);
+ //   ViewAndEditResult ViewAndEditValue(AudioAssetHandle& audioAsset, const Blackboard& blackboard);
 
-	ViewAndEditResult ViewAndEditValue(std::array<TextureAssetHandle, 3>& textureAssets, const Blackboard& blackboard);
+	//ViewAndEditResult ViewAndEditValue(std::array<TextureAssetHandle, 3>& textureAssets, const Blackboard& blackboard);
+
+	template<typename T>
+	inline ViewAndEditResult ViewAndEditValue(AssetID<T>& assetID, AssetManager& assetManager)
+	{
+		ViewAndEditResult viewAndEditResult;
+		std::filesystem::path path;
+		if (assetID != InvalidAssetID)
+		{
+			if (auto p = assetManager.GetPathFromID(assetID))
+			{
+                const AssetPath& assetPath = *p;
+				path = assetPath.GetPath();
+			}
+		}
+
+		ImGui::AlignTextToFramePadding();
+
+		ImGui::Text("Asset:");
+		ImGui::SameLine();
+		ImGui::BeginDisabled();
+		ImGui::InputText("", path.string().data(), path.string().size());
+		ImGui::EndDisabled();
+
+		if (auto droppedAssetIDOpt = ObjectTarget<AssetID<T>>())
+		{
+			AssetID<T> droppedAssetID = *droppedAssetIDOpt;
+			if (droppedAssetID != assetID)
+			{
+				assetID = droppedAssetID;
+				viewAndEditResult.isEdited = true;
+				viewAndEditResult.isActive = true;
+			}
+		}
+
+		return viewAndEditResult;
+	}
+	
+	template<typename T>
+	inline ViewAndEditResult ViewAndEditValue(AssetID<T>& assetID, const Blackboard& blackboard)
+	{
+		return ViewAndEditValue(assetID, blackboard.Get<Key_AssetManager>());
+	}
+
+
+	ViewAndEditResult ViewAndEditValue(std::array<TextureAssetID, 3>& textureAssetIDs, const Blackboard& blackboard);
 
 
 	template<typename T> requires std::is_enum_v<T>

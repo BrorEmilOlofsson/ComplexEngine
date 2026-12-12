@@ -3,37 +3,19 @@
 #include <functional>
 #include <fstream>
 #include <unordered_map>
-#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
+#include <optional>
+#include <type_traits>
 #include "Engine/Asset/AssetLoader.hpp"
 #include "Engine/Utility/File/FileUtility.hpp"
 #include "Engine/Asset/AssetExtensions.hpp"
-#include "Engine/Asset/GenericAsset.hpp"
+#include "Engine/Asset/AssetManagerNew.hpp"
+#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
 
 namespace CLX
 {
 
-    [[nodiscard]] decltype(auto) MapFind(auto& map, const auto& key)
-    {
-        auto it = map.find(key);
-        if (it != map.end())
-        {
-            return it->second;
-        }
-        return decltype(it->second)();
-    }
-
     class AssetManager final
     {
-        template<typename HandleType, bool IsAssetPath>
-        [[nodiscard]] static constexpr decltype(auto) ValidatedGet(auto& path, auto& map)
-        {
-            const std::filesystem::path absolutePath = IsAssetPath ? std::filesystem::absolute(SIMPLE_DIR_ASSETS / path) : std::filesystem::absolute(path);
-            if (auto asset = MapFind(map, absolutePath))
-            {
-                return HandleType(asset);
-            }
-            return HandleType();
-        }
     public:
 
         AssetManager() = default;
@@ -55,382 +37,100 @@ namespace CLX
 
         void LoadAssets();
 
-        [[nodiscard]] TextureAssetHandle GetTexture(const std::filesystem::path& path)
+        template<typename T>
+        [[nodiscard]] std::optional<std::reference_wrapper<T>> GetAsset(AssetID<T> id)
         {
-            return ValidatedGet<TextureAssetHandle, true>(path, mTextureAssets);
-        }
-
-        [[nodiscard]] MeshAssetHandle GetMesh(const std::filesystem::path& path)
-        {
-            return ValidatedGet<MeshAssetHandle, true>(path, mMeshAssets);
-        }
-
-        [[nodiscard]] ModelAssetHandle GetModel(const std::filesystem::path& path)
-        {
-            return ValidatedGet<ModelAssetHandle, true>(path, mModelAssets);
-        }
-
-        [[nodiscard]] AnimatedModelAssetHandle GetAnimatedModel(const std::filesystem::path& path)
-        {
-            return ValidatedGet<AnimatedModelAssetHandle, true>(path, mAnimatedModelAssets);
-        }
-
-        [[nodiscard]] AnimationAssetHandle GetAnimation(const std::filesystem::path& path)
-        {
-            return ValidatedGet<AnimationAssetHandle, true>(path, mAnimationAssets);
-        }
-
-        [[nodiscard]] PixelShaderAssetHandle GetPixelShader(const std::filesystem::path& path)
-        {
-            return ValidatedGet<PixelShaderAssetHandle, false>(path, mPixelShaderAssets);
-        }
-
-        [[nodiscard]] VertexShaderAssetHandle GetVertexShader(const std::filesystem::path& path)
-        {
-            return ValidatedGet<VertexShaderAssetHandle, false>(path, mVertexShaderAssets);
-        }
-
-        [[nodiscard]] SceneAssetHandle GetScene(const std::filesystem::path& path)
-        {
-            return ValidatedGet<SceneAssetHandle, true>(path, mSceneAssets);
-        }
-
-        [[nodiscard]] AudioAssetHandle GetAudio(const std::filesystem::path& path)
-        {
-            return ValidatedGet<AudioAssetHandle, true>(path, mAudioAssets);
+            return mAssetManagerNew.GetAsset<T>(id);
         }
 
         template<typename T>
-        [[nodiscard]] auto GetAsset(const std::filesystem::path& path)
+        [[nodiscard]] std::optional<std::reference_wrapper<T>> GetAsset(const AssetPath& path)
         {
-            if constexpr (std::same_as<T, Texture>)
-            {
-                return GetTexture(path);
-            }
-            else if constexpr (std::same_as<T, Mesh>)
-            {
-                return GetMesh(path);
-            }
-            else if constexpr (std::same_as<T, Model>)
-            {
-                return GetModel(path);
-            }
-            else if constexpr (std::same_as<T, AnimatedModel>)
-            {
-                return GetAnimatedModel(path);
-            }
-            else if constexpr (std::same_as<T, Animation>)
-            {
-                return GetAnimation(path);
-            }
-            else if constexpr (std::same_as<T, PixelShader>)
-            {
-                return GetPixelShader(path);
-            }
-            else if constexpr (std::same_as<T, VertexShader>)
-            {
-                return GetVertexShader(path);
-            }
-            else if constexpr (std::same_as<T, Scene>)
-            {
-                return GetScene(path);
-            }
-            else if constexpr (std::same_as<T, EntityComposition>)
-            {
-                return GetEntityComposition(path);
-            }
-            else if constexpr (std::same_as<T, Audio>)
-            {
-                return GetAudio(path);
-            }
-            else
-            {
-                static_assert(false, "Unsupported asset type");
-            }
+            AssetID<T> id = ToAssetID<T>(mAssetManagerNew.GetAssetIDFromPath(path));
+            return mAssetManagerNew.GetAsset<T>(id);
         }
 
         template<typename T>
-        [[nodiscard]] decltype(auto) GetAssets()
+        [[nodiscard]] AssetID<T> GetAssetID(const AssetPath& path)
         {
-            if constexpr (std::same_as<T, Texture>)
-            {
-                return mTextureAssets;
-            }
-            else if constexpr (std::same_as<T, Mesh>)
-            {
-                return mMeshAssets;
-            }
-            else if constexpr (std::same_as<T, Model>)
-            {
-                return mModelAssets;
-            }
-            else if constexpr (std::same_as<T, AnimatedModel>)
-            {
-                return mAnimatedModelAssets;
-            }
-            else if constexpr (std::same_as<T, Animation>)
-            {
-                return mAnimationAssets;
-            }
-            else if constexpr (std::same_as<T, PixelShader>)
-            {
-                return mPixelShaderAssets;
-            }
-            else if constexpr (std::same_as<T, VertexShader>)
-            {
-                return mVertexShaderAssets;
-            }
-            else if constexpr (std::same_as<T, Scene>)
-            {
-                return mSceneAssets;
-            }
-            else if constexpr (std::same_as<T, EntityComposition>)
-            {
-                return mEntityCompositionAssets;
-            }
-            else if constexpr (std::same_as<T, Audio>)
-            {
-                return mAudioAssets;
-            }
-            else
-            {
-                static_assert(false, "Unsupported asset type");
-            }
+            return mAssetManagerNew.GetAssetIDFromPath<T>(path);
         }
 
-        [[nodiscard]] EntityCompositionAssetHandle GetEntityComposition(const std::filesystem::path& path)
+        template<typename T>
+        [[nodiscard]] std::optional<AssetPath> GetPathFromID(AssetID<T> id)
         {
-            return ValidatedGet<EntityCompositionAssetHandle, true>(path, mEntityCompositionAssets);
+            return mAssetManagerNew.GetPathFromID(id);
         }
 
-        void AddTexture(const std::filesystem::path& path, TextureAsset asset)
+        template<AssetTypeConcept T>
+        AssetID<T> StoreAsset(const AssetPath& path, const T& asset) = delete;
+
+        template<AssetTypeConcept T>
+        AssetID<T> StoreAsset(const AssetPath& path, T& asset) = delete;
+
+        template<AssetTypeConcept T>
+        AssetID<T> StoreAsset(const AssetPath& path, T&& asset)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mTextureAssets[std::filesystem::absolute(path)] = std::move(asset);
+            return mAssetManagerNew.StoreAsset<T>(path, std::forward<T>(asset));
         }
 
-        void AddModel(const std::filesystem::path& path, ModelAsset asset)
+        template<AssetTypeConcept T>
+        AssetID<T> StoreAsset(const AssetPath& path, T&& asset, std::string name)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mModelAssets[std::filesystem::absolute(path)] = std::move(asset);
+            return mAssetManagerNew.StoreAsset<T>(path, std::forward<T>(asset), std::move(name));
         }
 
-        void AddAnimatedModel(const std::filesystem::path& path, AnimatedModelAsset asset)
+        template<typename T>
+        void RemoveAsset(AssetID<T> id)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mAnimatedModelAssets[std::filesystem::absolute(path)] = std::move(asset);
+            mAssetManagerNew.RemoveAsset<T>(id);
         }
 
-        void AddAnimation(const std::filesystem::path& path, AnimationAsset asset)
+        template<typename T>
+        void RemoveAsset(const AssetPath& path)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mAnimationAssets[std::filesystem::absolute(path)] = std::move(asset);
+            mAssetManagerNew.RemoveAsset<T>(path);
         }
 
-        void AddMesh(const std::filesystem::path& path, MeshAsset asset)
+        //template<typename T>
+        //void RemoveAsset(AssetID<T> id)
+        //{
+        //    mAssetManagerNew.RemoveAsset(id);
+        //}
+
+        //void RemoveAsset(const std::filesystem::path& path)
+        //{
+        //    mAssetManagerNew.RemoveAsset(path);
+        //}
+
+        void RenameAsset(const AssetPath& oldPath, const AssetPath& newPath)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mMeshAssets[GetAbsoluteAssetPath(path)] = std::move(asset);
+            mAssetManagerNew.RenameAsset(oldPath, newPath);
         }
 
-        void AddPixelShader(const std::filesystem::path& path, PixelShaderAsset asset)
+        template<typename T>
+        [[nodiscard]] AssetStorage& GetAssets()
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mPixelShaderAssets[std::filesystem::absolute(path)] = std::move(asset);
+            return mAssetManagerNew.GetAssets<T>();
         }
 
-        void AddVertexShader(const std::filesystem::path& path, VertexShaderAsset asset)
+        template<typename T, typename... Args>
+        auto CreateAsset(const AssetPath& path, Args&&... args)
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mVertexShaderAssets[std::filesystem::absolute(path)] = std::move(asset);
+            return mAssetManagerNew.CreateAsset<T>(path, std::forward<Args>(args)...);
         }
 
-        void AddScene(const std::filesystem::path& path, SceneAsset asset)
+        AssetManagerNew& GetAssetManagerNew()
         {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mSceneAssets[std::filesystem::absolute(path)] = std::move(asset);
-        }
-
-        EntityCompositionAssetHandle AddEntityComposition(EntityCompositionAsset asset)
-        {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            const std::filesystem::path path = asset.GetRelativePath();
-            mEntityCompositionAssets[std::filesystem::absolute(path)] = std::move(asset);
-            return GetEntityComposition(path);
-        }
-
-        void AddAudio(const std::filesystem::path& path, AudioAsset asset)
-        {
-            if (!asset)
-            {
-                throw std::invalid_argument("Asset is invalid");
-            }
-            mAudioAssets[std::filesystem::absolute(path)] = std::move(asset);
-        }
-
-        SceneAssetHandle CreateScene(const std::filesystem::path& path)
-        {
-            if (path.extension() != AssetExtensions::Scene)
-            {
-                throw std::invalid_argument("Invalid scene file extension: " + path.extension().string());
-            }
-
-
-            if (std::filesystem::exists(path))
-            {
-                //
-            }
-
-            std::ofstream file(path, std::ios::out);
-
-            if (!file.is_open())
-            {
-                throw std::runtime_error("Failed to create scene file at path: " + path.string());
-            }
-            
-            file << "{}";
-            file.close();
-
-            LoadAsset(path);
-            return GetScene(path);
-        }
-
-        void LoadAsset(const std::filesystem::path& path)
-        {
-            const auto extension = path.extension();
-            if (extension == AssetExtensions::EntityComposition)
-            {
-                EntityCompositionAsset asset = mAssetLoader.LoadEntityComposition(path);
-                AddEntityComposition(std::move(asset));
-            }
-            else if (extension == AssetExtensions::Scene)
-            {
-                std::optional<SceneAsset> asset = mAssetLoader.LoadScene(path);
-                if (asset)
-                {
-                    AddScene(path, std::move(asset.value()));
-                }
-            }
-            else
-            {
-                throw std::invalid_argument("Unsupported asset type: " + extension.string());
-            }
-        }
-
-        void Remove(const std::filesystem::path& path)
-        {
-            const auto extension = path.extension();
-
-            auto remove = [](auto& map, const std::filesystem::path& path)
-                {
-                    map.erase(path);
-                };
-
-            if (extension == ".dds")
-            {
-                remove(mTextureAssets, path);
-            }
-            else if (extension == ".fbx")
-            {
-                remove(mMeshAssets, path);
-                remove(mModelAssets, path);
-            }
-            else if (extension == ".cso")
-            {
-                remove(mPixelShaderAssets, path);
-                remove(mVertexShaderAssets, path);
-            }
-            else if (extension == AssetExtensions::EntityComposition)
-            {
-                remove(mEntityCompositionAssets, path);
-            }
-            else
-            {
-                ASSERT(false, "Unsupported asset type");
-            }
-        }
-
-        void Rename(const std::filesystem::path& path, const std::string& newName)
-        {
-            const std::filesystem::path extension = path.extension();
-            const std::filesystem::path newPath = path.parent_path() / (newName + extension.string());
-
-            if (path == newPath)
-            {
-                return;
-            }
-
-            auto rename = [](auto&& map, const std::filesystem::path & oldPath, const std::filesystem::path & newPath)
-            {
-                auto entityCompositionAsset = MapFind(map, oldPath);
-
-                if (entityCompositionAsset)
-                {
-                    entityCompositionAsset.SetRelativePath(newPath);
-                    map.erase(oldPath);
-                    map[newPath] = std::move(entityCompositionAsset);
-                }
-
-                std::filesystem::rename(oldPath, newPath);
-            };
-
-            if (extension == AssetExtensions::EntityComposition)
-            {
-                rename(mEntityCompositionAssets, path, newPath);
-            }
-            else
-            {
-                ASSERT(false, "Unsupported asset type");
-            }
+            return mAssetManagerNew;
         }
 
     private:
-
-        std::unordered_map<std::filesystem::path, TextureAsset> mTextureAssets;
-        std::unordered_map<std::filesystem::path, MeshAsset> mMeshAssets;
-        std::unordered_map<std::filesystem::path, ModelAsset> mModelAssets;
-        std::unordered_map<std::filesystem::path, AnimatedModelAsset> mAnimatedModelAssets;
-        std::unordered_map<std::filesystem::path, AnimationAsset> mAnimationAssets;
-        std::unordered_map<std::filesystem::path, PixelShaderAsset> mPixelShaderAssets;
-        std::unordered_map<std::filesystem::path, VertexShaderAsset> mVertexShaderAssets;
-        std::unordered_map<std::filesystem::path, SceneAsset> mSceneAssets;
-        std::unordered_map<std::filesystem::path, EntityCompositionAsset> mEntityCompositionAssets;
-        std::unordered_map<std::filesystem::path, AudioAsset> mAudioAssets;
 
         std::function<void(AssetManager&)> mDefaultLoader;
 
         AssetLoader mAssetLoader;
 
-        std::vector<std::unique_ptr<GenericAsset>> mGenericAssets;
-        //std::unordered_map<GenericAssetID, GenericAssetHandle> mGenericAssetsByID;
-        //std::unordered_map<std::filesystem::path, GenericAssetHandle> mGenericAssetsByPath;
-
+        AssetManagerNew mAssetManagerNew;
     };
 }

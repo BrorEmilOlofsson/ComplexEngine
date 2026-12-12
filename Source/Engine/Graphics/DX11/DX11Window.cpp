@@ -107,12 +107,16 @@ namespace CLX
             DX11RenderContext* dx11RenderContext = renderContext->Cast<DX11RenderContext>();
             ASSERT(dx11RenderContext != nullptr, "Failed to cast RenderContext to DX11RenderContext");
 
+            auto pixelShaderOpt = mAssetManager.lock()->GetAsset<PixelShader>(GetAssetPath(ePixelShaderType::FullScreen));
+            auto vertexShaderOpt = mAssetManager.lock()->GetAsset<VertexShader>(GetAssetPath(eVertexShaderType::FullScreen));
+            ASSERT(pixelShaderOpt.has_value(), "Pixel shader not found");
+            ASSERT(vertexShaderOpt.has_value(), "Vertex shader not found");
             RenderFullScreen(
                 *mContext.Get(),
                 dx11RenderContext->GetOutputRenderTarget().GetShaderResourceView(),
                 *mSamplerState.lock(),
-                mAssetManager.lock()->GetVertexShader(GetPath(eVertexShaderType::FullScreen)),
-                mAssetManager.lock()->GetPixelShader(GetPath(ePixelShaderType::FullScreen))
+                *vertexShaderOpt,
+                *pixelShaderOpt
             );
         }
 

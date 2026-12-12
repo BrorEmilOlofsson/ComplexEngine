@@ -618,11 +618,22 @@ namespace CLX
         commandTracker.ExecuteCommand(EditorCommand(data, doCommand, undoCommand, "Remove Component"));
     }
 
-    void ShowEntityAddButtons(ECS& ecs, std::set<EntityID>& selectedEntityIDs, std::vector<EntityID>& rootEntities,
-        EntityCompositionAssetHandle entityCompositionAssetHandle, EntityCompositionInstantiationManager& m,
-        EditorCommandTracker& commandTracker, const std::string& imGuiTag, const EntityID defaultParent)
+    struct ShowEntityAddButtonsParams final
     {
-        const std::string addEntityPopup = "Add Scene Object" + imGuiTag;
+        ECS& ecs;
+        std::set<EntityID>& selectedEntityIDs;
+        std::vector<EntityID>& rootEntities;
+        EntityCompositionAssetID entityCompositionAssetID = InvalidID<EntityCompositionAssetID>();
+        EntityCompositionInstantiationManager& entityCompositionInstantiationManager;
+        EditorCommandTracker& commandTracker;
+        std::string imGuiTag;
+        EntityID defaultParent = InvalidEntityID;
+        AssetManager& assetManager;
+    };
+
+    void ShowEntityAddButtons(const ShowEntityAddButtonsParams& params)
+    {
+        const std::string addEntityPopup = "Add Scene Object" + params.imGuiTag;
 
         if (ImGui::Button("Add"))
         {
@@ -634,28 +645,28 @@ namespace CLX
 
             if (ImGui::MenuItem("Add Entity"))
             {
-                commandTracker.BeginComposite("Create Entity + Select Entity");
+                params.commandTracker.BeginComposite("Create Entity + Select Entity");
 
-                const EntityID createdEntityID = CreateEntity(ecs, rootEntities, defaultParent, commandTracker);
+                const EntityID createdEntityID = CreateEntity(params.ecs, params.rootEntities, params.defaultParent, params.commandTracker);
 
-                SetEntitySelection(createdEntityID, selectedEntityIDs, commandTracker);
+                SetEntitySelection(createdEntityID, params.selectedEntityIDs, params.commandTracker);
 
-                if (entityCompositionAssetHandle.IsValid())
+                if (params.entityCompositionAssetID != InvalidID<EntityCompositionAssetID>())
                 {
-                    auto s = m.GetInstantiations(entityCompositionAssetHandle);
+                    auto s = params.entityCompositionInstantiationManager.GetInstantiations(params.entityCompositionAssetID);
 
                     if (s.has_value())
                     {
                         auto getParentComps = [&](this auto& self, const EntityCompositionInstantiation& inst)
                             {
-                                std::vector<EntityCompositionAssetHandle> parentComps;
-                                auto getParentCompsInternal = [&](this auto& self, const EntityCompositionInstantiation& inst, std::vector<EntityCompositionAssetHandle>& comps) -> void
+                                std::vector<EntityCompositionAssetID> parentComps;
+                                auto getParentCompsInternal = [&](this auto& self, const EntityCompositionInstantiation& inst, std::vector<EntityCompositionAssetID>& comps) -> void
                                     {
-                                        if (inst.parentComposition.IsValid())
+                                        if (inst.parentComposition != InvalidAssetID)
                                         {
                                             comps.push_back(inst.parentComposition);
 
-                                            auto parentInsts = m.GetInstantiations(inst.parentComposition);
+                                            auto parentInsts = params.entityCompositionInstantiationManager.GetInstantiations(inst.parentComposition);
 
                                             if (parentInsts.has_value())
                                             {
@@ -676,26 +687,28 @@ namespace CLX
 
                         for (const auto& inst : instantiations)
                         {
-                            std::vector<EntityCompositionAssetHandle> parentComps = getParentComps(inst);
-                            std::println("EntityID: {}, ECSHandle: {}, ParentComp: {}", inst.rootEntityID.id, inst.ecsHandle.GetID().id, parentComps.empty() ? "null" : parentComps[0].GetRelativePath().string());
+                            std::vector<EntityCompositionAssetID> parentComps = getParentComps(inst);
+                            auto compositionPathOpt = params.assetManager.GetPathFromID(parentComps[0]);
+                            ASSERT(compositionPathOpt.has_value(), "Failed to get composition path");
+                            std::println("EntityID: {}, ECSHandle: {}, ParentComp: {}", inst.rootEntityID.id, inst.ecsHandle.GetID().id, parentComps.empty() ? "null" : compositionPathOpt->GetPath().string());
                         }
                     }
                 }
 
-                commandTracker.EndComposite();
+                params.commandTracker.EndComposite();
             }
 
             if (ImGui::MenuItem("Add Cube"))
             {
-                commandTracker.BeginComposite("Create Entity + Select Entity");
+                params.commandTracker.BeginComposite("Create Entity + Select Entity");
 
-                const EntityID createdEntityID = CreateEntity(ecs, rootEntities, defaultParent, commandTracker);
+                const EntityID createdEntityID = CreateEntity(params.ecs, params.rootEntities, params.defaultParent, params.commandTracker);
 
-                AddComponentToEntity(ecs, createdEntityID, GetDataTypeID(typeid(MeshComponent)), "Mesh Component", commandTracker);
+                AddComponentToEntity(params.ecs, createdEntityID, GetDataTypeID(typeid(MeshComponent)), "Mesh Component", params.commandTracker);
 
-                SetEntitySelection(createdEntityID, selectedEntityIDs, commandTracker);
+                SetEntitySelection(createdEntityID, params.selectedEntityIDs, params.commandTracker);
 
-                commandTracker.EndComposite();
+                params.commandTracker.EndComposite();
             }
 
             ImGui::EndPopup();
@@ -1197,30 +1210,40 @@ namespace CLX
         return editorActions;
     }
 
+    struct ShowEntityHierarchyParams final
+    {
+        ECSHandle ecsHandle;
+        std::vector<EntityID>& rootEntities;
+        EditorCommandTracker& commandTracker;
+        const std::string& imGuiTag;
+        std::set<EntityID>& selectedEntityIDs;
+        const std::set<EntityID>& uneditableEntities;
+        std::string& entitySearchBuffer;
+        EntityCompositionAssetID compositionAssetID;
+        EntityCompositionInstantiationManager& compositionInstantiations;
+        const DataTypeRegistry& dataTypeRegistry;
+        AssetManager& assetManager;
+    };
 
-    void ShowEntityHierarchy(ECSHandle ecsHandle, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker,
-        const std::string& imGuiTag, std::set<EntityID>& selectedEntityIDs, const std::set<EntityID>& uneditableEntities,
-        std::string& entitySearchBuffer, EntityCompositionAssetHandle compositionHandle,
-        EntityCompositionInstantiationManager& compositionInstantiations,
-        const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
+    void ShowEntityHierarchy(const ShowEntityHierarchyParams& p)
     {
         ImGui::PushStyleColor(ImGuiCol_ChildBg, ImColor(0.18f, 0.18f, 0.18f, 0.80f).Value);
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImColor(0.12f, 0.12f, 0.12f, 0.0f).Value);
         ImGui::PushStyleColor(ImGuiCol_Border, ImColor(0.12f, 0.12f, 0.12f, 0.0f).Value);
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 5.0f);
 
-        ASSERT(ecsHandle.IsValid(), "Invalid ECS handle");
-        ECS& ecs = *ecsHandle.Get();
+        ASSERT(p.ecsHandle.IsValid(), "Invalid ECS handle");
+        ECS& ecs = *p.ecsHandle.Get();
 
         auto filter = [&](const EntityID entityID)
             {
-                if (entitySearchBuffer.empty())
+                if (p.entitySearchBuffer.empty())
                 {
                     return true;
                 }
                 auto nameSearch = [&](const EntityID childID)
                     {
-                        return CaseInsensitiveContains(GetEntityName(ecs, childID), entitySearchBuffer);
+                        return CaseInsensitiveContains(GetEntityName(ecs, childID), p.entitySearchBuffer);
                     };
                 if (nameSearch(entityID))
                 {
@@ -1230,7 +1253,7 @@ namespace CLX
                 return std::ranges::any_of(allEntityChildren, nameSearch);
             };
 
-        const std::string listBoxName = "" + imGuiTag;
+        const std::string listBoxName = "" + p.imGuiTag;
 
         const ImVec2 parentSize = ImGui::GetContentRegionAvail();
 
@@ -1238,9 +1261,9 @@ namespace CLX
         if (ImGui::BeginListBox(listBoxName.c_str(), parentSize))
         {
             std::vector<EntityID> parentEntites;
-            if (!selectedEntityIDs.empty())
+            if (!p.selectedEntityIDs.empty())
             {
-                for (const EntityID selectedEntityID : selectedEntityIDs)
+                for (const EntityID selectedEntityID : p.selectedEntityIDs)
                 {
                     if (selectedEntityID != InvalidEntityID)
                     {
@@ -1250,7 +1273,7 @@ namespace CLX
             }
 
             bool openedEntityOptionsPopup = false;
-            for (const EntityID rootEntityID : rootEntities)
+            for (const EntityID rootEntityID : p.rootEntities)
             {
                 if (!filter(rootEntityID))
                 {
@@ -1259,20 +1282,20 @@ namespace CLX
                 InsertRange(editorActions, ShowEntityChildren(
                     ecs,
                     rootEntityID,
-                    selectedEntityIDs,
-                    rootEntities,
+                    p.selectedEntityIDs,
+                    p.rootEntities,
                     parentEntites,
-                    imGuiTag,
-                    uneditableEntities,
-                    dataTypeRegistry,
+                    p.imGuiTag,
+                    p.uneditableEntities,
+                    p.dataTypeRegistry,
                     filter,
                     openedEntityOptionsPopup
                 ));
             }
 
-            if (!rootEntities.empty())
+            if (!p.rootEntities.empty())
             {
-                InsertRange(editorActions, ShowEntityDropSpaceTarget(ecs, rootEntities.back(), true, rootEntities, selectedEntityIDs));
+                InsertRange(editorActions, ShowEntityDropSpaceTarget(ecs, p.rootEntities.back(), true, p.rootEntities, p.selectedEntityIDs));
             }
 
             const ImVec2 min = ImGui::GetWindowContentRegionMin();
@@ -1284,34 +1307,39 @@ namespace CLX
             ImGui::SetCursorScreenPos(screenMin);
             ImGui::InvisibleButton("##ListBoxDropRegion", screenMax - screenMin);
             const bool openPopup = ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right) && !openedEntityOptionsPopup;
-            if (auto entityCompositionPath = ObjectTarget<AssetPath_EntityComposition>())
+            if (auto droppedCompositionAssetID = ObjectTarget<EntityCompositionAssetID>())
             {
-                EntityCompositionAssetHandle handle = assetManager.GetEntityComposition(std::filesystem::path(entityCompositionPath->Value().View()));
 
-                if (compositionHandle.IsValid())
+                if (p.compositionAssetID != InvalidAssetID)
                 {
+                    auto compositionAssetOpt = p.assetManager.GetAsset(p.compositionAssetID);
+                    ASSERT(compositionAssetOpt.has_value(), "Composition asset not found");
+                    EntityComposition& composition = compositionAssetOpt.value().get();
+
                     InstantiateEntityCompositionAndSelectRoot(
-                        compositionHandle,
-                        handle,
-                        compositionHandle.Get().GetRootEntity(),
-                        compositionInstantiations,
-                        rootEntities,
-                        selectedEntityIDs,
-                        dataTypeRegistry,
-                        commandTracker
+                        p.compositionAssetID,
+                        droppedCompositionAssetID.value(),
+                        composition.GetRootEntity(),
+                        p.compositionInstantiations,
+                        p.rootEntities,
+                        p.selectedEntityIDs,
+                        p.dataTypeRegistry,
+                        p.assetManager,
+                        p.commandTracker
                     );
                 }
                 else
                 {
                     InstantiateEntityCompositionAndSelectRoot(
-                        ecsHandle,
-                        handle,
+                        p.ecsHandle,
+                        droppedCompositionAssetID.value(),
                         InvalidEntityID,
-                        compositionInstantiations,
-                        rootEntities,
-                        selectedEntityIDs,
-                        dataTypeRegistry,
-                        commandTracker
+                        p.compositionInstantiations,
+                        p.rootEntities,
+                        p.selectedEntityIDs,
+                        p.dataTypeRegistry,
+                        p.assetManager,
+                        p.commandTracker
                     );
                 }
             }
@@ -1324,12 +1352,12 @@ namespace CLX
             bool shouldOpenAddEntityCompositionPopup = false;
             if (ImGui::BeginPopup("EntityHierarchyContextMenu"))
             {
-                if (ImGui::MenuItem(("Create Entity" + imGuiTag).c_str()))
+                if (ImGui::MenuItem(("Create Entity" + p.imGuiTag).c_str()))
                 {
-                    commandTracker.BeginComposite("Create Entity + Select Entity");
-                    const EntityID createdEntityID = CreateEntity(ecs, rootEntities, InvalidEntityID, commandTracker);
-                    SetEntitySelection(createdEntityID, selectedEntityIDs, commandTracker);
-                    commandTracker.EndComposite();
+                    p.commandTracker.BeginComposite("Create Entity + Select Entity");
+                    const EntityID createdEntityID = CreateEntity(ecs, p.rootEntities, InvalidEntityID, p.commandTracker);
+                    SetEntitySelection(createdEntityID, p.selectedEntityIDs, p.commandTracker);
+                    p.commandTracker.EndComposite();
                 }
 
                 shouldOpenAddEntityCompositionPopup = ImGui::MenuItem("Add Entity Composition");
@@ -1347,19 +1375,22 @@ namespace CLX
 
             if (ImGui::BeginPopup("AddEntityCompositionPopup"))
             {
-                for (const auto& [assetPath, assetHandle] : assetManager.GetAssets<EntityComposition>())
+                for (const auto& [genericAssetID, asset] : p.assetManager.GetAssets<EntityComposition>().View<EntityComposition>())
                 {
+                    const std::filesystem::path assetPath = p.assetManager.GetPathFromID(genericAssetID).value().GetPath();
                     if (ImGui::MenuItem(assetPath.string().c_str()))
                     {
+                        EntityCompositionAssetID a = ToAssetID<EntityComposition>(genericAssetID);
                         InstantiateEntityCompositionAndSelectRoot(
-                            ecsHandle,
-                            EntityCompositionAssetHandle(assetHandle),
+                            p.ecsHandle,
+                            a,
                             InvalidEntityID,
-                            compositionInstantiations,
-                            rootEntities,
-                            selectedEntityIDs,
-                            dataTypeRegistry,
-                            commandTracker
+                            p.compositionInstantiations,
+                            p.rootEntities,
+                            p.selectedEntityIDs,
+                            p.dataTypeRegistry,
+                            p.assetManager,
+                            p.commandTracker
                         );
                         break;
                     }
@@ -1378,7 +1409,7 @@ namespace CLX
 
         for (auto& action : editorActions)
         {
-            action(commandTracker);
+            action(p.commandTracker);
         }
     }
 
@@ -1395,35 +1426,40 @@ namespace CLX
 
     void ShowEntityHierarchyWithAddButtons(ECSHandle ecsHandle, std::vector<EntityID>& rootEntities,
         EditorCommandTracker& commandTracker, const std::string& imGuiTag, std::set<EntityID>& selectedEntityIDs, const EntityID defaultParent,
-        const std::set<EntityID>& uneditableEntities, std::string& entitySearchBuffer, EntityCompositionAssetHandle compositionHandle,
+        const std::set<EntityID>& uneditableEntities, std::string& entitySearchBuffer, EntityCompositionAssetID compositionHandle,
         EntityCompositionInstantiationManager& compositionInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
     {
         ASSERT(ecsHandle.IsValid(), "Invalid ECS handle");
-        ShowEntityAddButtons(
-            *ecsHandle.Get(),
-            selectedEntityIDs,
-            rootEntities,
-            compositionHandle,
-            compositionInstantiations,
-            commandTracker,
-            imGuiTag,
-            defaultParent
-        );
+        ShowEntityAddButtons(ShowEntityAddButtonsParams
+            {
+                .ecs = *ecsHandle.Get(),
+                .selectedEntityIDs = selectedEntityIDs,
+                .rootEntities = rootEntities,
+                .entityCompositionAssetID = compositionHandle,
+                .entityCompositionInstantiationManager = compositionInstantiations,
+                .commandTracker = commandTracker,
+                .imGuiTag = imGuiTag,
+                .defaultParent = defaultParent,
+                .assetManager = assetManager,
+            }
+            );
         ImGui::Separator();
         ShowEntitySearchBar(entitySearchBuffer);
         ImGui::Separator();
-        ShowEntityHierarchy(
-            ecsHandle,
-            rootEntities,
-            commandTracker,
-            imGuiTag,
-            selectedEntityIDs,
-            uneditableEntities,
-            entitySearchBuffer,
-            compositionHandle,
-            compositionInstantiations,
-            dataTypeRegistry,
-            assetManager
+        ShowEntityHierarchy(ShowEntityHierarchyParams
+            {
+                ecsHandle,
+                rootEntities,
+                commandTracker,
+                imGuiTag,
+                selectedEntityIDs,
+                uneditableEntities,
+                entitySearchBuffer,
+                compositionHandle,
+                compositionInstantiations,
+                dataTypeRegistry,
+                assetManager
+            }
         );
     }
 
@@ -1581,7 +1617,7 @@ namespace CLX
 
     struct HandleEntityCompositionModificationData
     {
-        EntityCompositionAssetHandle entityCompopsitionAssetHandle;
+        EntityCompositionAssetID entityCompopsitionAssetHandle;
         const EntityCompositionInstantiationManager& entityInstantiations;
         EntityID modifiedEntityID;
         const void* sourcePtr;
@@ -1594,7 +1630,7 @@ namespace CLX
 
     void HandleEntityCompositionModification(const HandleEntityCompositionModificationData& p)
     {
-        if (!p.entityCompopsitionAssetHandle)
+        if (p.entityCompopsitionAssetHandle == InvalidAssetID)
         {
             return;
         }
@@ -1754,28 +1790,28 @@ namespace CLX
         bool& isComponentActive;
         std::any& copiedComponent;
         DataTypeID& reflectionDataType;
-        EntityCompositionAssetHandle entityCompositionAsset;
+        EntityCompositionAssetID entityCompositionAsset;
         EntityCompositionInstantiationManager& entityInstantiations;
         const DataTypeRegistry& dataTypeRegistry;
         const Blackboard& blackboard;
     };
 
-    [[nodiscard]] static std::vector<EditorAction> ShowComponentData(const ShowComponentDataData& data)
+    [[nodiscard]] static std::vector<EditorAction> ShowComponentData(const ShowComponentDataData& p)
     {
         PROFILER_FUNCTION(profiler::colors::Lime400);
 
-        ASSERT(data.componentPtr != nullptr, "Invalid component pointer");
+        ASSERT(p.componentPtr != nullptr, "Invalid component pointer");
         ImGui::AlignTextToFramePadding();
 
-        const DataType* dataType = data.dataTypeRegistry.Find(data.componentTypeID);
+        const DataType* dataType = p.dataTypeRegistry.Find(p.componentTypeID);
         if (dataType == nullptr)
         {
             return {};
         }
 
-        Blackboard newBlackboard = data.blackboard;
+        Blackboard newBlackboard = p.blackboard;
         PropertyPath propertyPath;
-        propertyPath.dataTypeID = data.componentTypeID;
+        propertyPath.dataTypeID = p.componentTypeID;
         newBlackboard.Insert<Key_CurrentPropertyPath>(propertyPath);
 
         const std::string& componentName = dataType->prettyName + "##Component";
@@ -1798,30 +1834,30 @@ namespace CLX
         {
             PROFILER_BEGIN("View Component Data");
 
-            const ViewAndEditResult viewAndEditResult = data.dataTypeRegistry.ViewAndEditData(data.componentTypeID, data.componentPtr, newBlackboard);
+            const ViewAndEditResult viewAndEditResult = p.dataTypeRegistry.ViewAndEditData(p.componentTypeID, p.componentPtr, newBlackboard);
             PROFILER_END();
 
-            data.isComponentActive = viewAndEditResult.isActive;
+            p.isComponentActive = viewAndEditResult.isActive;
 
             if (viewAndEditResult.isEdited)
             {
                 HandleEntityCompositionModification(
                     {
-                        .entityCompopsitionAssetHandle = data.entityCompositionAsset,
-                        .entityInstantiations = data.entityInstantiations,
-                        .modifiedEntityID = data.entityID,
+                        .entityCompopsitionAssetHandle = p.entityCompositionAsset,
+                        .entityInstantiations = p.entityInstantiations,
+                        .modifiedEntityID = p.entityID,
                         .sourcePtr = viewAndEditResult.dataPtr,
                         .modifiedDataTypeID = viewAndEditResult.dataTypeID,
-                        .componentTypeID = data.componentTypeID,
+                        .componentTypeID = p.componentTypeID,
                         .propertyPath = viewAndEditResult.propertyPath,
                         .vectorOperation = viewAndEditResult.vectorEditOperation,
-                        .dataTypeRegistry = data.dataTypeRegistry
+                        .dataTypeRegistry = p.dataTypeRegistry
                     }
                 );
 
                 HandleOverrideModification(
-                    data.entityID,
-                    data.ecs,
+                    p.entityID,
+                    p.ecs,
                     viewAndEditResult.propertyPath
                 );
             }
@@ -1830,29 +1866,29 @@ namespace CLX
         std::vector<EditorAction> actions;
         if (ImGui::BeginPopup("Component Options"))
         {
-            ImGui::BeginDisabled(clxstd::has_any_flag(data.ecs.GetRegistry().GetComponentType(data.componentTypeID.typeIndex).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd));
+            ImGui::BeginDisabled(clxstd::has_any_flag(p.ecs.GetRegistry().GetComponentType(p.componentTypeID.typeIndex).traits, eECSComponentTrait::Default | eECSComponentTrait::NoManualAdd));
             if (ImGui::MenuItem("Remove"))
             {
-                actions.push_back(CreateRemoveComponentAction(data.ecs, data.entityID, data.componentTypeID, data.dataTypeRegistry, data.blackboard));
+                actions.push_back(CreateRemoveComponentAction(p.ecs, p.entityID, p.componentTypeID, p.dataTypeRegistry, p.blackboard));
             }
             ImGui::EndDisabled();
 
             if (ImGui::MenuItem("Copy"))
             {
-                data.copiedComponent = data.dataTypeRegistry.ToAny(data.componentTypeID, data.componentPtr);
+                p.copiedComponent = p.dataTypeRegistry.ToAny(p.componentTypeID, p.componentPtr);
             }
 
-            ImGui::BeginDisabled(!data.copiedComponent.has_value());
+            ImGui::BeginDisabled(!p.copiedComponent.has_value());
             if (ImGui::MenuItem("Paste"))
             {
-                const std::any oldValue = data.dataTypeRegistry.ToAny(data.componentTypeID, data.componentPtr);
-                actions.push_back(CreateSetComponentDataAction(data.ecs, data.entityID, data.componentTypeID, data.copiedComponent, oldValue, data.dataTypeRegistry));
+                const std::any oldValue = p.dataTypeRegistry.ToAny(p.componentTypeID, p.componentPtr);
+                actions.push_back(CreateSetComponentDataAction(p.ecs, p.entityID, p.componentTypeID, p.copiedComponent, oldValue, p.dataTypeRegistry));
             }
             ImGui::EndDisabled();
 
             if (ImGui::MenuItem("Open Reflection Inspector"))
             {
-                data.reflectionDataType = data.componentTypeID;
+                p.reflectionDataType = p.componentTypeID;
             }
 
             ImGui::EndPopup();
@@ -1998,7 +2034,7 @@ namespace CLX
         std::any& storedComponent = data.componentBufferData.storedComponent;
         //EntityID& copyEntityID = data.copyEntityID;
         std::any& copiedComponent = data.copiedComponent;
-        EntityCompositionAssetHandle entityCompositionAsset = data.entityCompositionAsset;
+        EntityCompositionAssetID entityCompositionAssetID = data.entityCompositionAssetID;
         EntityCompositionInstantiationManager& entityInstantiations = data.entityInstantiations;
         const Blackboard& blackboard = data.blackboard;
 
@@ -2037,7 +2073,7 @@ namespace CLX
                     .isComponentActive = isComponentActive,
                     .copiedComponent = copiedComponent,
                     .reflectionDataType = reflectionDataType,
-                    .entityCompositionAsset = entityCompositionAsset,
+                    .entityCompositionAsset = entityCompositionAssetID,
                     .entityInstantiations = entityInstantiations,
                     .dataTypeRegistry = blackboard.Get<Key_DataTypeRegistry>(),
                     .blackboard = blackboard
@@ -2175,18 +2211,18 @@ namespace CLX
         return addComponentAction;
     }
 
-    [[nodiscard]] std::vector<EditorAction> ShowEntityInspector(const ShowEntityInspectorData& data)
+    [[nodiscard]] std::vector<EditorAction> ShowEntityInspector(const ShowEntityInspectorData& p)
     {
         PROFILER_FUNCTION(profiler::colors::Pink200);
-        ECS& ecs = data.ecs;
-        const EntityID entityID = data.entityID;
-        EntityID& copyEntityID = data.copyEntityID;
-        std::string& componentSearchString = data.componentSearchString;
-        uint32_t& selectedComponentPopupIndex = data.selectedComponentPopupIndex;
-        ComponentBufferData& componentBufferData = data.componentBufferData;
-        std::any& copiedComponent = data.copiedComponent;
-        EntityCompositionAssetHandle entityCompositionAsset = data.entityCompositionAsset;
-        const Blackboard& blackboard = data.blackboard;
+        ECS& ecs = p.ecs;
+        const EntityID entityID = p.entityID;
+        EntityID& copyEntityID = p.copyEntityID;
+        std::string& componentSearchString = p.componentSearchString;
+        uint32_t& selectedComponentPopupIndex = p.selectedComponentPopupIndex;
+        ComponentBufferData& componentBufferData = p.componentBufferData;
+        std::any& copiedComponent = p.copiedComponent;
+        EntityCompositionAssetID entityCompositionAssetID = p.entityCompositionAssetID;
+        const Blackboard& blackboard = p.blackboard;
         if (entityID == InvalidEntityID)
         {
             return {};
@@ -2200,7 +2236,7 @@ namespace CLX
                 .componentBufferData = componentBufferData,
                 .copyEntityID = copyEntityID,
                 .copiedComponent = copiedComponent,
-                .entityCompositionAsset = entityCompositionAsset,
+                .entityCompositionAssetID = entityCompositionAssetID,
                 .entityInstantiations = blackboard.Get<Key_EntityCompositionInstantiationManager>(),
                 .blackboard = blackboard
             });
@@ -2223,50 +2259,58 @@ namespace CLX
         commandTracker.ExecuteCommand(EditorCommand(command, "Set Root Entities"));
     }
 
-    EntityID InstantiateEntityComposition(const EntityCompositionAssetHandle compositionAsset, const ECSHandle targetECSHandle,
-        const EntityCompositionAssetHandle parentComposition, const EntityID parentID,
-        EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry)
+    EntityID InstantiateEntityComposition(const EntityCompositionAssetID compositionAssetID, const ECSHandle targetECSHandle,
+        const EntityCompositionAssetID parentComposition, const EntityID parentID,
+        EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
     {
-        EntityID instantiatedRootEntity = InstantiateEntityComposition(
-            compositionAsset,
+        const EntityID instantiatedRootEntity = InstantiateEntityComposition(
+            compositionAssetID,
             *targetECSHandle.Get(),
             parentID,
-            dataTypeRegistry
+            dataTypeRegistry,
+            assetManager
         );
 
-        entityInstantiations.Add(compositionAsset, EntityCompositionInstantiation{ instantiatedRootEntity, targetECSHandle, parentComposition });
-        
-        compositionAsset.Get().GetECS().ForEach([&](const EntityID entityID)
+        entityInstantiations.Add(compositionAssetID, EntityCompositionInstantiation{ instantiatedRootEntity, targetECSHandle, parentComposition });
+
+        auto compositionAssetOpt = assetManager.GetAsset<EntityComposition>(compositionAssetID);
+        ASSERT(compositionAssetOpt.has_value(), "Invalid composition asset");
+        EntityComposition& compositionAsset = compositionAssetOpt->get();
+        compositionAsset.GetECS().ForEach([&](const EntityID entityID)
             {
-                auto* compositionComponent = compositionAsset.Get().GetECS().GetComponent<EntityCompositionInstantiationComponent>(entityID);
+                auto* compositionComponent = compositionAsset.GetECS().GetComponent<EntityCompositionInstantiationComponent>(entityID);
                 if (compositionComponent != nullptr && compositionComponent)
                 {
                     entityInstantiations.Add(compositionComponent->asset, EntityCompositionInstantiation{ entityID, targetECSHandle, parentComposition });
                 }
             });
-        
+
         return instantiatedRootEntity;
     }
 
-    void DeinstantiateEntityComp(const ECSHandle targetECSHandle, const EntityCompositionAssetHandle& compositionAsset, const EntityID parentID,
-        EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry)
+    void DeinstantiateEntityComp(const ECSHandle targetECSHandle, const EntityCompositionAssetID compositionAssetID, const EntityID parentID,
+        EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
     {
         targetECSHandle;
-        compositionAsset;
+        compositionAssetID;
         parentID;
         entityInstantiations;
         dataTypeRegistry;
+        assetManager;
     }
 
 
-    EntityID InstantiateEntityComposition(const ECSHandle targetECSHandle, const EntityCompositionAssetHandle compositionAsset, const EntityCompositionAssetHandle parentComposition,
-        const EntityID parentID, EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker)
+    EntityID InstantiateEntityComposition(const ECSHandle targetECSHandle, const EntityCompositionAssetID compositionAsset, const EntityCompositionAssetID parentComposition,
+        const EntityID parentID, EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker)
     {
-        ASSERT(compositionAsset.IsValid(), "Invalid composition asset");
+        ASSERT(compositionAsset != InvalidAssetID, "Invalid composition asset");
         ASSERT(targetECSHandle.Get() != nullptr, "Invalid target ECS handle");
-        ASSERT(targetECSHandle != compositionAsset.Get().GetECSHandle(), "Target ECS handle cannot be the same as the composition asset's ECS handle");
+        auto compositionAssetOpt = assetManager.GetAsset<EntityComposition>(compositionAsset);
+        ASSERT(targetECSHandle != compositionAssetOpt->get().GetECSHandle(), "Target ECS handle cannot be the same as the composition asset's ECS handle");
 
-        commandTracker.BeginComposite("Instantiate Entity Composition (" + compositionAsset.GetRelativePath().string() + ")");
+        const auto compositionAssetPathOpt = assetManager.GetPathFromID(compositionAsset);
+        ASSERT(compositionAssetPathOpt.has_value(), "Invalid composition asset");
+        commandTracker.BeginComposite("Instantiate Entity Composition (" + compositionAssetPathOpt->GetPath().string() + ")");
 
         const EntityID instantiatedRootEntity = InstantiateEntityComposition(
             compositionAsset,
@@ -2274,39 +2318,44 @@ namespace CLX
             parentComposition,
             parentID,
             entityInstantiations,
-            dataTypeRegistry
+            dataTypeRegistry,
+            assetManager
         );
 
         struct InstantiateEntityCompositionData final
         {
             ECSHandle targetECSHandle;
-            EntityCompositionAssetHandle compositionAsset;
-            EntityCompositionAssetHandle parentComposition;
+            EntityCompositionAssetID compositionAsset;
+            EntityCompositionAssetID parentComposition;
             EntityID parentID;
             std::reference_wrapper<EntityCompositionInstantiationManager> entityInstantiations;
             std::reference_wrapper<const DataTypeRegistry> dataTypeRegistry;
+            std::reference_wrapper<AssetManager> assetManager;
         };
 
         InstantiateEntityCompositionData data
         {
             .targetECSHandle = targetECSHandle,
             .compositionAsset = compositionAsset,
+            .parentComposition = parentComposition,
             .parentID = parentID,
             .entityInstantiations = std::ref(entityInstantiations),
-            .dataTypeRegistry = std::ref(dataTypeRegistry)
+            .dataTypeRegistry = std::ref(dataTypeRegistry),
+            .assetManager = std::ref(assetManager)
         };
 
         auto doCommand = [](const InstantiateEntityCompositionData& data)
             {
-                InstantiateEntityComposition(data.compositionAsset, data.targetECSHandle, data.parentComposition, data.parentID, data.entityInstantiations.get(), data.dataTypeRegistry.get());
+                InstantiateEntityComposition(data.compositionAsset, data.targetECSHandle, data.parentComposition, data.parentID, 
+                    data.entityInstantiations.get(), data.dataTypeRegistry.get(), data.assetManager.get());
             };
 
         auto undoCommand = [](const InstantiateEntityCompositionData& data)
             {
-                DeinstantiateEntityComp(data.targetECSHandle, data.compositionAsset, data.parentID, data.entityInstantiations.get(), data.dataTypeRegistry.get());
+                DeinstantiateEntityComp(data.targetECSHandle, data.compositionAsset, data.parentID, data.entityInstantiations.get(), data.dataTypeRegistry.get(), data.assetManager.get());
             };
 
-        commandTracker.RegisterCommand(EditorCommand(data, doCommand, undoCommand, "Instantiate Entity Composition Internal: " + compositionAsset.GetRelativePath().string()));
+        commandTracker.RegisterCommand(EditorCommand(data, doCommand, undoCommand, "Instantiate Entity Composition Internal: " + std::to_string(data.compositionAsset.id)));
 
         ECS& targetECS = *targetECSHandle.Get();
         if (parentID == InvalidEntityID)
@@ -2318,7 +2367,7 @@ namespace CLX
         return instantiatedRootEntity;
     }
 
-    bool IsRecursiveInstantiation(ECSHandle ecsHandle, EntityCompositionAssetHandle assetHandle)
+    bool IsRecursiveInstantiation(ECSHandle ecsHandle, EntityCompositionAssetID assetHandle)
     {
         bool found = false;
         ecsHandle.Get()->ForEach([&](const EntityCompositionInstantiationComponent& compositionComponent)
@@ -2331,11 +2380,13 @@ namespace CLX
         return found;
     }
 
-    static void InstantiateEntityCompositionAndSelectRoot(const ECSHandle targetECSHandle, EntityCompositionAssetHandle toInstantiate, EntityCompositionAssetHandle parentComposition,
+    static void InstantiateEntityCompositionAndSelectRoot(const ECSHandle targetECSHandle, EntityCompositionAssetID toInstantiateAsset, EntityCompositionAssetID parentComposition,
         const EntityID parentID, EntityCompositionInstantiationManager& compositionInstantiations, std::vector<EntityID>& rootEntities, std::set<EntityID>& selectedEntityIDs,
-        const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
+        const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, EditorCommandTracker& commandTracker)
     {
-        if (targetECSHandle == toInstantiate.Get().GetECSHandle())
+        auto toInstantiateOpt = assetManager.GetAsset<EntityComposition>(toInstantiateAsset);
+        ASSERT(toInstantiateOpt.has_value(), "Invalid to instantiate asset");
+        if (targetECSHandle == toInstantiateOpt->get().GetECSHandle())
         {
             return;
         }
@@ -2343,11 +2394,12 @@ namespace CLX
 
         const EntityID rootEntity = InstantiateEntityComposition(
             targetECSHandle,
-            toInstantiate,
+            toInstantiateAsset,
             parentComposition,
             parentID,
             compositionInstantiations,
             dataTypeRegistry,
+            assetManager,
             rootEntities,
             commandTracker
         );
@@ -2358,40 +2410,47 @@ namespace CLX
     }
 
 
-    void InstantiateEntityCompositionAndSelectRoot(const EntityCompositionAssetHandle target, EntityCompositionAssetHandle toInstantiate, const EntityID parentID,
+    void InstantiateEntityCompositionAndSelectRoot(const EntityCompositionAssetID targetAsset, EntityCompositionAssetID toInstantiateAsset, const EntityID parentID,
         EntityCompositionInstantiationManager& compositionInstantiations, std::vector<EntityID>& rootEntities, std::set<EntityID>& selectedEntityIDs,
-        const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
+        const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, EditorCommandTracker& commandTracker)
     {
-        if (IsRecursiveInstantiation(toInstantiate.Get().GetECSHandle(), target))
+        auto toInstantiateOpt = assetManager.GetAsset<EntityComposition>(toInstantiateAsset);
+        ASSERT(toInstantiateOpt.has_value(), "Invalid to instantiate asset");
+        if (IsRecursiveInstantiation(toInstantiateOpt->get().GetECSHandle(), targetAsset))
         {
             return;
         }
-        const ECSHandle targetECSHandle = target.Get().GetECSHandle();
+        auto targetOpt = assetManager.GetAsset<EntityComposition>(targetAsset);
+        ASSERT(targetOpt.has_value(), "Invalid target asset");
+        const ECSHandle targetECSHandle = targetOpt->get().GetECSHandle();
         InstantiateEntityCompositionAndSelectRoot(
             targetECSHandle,
-            toInstantiate,
-            target,
+            toInstantiateAsset,
+            targetAsset,
             parentID,
             compositionInstantiations,
             rootEntities,
             selectedEntityIDs,
             dataTypeRegistry,
-            commandTracker);
+            assetManager,
+            commandTracker
+        );
     }
 
-    void InstantiateEntityCompositionAndSelectRoot(const ECSHandle targetECSHandle, EntityCompositionAssetHandle toInstantiate, const EntityID parentID,
+    void InstantiateEntityCompositionAndSelectRoot(const ECSHandle targetECSHandle, EntityCompositionAssetID toInstantiate, const EntityID parentID,
         EntityCompositionInstantiationManager& compositionInstantiations, std::vector<EntityID>& rootEntities, std::set<EntityID>& selectedEntityIDs,
-        const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
+        const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, EditorCommandTracker& commandTracker)
     {
         InstantiateEntityCompositionAndSelectRoot(
             targetECSHandle,
             toInstantiate,
-            EntityCompositionAssetHandle::Empty(),
+            InvalidID<EntityCompositionAssetID>(),
             parentID,
             compositionInstantiations,
             rootEntities,
             selectedEntityIDs,
             dataTypeRegistry,
+            assetManager,
             commandTracker
         );
     }
@@ -2439,8 +2498,17 @@ namespace CLX
         }
     }
 
-    std::optional<Transform> ShowImGuizmo(const Camera& camera, Transform transform, const eTransformMode transformMode, const eTransformOperation transformOperation, const AABB2i renderRect, const int guizmoID, const bool useSnap, const float snapValue)
+    std::optional<Transform> ShowImGuizmo(const ShowImGuizmoParams& p)
     {
+        const Camera& camera = p.camera;
+        Transform transform = p.transform;
+        const eTransformMode transformMode = p.transformMode;
+        const eTransformOperation transformOperation = p.transformOperation;
+        const AABB2i renderRect = p.renderRect;
+        const int guizmoID = p.guizmoID;
+        const bool useSnap = p.useSnap;
+        const float snapValue = p.snapValue;
+
         ImGuizmo::AllowAxisFlip(false);
 
         ImGuizmo::SetOrthographic(false);
@@ -2471,52 +2539,36 @@ namespace CLX
         return isManipulatingEntityTransform ? std::optional<Transform>(Transform::FromMatrix(matrix)) : std::nullopt;
     }
 
-    void ShowEntityImGuizmo(ECS& ecs, const EntityID selectedEntityID, const eTransformMode transformMode, const eTransformOperation transformOperation, const Camera& camera,
-        const AABB2i renderRect, const bool useSnap, const float snapValue, const int guizmoID, const bool applyTransformation,
-        TransformEntityData& transformEntityData, EditorCommandTracker& commandTracker)
+    void ShowEntityImGuizmo(const ShowEntityImGuizmoParams& p)
     {
+        ECS& ecs = p.ecs;
+        const Camera& camera = p.camera;
+        const EntityID selectedEntityID = p.entityID;
+        const eTransformMode transformMode = p.transformMode;
+        const eTransformOperation transformOperation = p.transformOperation;
+        const AABB2i renderRect = p.renderRect;
+        const int guizmoID = p.guizmoID;
+        const bool useSnap = p.useSnap;
+        const float snapValue = p.snapValue;
+        const bool applyTransformation = p.applyTransformation;
+        TransformEntityData& transformEntityData = p.transformEntityData;
+        EditorCommandTracker& commandTracker = p.commandTracker;
         if (selectedEntityID == InvalidEntityID)
         {
             return;
         }
 
-        //ImGuizmo::AllowAxisFlip(false);
-
-        //ImGuizmo::SetOrthographic(false);
-        //ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
-        ////const Point2f topLeft = Point2f(GetTopLeftCorner(renderRect));
-        //ImGuizmo::SetRect((float)renderRect.GetMin().x, (float)renderRect.GetMin().y, (float)renderRect.GetExtent().x, (float)renderRect.GetExtent().y);
-
-
-        //Matrix4x4f entityMatrix = GetEntityWorldTransform(ecs, selectedEntityID).GetMatrix();
-        //const Matrix4x4f view = camera.GetViewMatrix();
-        //const Matrix4x4f proj = camera.GetProjectionMatrix();
-
-        //const ImGuizmo::OPERATION guizmoOperation = ToImGuizmoOperation(transformOperation);
-
-        //const float snapV = useSnap ? snapValue : 0.f;
-        //const Vector3f gridSnapValues(snapV, snapV, snapV);
-
-        //ImGuizmo::SetID(guizmoID);
-        //const bool isManipulatingEntityTransform = ImGuizmo::Manipulate(
-        //    view.GetDataPtr(),
-        //    proj.GetDataPtr(),
-        //    guizmoOperation,
-        //    ToImGuizmoMode(transformMode),
-        //    entityMatrix.GetDataPtr(),
-        //    nullptr,
-        //    &gridSnapValues.x
-        //);
-
         auto result = ShowImGuizmo(
-            camera,
-            GetEntityWorldTransform(ecs, selectedEntityID),
-            transformMode,
-            transformOperation,
-            renderRect,
-            guizmoID,
-            useSnap,
-            snapValue
+            {
+                .camera = camera,
+                .transform = GetEntityWorldTransform(ecs, selectedEntityID),
+                .transformMode = transformMode,
+                .transformOperation = transformOperation,
+                .renderRect = renderRect,
+                .guizmoID = guizmoID,
+                .useSnap = useSnap,
+                .snapValue = snapValue
+            }
         );
 
         if (!applyTransformation)
@@ -2645,28 +2697,35 @@ namespace CLX
 
     }
 
-    void ShowEntityCompositionInstantiationInspector(const EntityCompositionInstantiationManager& entityInstantiations)
+    void ShowEntityCompositionInstantiationInspector(const EntityCompositionInstantiationManager& entityInstantiations, AssetManager& assetManager)
     {
         if (ImGui::Begin("Entity Composition Instantiation Inspector"))
         {
             ImGui::Text("Instantiated Compositions:");
             ImGui::Separator();
             const auto& instantiationMap = entityInstantiations.GetAllInstantiations();
-            for (const auto& [assetHandle, instantiations] : instantiationMap)
+            for (const auto& [assetID, instantiations] : instantiationMap)
             {
-                if (!assetHandle.IsValid())
+                if (assetID == InvalidAssetID)
                 {
                     continue;
                 }
-                ImGui::Text("Asset: %s", assetHandle.GetRelativePath().string().c_str());
+                const auto assetPathOpt = assetManager.GetPathFromID(assetID);
+                ASSERT(assetPathOpt.has_value(), "Asset path not found for asset ID");
+                ImGui::Text("Asset: %s", assetPathOpt->GetPath().string().c_str());
                 for (const auto& instantiation : instantiations)
                 {
                     ImGui::Text("Root Entity ID: %u", instantiation.rootEntityID.id);
                     ImGui::Text("Target ECS Handle: %p", static_cast<void*>(instantiation.ecsHandle.Get()));
-                    ImGui::Text("Parent Composition: %s", instantiation.parentComposition.IsValid() ? instantiation.parentComposition.GetRelativePath().string().c_str() : "None");
-                    if (instantiation.parentComposition.IsValid())
+                    auto parentCompositionPath = assetManager.GetPathFromID(instantiation.parentComposition);
+                    std::string parentCompositionPathStr = parentCompositionPath.has_value() ? parentCompositionPath->GetPath().string() : "None";
+                    ImGui::Text("Parent Composition: %s", parentCompositionPathStr.c_str());
+
+                    auto parentCompositionAssetOpt = assetManager.GetAsset<EntityComposition>(instantiation.parentComposition);
+
+                    if (parentCompositionAssetOpt.has_value())
                     {
-                        assert(instantiation.parentComposition.Get().GetECSHandle() == instantiation.ecsHandle);
+                        ASSERT(parentCompositionAssetOpt->get().GetECSHandle() == instantiation.ecsHandle, "Parent composition ECS handle does not match instantiation ECS handle");
                     }
 
                     ImGui::Separator();

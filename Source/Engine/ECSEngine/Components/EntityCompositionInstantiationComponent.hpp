@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <any>
-#include "Engine/Asset/AssetTypes/EntityCompositionAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Reflection/PropertyPath.hpp"
 
@@ -16,7 +16,7 @@ namespace CLX
 
 	struct EntityCompositionInstantiationComponent final
 	{
-		EntityCompositionAssetHandle asset;
+		EntityCompositionAssetID asset;
         EntityID mappedEntityID = InvalidEntityID;
         std::vector<EntityCompositionOverride> overrides;
 	};

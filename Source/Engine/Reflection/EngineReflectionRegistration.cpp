@@ -13,6 +13,7 @@
 #include "Engine/Math/Angle.hpp"
 #include "Engine/Math/Shapes/AABB2.hpp"
 #include "Engine/Math/Shapes/AABB3.hpp"
+#include "Engine/Math/Shapes/Sphere.hpp"
 #include "Engine/Math/Shapes/Cylinder.hpp"
 #include "Engine/Math/TransformMode.hpp"
 
@@ -22,9 +23,11 @@
 #include "Engine/Graphics/Light/PointLight.hpp"
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
 #include "Engine/Math/Shapes/Shape.hpp"
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
-#include "Engine/Asset/AssetTypes/MeshAsset.hpp"
-#include "Engine/Asset/AssetTypes/AnimationAsset.hpp"
+
+#include "Engine/ECS/EntityID.hpp"
+
+#include "Engine/Asset/AssetID.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 
 #include <string>
 #include <array>
@@ -47,7 +50,7 @@ inline bool Global_ECS_Registered_Datatype_char = CLX::TypeRegistration::Registe
 namespace std
 {
 	REGISTER_DATATYPE(string);
-	REGISTER_DATATYPE_ARRAY(array, CLX::TextureAssetHandle, 3);
+	REGISTER_DATATYPE_ARRAY(array, CLX::TextureAssetID, 3);
 }
 
 namespace CLX
@@ -79,14 +82,14 @@ namespace CLX
 	REGISTER_DATATYPE(Sprite2D);
 	REGISTER_DATATYPE(Sprite3D);
 
-	REGISTER_DATATYPE(MeshAssetHandle);
-	REGISTER_DATATYPE(ModelAssetHandle);
-	REGISTER_DATATYPE(AnimatedModelAssetHandle);
-	REGISTER_DATATYPE(TextureAssetHandle);
-	REGISTER_DATATYPE(AnimationAssetHandle);
-	REGISTER_DATATYPE(SceneAssetHandle);
-	REGISTER_DATATYPE(EntityCompositionAssetHandle);
-	REGISTER_DATATYPE(AudioAssetHandle);
+	REGISTER_DATATYPE(TextureAssetID);
+	REGISTER_DATATYPE(ModelAssetID);
+	REGISTER_DATATYPE(AnimatedModelAssetID);
+	REGISTER_DATATYPE(MeshAssetID);
+	REGISTER_DATATYPE(AnimationAssetID);
+	REGISTER_DATATYPE(SceneAssetID);
+	REGISTER_DATATYPE(EntityCompositionAssetID);
+	REGISTER_DATATYPE(AudioAssetID);
 
 	//REGISTER_MEMBER_2(CustomVariableData("Near Plane", &Camera::GetNearPlane, &Camera::SetNearPlane), EditorSpeed{0.001f});
 }

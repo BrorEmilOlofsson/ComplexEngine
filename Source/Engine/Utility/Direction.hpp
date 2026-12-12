@@ -2,7 +2,7 @@
 #include <type_traits>
 #include <string_view>
 #include <cstdint>
-#include "Engine/Utility/EnumUtility.hpp"
+#include "Engine/CLXSTL/enum_utility.hpp"
 #include "Engine/Utility/Assert.hpp"
 
 namespace CLX
@@ -16,12 +16,13 @@ namespace CLX
         Right = 1 << 3,
     };
 
-    template<>
-    struct EnumCount<eGrid2Direction> : std::integral_constant<size_t, 4> {};
+}
 
-    template<>
-    struct IsEnumBitfield<eGrid2Direction> : std::true_type {};
+template<>
+struct clxstd::is_enum_bitfield<CLX::eGrid2Direction> : std::true_type {};
 
+namespace CLX
+{
     [[nodiscard]] constexpr std::string_view ToString(const eGrid2Direction direction) noexcept
     {
         switch (direction)
@@ -51,12 +52,13 @@ namespace CLX
         Left = 1 << 6,
         UpLeft = 1 << 7
     };
+}
 
-    template<>
-    struct EnumCount<eGrid2HorizontalDirection> : std::integral_constant<size_t, 8> {};
+template<>
+struct clxstd::is_enum_bitfield<CLX::eGrid2HorizontalDirection> : std::true_type {};
 
-    template<>
-    struct IsEnumBitfield<eGrid2HorizontalDirection> : std::true_type {};
+namespace CLX
+{
 
     [[nodiscard]] constexpr std::string_view ToString(const eGrid2HorizontalDirection direction) noexcept
     {

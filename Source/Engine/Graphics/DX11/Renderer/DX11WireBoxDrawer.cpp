@@ -16,7 +16,7 @@ namespace CLX
 		mTransformBuffer.Init(device, ConstantBufferSlots::Transform);
 	}
 
-	void DX11WireBoxDrawer::Render(const AABB3f& aabb, const Matrix4x4f& modelToWorldMatrix, const Color& color, ID3D11DeviceContext& context)
+	void DX11WireBoxDrawer::Render(const AABB3f& aabb, const Matrix4x4f& modelToWorldMatrix, const Color& color, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
 		PROFILER_FUNCTION();
 		const Point3f minPoint = aabb.GetMin();
@@ -83,8 +83,15 @@ namespace CLX
 
 		mTransformBuffer.Bind(context);
 		mTransformBuffer.Update(objectBuffer, context);
-		mPixelShader3D->Bind();
-		mVertexShader3D->Bind();
+
+        auto pixelShaderOpt = assetManager.GetAsset<PixelShader>(mPixelShader3D);
+        auto vertexShaderOpt = assetManager.GetAsset<VertexShader>(mVertexShader3D);
+        ASSERT(pixelShaderOpt.has_value(), "Pixel shader not found");
+        ASSERT(vertexShaderOpt.has_value(), "Vertex shader not found");
+        PixelShader& pixelShader = pixelShaderOpt.value().get();
+        VertexShader& vertexShader = vertexShaderOpt.value().get();
+		pixelShader.Bind();
+		vertexShader.Bind();
 
 		UINT stride = sizeof(Vertex);
 		UINT offset = 0;
@@ -97,14 +104,14 @@ namespace CLX
 
 	void DX11WireBoxDrawer::InitMeshData2D(AssetManager& assetManager)
 	{
-		mPixelShader2D = assetManager.GetPixelShader("Shaders\\LinePS.cso");
-		mVertexShader2D = assetManager.GetVertexShader("Shaders\\Line2DVS.cso");
+		mPixelShader2D = assetManager.GetAssetID<PixelShader>(GetShaderAssetPath("LinePS.cso"));
+		mVertexShader2D = assetManager.GetAssetID<VertexShader>(GetShaderAssetPath("Line2DVS.cso"));
 	}
 
 	void DX11WireBoxDrawer::InitMeshData3D(ID3D11Device& device, AssetManager& assetManager)
 	{
-		mPixelShader3D = assetManager.GetPixelShader("Shaders/LinePS.cso");
-		mVertexShader3D = assetManager.GetVertexShader("Shaders/DefaultVS.cso");
+		mPixelShader3D = assetManager.GetAssetID<PixelShader>(GetShaderAssetPath("LinePS.cso"));
+		mVertexShader3D = assetManager.GetAssetID<VertexShader>(GetShaderAssetPath("DefaultVS.cso"));
 
 		mMeshData3D.vertices.reserve(24);
 		mMeshData3D.vertices.resize(24, Vertex{});

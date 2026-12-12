@@ -3,42 +3,43 @@
 #include "Engine/Utility/Win/WinAdapterFunctions.hpp"
 #include "Engine/Math/VectorMath.hpp"
 #include "Engine/Graphics/Texture/Texture.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 namespace CLX
 {
 
-	void DX11SpriteDrawer::Init(ID3D11Device& device, ID3D11DeviceContext& deviceContext, TextureAssetHandle texture)
+	void DX11SpriteDrawer::Init(ID3D11Device& device, ID3D11DeviceContext& deviceContext, AssetID<Texture> texture)
 	{
 		mCommonStates = std::make_unique<DirectX::CommonStates>(&device);
 		mSpriteBatch = std::make_unique<DirectX::SpriteBatch>(&deviceContext);
 		SetDefaultTexture(texture);
 	}
 
-	void DX11SpriteDrawer::SetDefaultTexture(TextureAssetHandle texture)
+	void DX11SpriteDrawer::SetDefaultTexture(AssetID<Texture> texture)
 	{
-		mDefaultTexture = texture;
+		mDefaultTextureAssetID = texture;
 	}
 
-	void DX11SpriteDrawer::Render(const std::span<const Sprite2D> sprites, ID3D11DeviceContext& context, const Camera& camera)
+	void DX11SpriteDrawer::Render(const std::span<const Sprite2D> sprites, ID3D11DeviceContext& context, const Camera& camera, AssetManager& assetManager)
 	{
 		for (const auto& sprite : sprites)
 		{
-			Render(sprite, context);
+			Render(sprite, context, assetManager);
 		}
 
 		camera;
 	}
 
-	void DX11SpriteDrawer::Render(const Sprite2D& sprite, ID3D11DeviceContext& context)
+	void DX11SpriteDrawer::Render(const Sprite2D& sprite, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
-		TextureAssetHandle texture;
-		if (sprite.GetTexture())
+		TextureAssetID textureAssetID;
+		if (sprite.GetTextureAssetID() != InvalidAssetID)
 		{
-			texture = sprite.GetTexture();
+			textureAssetID = sprite.GetTextureAssetID();
 		}
-		else if (mDefaultTexture)
+		else if (mDefaultTextureAssetID != InvalidAssetID)
 		{
-			texture = mDefaultTexture;
+			textureAssetID = mDefaultTextureAssetID;
 		}
 		else
 		{
@@ -49,7 +50,10 @@ namespace CLX
 
 		mSpriteBatch->Begin(DirectX::SpriteSortMode_Deferred, mCommonStates->NonPremultiplied());
 
-		texture->Bind();
+        auto textureAssetOpt = assetManager.GetAsset(textureAssetID);
+		ASSERT(textureAssetOpt.has_value(), "Texture is invalid");
+        Texture& texture = textureAssetOpt->get();
+		texture.Bind();
 
 		const Vector2f pivot = sprite.GetPivot();
 		//pivot.x *= aSprite->GetPixelSize().x;
@@ -58,7 +62,7 @@ namespace CLX
 		const RECT uvRect = ToRECT(sprite.GetUVAABB());
 
 		mSpriteBatch->Draw(
-			(ID3D11ShaderResourceView*)texture->GetShaderResourceView(), // texture
+			(ID3D11ShaderResourceView*)texture.GetShaderResourceView(), // texture
 			ToXMFloat2(sprite.GetPosition()), // position
 			&uvRect, // UV RECT
 			ToXMVector(sprite.GetColor()), // Color
@@ -72,11 +76,12 @@ namespace CLX
 		mSpriteBatch->End();
 	}
 
-	void DX11SpriteDrawer::Render(const Sprite3D& sprite, ID3D11DeviceContext& context, const Camera& camera)
+	void DX11SpriteDrawer::Render(const Sprite3D& sprite, ID3D11DeviceContext& context, const Camera& camera, AssetManager& assetManager)
 	{
 		sprite;
 		context;
 		camera;
+		assetManager;
 		/*const Texture* texture = nullptr;
 		if (aSprite.myTexture != nullptr)
 		{

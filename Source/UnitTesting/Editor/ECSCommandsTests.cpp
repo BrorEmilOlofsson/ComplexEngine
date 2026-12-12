@@ -171,11 +171,12 @@ EntityComposition CreateTestComposition(ECSManager& ecsManager, EntitySerializat
 TEST_CASE("Instantiate Entity Composition")
 {
     {
-
         ECSManager ecsManager;
 
         EntitySerializationIDGenerator entityIDGenerator;
-        EntityCompositionAsset compositionAsset(CreateTestComposition(ecsManager, entityIDGenerator), std::filesystem::path("path/to/asset"));
+        AssetManager assetManager;
+        const AssetPath assetPath = AssetPath::FromPath(std::filesystem::path("path/to/asset"));
+        auto assetID = assetManager.StoreAsset(assetPath, CreateTestComposition(ecsManager, entityIDGenerator));
 
         ECSOwningHandle targetECS(ecsManager, ecsManager.CreateECS(CreateECSRegistry(), entityIDGenerator));
 
@@ -186,11 +187,12 @@ TEST_CASE("Instantiate Entity Composition")
 
         const EntityID instantiatedRootEntityID = InstantiateEntityComposition(
             ToHandle(targetECS),
-            EntityCompositionAssetHandle(compositionAsset),
-            EntityCompositionAssetHandle::Empty(),
+            assetID,
+            InvalidID<EntityCompositionAssetID>(),
             InvalidEntityID,
             instantiationManager,
             dataTypeRegistry,
+            assetManager,
             rootEntities,
             commandTracker
         );
@@ -206,19 +208,22 @@ TEST_CASE("Instantiate Entity Composition")
         ECSManager ecsManager;
 
         EntitySerializationIDGenerator entityIDGenerator;
-        EntityCompositionAsset compositionAsset(CreateTestComposition(ecsManager, entityIDGenerator), std::filesystem::path("path/to/asset"));
+        AssetManager assetManager;
 
+        const AssetPath assetPath = AssetPath::FromPath(std::filesystem::path("path/to/asset"));
+        auto assetID = assetManager.StoreAsset(assetPath, CreateTestComposition(ecsManager, entityIDGenerator));
+        EntityComposition& composition = assetManager.GetAsset(assetID)->get();
         ECSOwningHandle targetECS(ecsManager, ecsManager.CreateECS(CreateECSRegistry(), entityIDGenerator));
 
         const EntityID parentID = targetECS.Get().CreateEntity();
-        const EntityID child1 = compositionAsset->GetECS().CreateEntity();
-        const EntityID child2 = compositionAsset->GetECS().CreateEntity();
-        const EntityID child3 = compositionAsset->GetECS().CreateEntity();
-        const EntityID child4 = compositionAsset->GetECS().CreateEntity();
-        SetParentEntity(compositionAsset->GetECS(), child1, compositionAsset->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset->GetECS(), child2, compositionAsset->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset->GetECS(), child3, compositionAsset->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset->GetECS(), child4, compositionAsset->GetRootEntity(), LastIndex{});
+        const EntityID child1 = composition.GetECS().CreateEntity();
+        const EntityID child2 = composition.GetECS().CreateEntity();
+        const EntityID child3 = composition.GetECS().CreateEntity();
+        const EntityID child4 = composition.GetECS().CreateEntity();
+        SetParentEntity(composition.GetECS(), child1, composition.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition.GetECS(), child2, composition.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition.GetECS(), child3, composition.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition.GetECS(), child4, composition.GetRootEntity(), LastIndex{});
 
         EditorCommandTracker commandTracker;
         const DataTypeRegistry dataTypeRegistry = CreateDataTypeRegistry();
@@ -227,11 +232,12 @@ TEST_CASE("Instantiate Entity Composition")
 
         const EntityID instantiatedRootEntityID = InstantiateEntityComposition(
             ToHandle(targetECS),
-            EntityCompositionAssetHandle(compositionAsset),
-            EntityCompositionAssetHandle::Empty(),
+            assetID,
+            InvalidID<EntityCompositionAssetID>(),
             parentID,
             instantiationManager,
             dataTypeRegistry,
+            assetManager,
             rootEntities,
             commandTracker
         );
@@ -258,17 +264,22 @@ TEST_CASE("Instantiate Entity Composition")
         ECSManager ecsManager;
         EntitySerializationIDGenerator entityIDGenerator;
 
-        EntityCompositionAsset compositionAsset1(CreateTestComposition(ecsManager, entityIDGenerator), std::filesystem::path("path/to/asset"));
-        EntityCompositionAsset compositionAsset2(CreateTestComposition(ecsManager, entityIDGenerator), std::filesystem::path("path/to/asset"));
+        AssetManager assetManager;
+        const AssetPath assetPath1 = AssetPath::FromPath("path/to/asset1");
+        const AssetPath assetPath2 = AssetPath::FromPath("path/to/asset2");
+        auto assetID1 = assetManager.StoreAsset(assetPath1, CreateTestComposition(ecsManager, entityIDGenerator));
+        auto assetID2 = assetManager.StoreAsset(assetPath2, CreateTestComposition(ecsManager, entityIDGenerator));
 
-        const EntityID child1 = compositionAsset1->GetECS().CreateEntity();
-        const EntityID child2 = compositionAsset1->GetECS().CreateEntity();
-        const EntityID child3 = compositionAsset1->GetECS().CreateEntity();
-        const EntityID child4 = compositionAsset1->GetECS().CreateEntity();
-        SetParentEntity(compositionAsset1->GetECS(), child1, compositionAsset1->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset1->GetECS(), child2, compositionAsset1->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset1->GetECS(), child3, compositionAsset1->GetRootEntity(), LastIndex{});
-        SetParentEntity(compositionAsset1->GetECS(), child4, compositionAsset1->GetRootEntity(), LastIndex{});
+        EntityComposition& composition1 = assetManager.GetAsset(assetID1)->get();
+        EntityComposition& composition2 = assetManager.GetAsset(assetID2)->get();
+        const EntityID child1  = composition1.GetECS().CreateEntity();
+        const EntityID child2 = composition1.GetECS().CreateEntity();
+        const EntityID child3 = composition1.GetECS().CreateEntity();
+        const EntityID child4 = composition1.GetECS().CreateEntity();
+        SetParentEntity(composition1.GetECS(), child1, composition1.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition1.GetECS(), child2, composition1.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition1.GetECS(), child3, composition1.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition1.GetECS(), child4, composition1.GetRootEntity(), LastIndex{});
 
         EditorCommandTracker commandTracker;
         const DataTypeRegistry dataTypeRegistry = CreateDataTypeRegistry();
@@ -276,22 +287,23 @@ TEST_CASE("Instantiate Entity Composition")
         EntityCompositionInstantiationManager instantiationManager;
 
         const EntityID instantiatedRootEntityID = InstantiateEntityComposition(
-            compositionAsset2->GetECSHandle(),
-            EntityCompositionAssetHandle(compositionAsset1),
-            EntityCompositionAssetHandle(compositionAsset2),
-            compositionAsset2->GetRootEntity(),
+            composition2.GetECSHandle(),
+            assetID1,
+            assetID2,
+            composition2.GetRootEntity(),
             instantiationManager,
             dataTypeRegistry,
+            assetManager,
             rootEntities,
             commandTracker
         );
 
-        ECS& targetECS = compositionAsset2->GetECS();
+        ECS& targetECS = composition2.GetECS();
 
         TransformHierarchyComponent* instantiatedRootEntityTransformHierarchy = targetECS.GetComponent<TransformHierarchyComponent>(instantiatedRootEntityID);
-        TransformHierarchyComponent* targetRootEntityTransformHierarchy = targetECS.GetComponent<TransformHierarchyComponent>(compositionAsset2->GetRootEntity());
+        TransformHierarchyComponent* targetRootEntityTransformHierarchy = targetECS.GetComponent<TransformHierarchyComponent>(composition2.GetRootEntity());
         REQUIRE(targetECS.GetEntityCount() == 6);
-        REQUIRE(instantiatedRootEntityTransformHierarchy->parent == compositionAsset2->GetRootEntity());
+        REQUIRE(instantiatedRootEntityTransformHierarchy->parent == composition2.GetRootEntity());
         REQUIRE(instantiatedRootEntityTransformHierarchy->children.size() == 4);
         REQUIRE(targetRootEntityTransformHierarchy->children.size() == 1);
         REQUIRE(targetRootEntityTransformHierarchy->children[0] == instantiatedRootEntityID);

@@ -4,20 +4,21 @@
 
 namespace CLX
 {
-	template<typename IDType, typename Tag>
+	template<typename IDType, typename TagType>
 	struct IDWrapper
 	{
 		using value_type = IDType;
+		using tag_type = TagType;
 
 		constexpr friend bool operator==(const IDWrapper& a, const IDWrapper& b)
 		{
 			return a.id == b.id;
 		}
 
-		constexpr operator value_type() const
-		{
-			return id;
-		}
+		//constexpr operator value_type() const
+		//{
+		//	return id;
+		//}
 
         constexpr IDWrapper operator++(int)
         {

@@ -17,18 +17,22 @@
 namespace CLX
 {
 
-    static void ShowSceneData(SceneManager& sceneManager)
+    static void ShowSceneData(SceneManager& sceneManager, AssetManager& assetManager)
     {
         if (ImGui::Begin("Scene Data"))
         {
-            Navmesh& navmesh = sceneManager.GetActiveScene()->GetNavmesh();
+            auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+            ASSERT(activeSceneOpt.has_value(), "Failed to render scene data! No active scene found.");
+            Scene& activeScene = activeSceneOpt.value().get();
+
+            Navmesh& navmesh = activeScene.GetNavmesh();
 
             ImGui::Text("Drag Navmesh Here");
             if (auto objAsset = ObjectTarget<AssetPath_OBJ>())
             {
                 const std::filesystem::path navmeshPath = std::filesystem::path(objAsset->Value().View());
                 navmesh = Navmesh(NavmeshLoader::LoadMesh(navmeshPath));
-                sceneManager.GetActiveScene()->SetNavmeshPath(navmeshPath);
+                activeScene.SetNavmeshPath(navmeshPath);
             }
 
             SceneSettings& sceneSettings = sceneManager.GetSceneSettings();
@@ -67,21 +71,27 @@ namespace CLX
         ImGuizmo::ViewManipulate(view.GetDataPtr(), 16, cubePos, ImVec2(cubeSize, cubeSize), 0);
     }
 
-    void StartOrEndPlay(const bool startPlaying, Editor& editor, SceneManager& sceneManager)
+    void StartOrEndPlay(const bool startPlaying, Editor& editor, SceneManager& sceneManager, AssetManager& assetManager)
     {
         if (startPlaying)
         {
             sceneManager.BeginPlay();
-            editor.OnSceneBeginPlay(sceneManager.GetActiveScene().Get());
+            auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+            ASSERT(activeSceneOpt.has_value(), "Failed to start play mode! No active scene found.");
+            Scene& activeScene = activeSceneOpt.value().get();
+            editor.OnSceneBeginPlay(activeScene);
         }
         else
         {
-            editor.OnSceneEndPlay(sceneManager.GetActiveScene().Get());
+            auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+            ASSERT(activeSceneOpt.has_value(), "Failed to start play mode! No active scene found.");
+            Scene& activeScene = activeSceneOpt.value().get();
+            editor.OnSceneEndPlay(activeScene);
             sceneManager.EndPlay();
         }
     }
 
-    static void RenderPlayButton(Editor& editor, SceneManager& sceneManager)
+    static void RenderPlayButton(Editor& editor, SceneManager& sceneManager, AssetManager& assetManager)
     {
         ImGuiStyleManager& imguiStyleManager = editor.GetImGuiStyleManager();
         if (ImGui::BeginMainMenuBar())
@@ -112,7 +122,7 @@ namespace CLX
             {
                 const bool startPlaying = !isPlaying;
 
-                StartOrEndPlay(startPlaying, editor, sceneManager);
+                StartOrEndPlay(startPlaying, editor, sceneManager, assetManager);
             }
 
             if (isPlaying)
@@ -128,19 +138,20 @@ namespace CLX
         std::vector<EntityID>& rootEntities, std::set<EntityID>& selectedEntityIDs,
         const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
     {
-        if (auto entityCompositionPath = ObjectTarget<AssetPath_EntityComposition>())
+        if (auto entityCompositionAssetIDOpt = ObjectTarget<EntityCompositionAssetID>())
         {
-            const std::filesystem::path path(entityCompositionPath->Value().View());
-            ASSERT(path.extension() == AssetExtensions::EntityComposition, "Invalid entity composition file extension");
+            EntityCompositionAssetID entityCompositionAssetID = entityCompositionAssetIDOpt.value();
+            ASSERT(entityCompositionAssetID != InvalidAssetID, "Invalid EntityComposition asset ID");
 
             InstantiateEntityCompositionAndSelectRoot(
                 ecsHandle,
-                assetManager.GetEntityComposition(path),
+                entityCompositionAssetID,
                 InvalidEntityID,
                 entityInstantiations,
                 rootEntities,
                 selectedEntityIDs,
                 dataTypeRegistry,
+                assetManager,
                 commandTracker
             );
         }
@@ -209,7 +220,10 @@ namespace CLX
 
 
         SceneManager& sceneManager = blackboard.Get<Key_SceneManager>();
-        Scene& activeScene = sceneManager.GetActiveScene().Get();
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+        ASSERT(activeSceneOpt.has_value(), "Active scene not found");
+        Scene& activeScene = activeSceneOpt->get();
         RenderState& sceneRenderState = activeScene.GetRenderState();
         RenderContext& sceneRenderContext = activeScene.GetRenderContext();
 
@@ -251,7 +265,7 @@ namespace CLX
 
                 if (input.IsKeyPressed(eInputKey::Esc))
                 {
-                    StartOrEndPlay(false, editor, sceneManager);
+                    StartOrEndPlay(false, editor, sceneManager, assetManager);
                 }
             }
 
@@ -302,7 +316,10 @@ namespace CLX
                 if (mHierarchyPopUp.GetSelectedEntityIDs().size() == 1)
                 {
                     const EntityID entityID = *mHierarchyPopUp.GetSelectedEntityIDs().begin();
-                    TeleportCameraToEntity(sceneManager.GetActiveScene()->GetECS(), entityID, mEditorCamera, false);
+
+                    auto activeSceneOpt2 = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+                    ASSERT(activeSceneOpt2.has_value(), "Active scene not found");
+                    TeleportCameraToEntity(activeSceneOpt2->get().GetECS(), entityID, mEditorCamera, false);
                 }
             }
         }
@@ -310,7 +327,7 @@ namespace CLX
         sceneRenderState.SetCamera(mEditorCamera);
 
         ShowComponentReflectionInspector(InvalidDataTypeID, blackboard.Get<Key_DataTypeRegistry>());
-        ShowEntityCompositionInstantiationInspector(blackboard.Get<Key_EntityCompositionInstantiationManager>());
+        ShowEntityCompositionInstantiationInspector(blackboard.Get<Key_EntityCompositionInstantiationManager>(), blackboard.Get<Key_AssetManager>());
     }
 
     RenderState testRenderState;
@@ -357,11 +374,13 @@ namespace CLX
         PROFILER_FUNCTION(profiler::colors::Yellow900);
 
         SceneManager& sceneManager = blackboard.Get<Key_SceneManager>();
-        Scene& activeScene = sceneManager.GetActiveScene().Get();
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+        ASSERT(activeSceneOpt.has_value(), "Failed to render scene window! No active scene found.");
+        Scene& activeScene = activeSceneOpt.value().get();
         Blackboard newBlackboard = blackboard;
         newBlackboard.Insert<Key_CurrentRenderState>(activeScene.GetRenderState());
         EditorCommandTracker& commandTracker = blackboard.Get<Key_CommandTracker>();
-        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
         EditorSceneSettings& editorSceneSettings = blackboard.Get<Key_EditorSceneSettings>();
         const DataTypeRegistry& dataTypeRegistry = blackboard.Get<Key_DataTypeRegistry>();
         EntityCompositionInstantiationManager& compositionInstantiations = blackboard.Get<Key_EntityCompositionInstantiationManager>();
@@ -403,18 +422,20 @@ namespace CLX
             if (mHierarchyPopUp.GetSelectedEntityIDs().size() == 1 && !isPlaying && !showNavmeshEditor)
             {
                 ShowEntityImGuizmo(
-                    activeScene.GetECS(),
-                    *mHierarchyPopUp.GetSelectedEntityIDs().begin(),
-                    editorSceneSettings.transformMode,
-                    editorSceneSettings.transformOperation,
-                    mEditorCamera,
-                    sceneRenderState.GetRenderRect().value(),
-                    editorSceneSettings.useSnap,
-                    editorSceneSettings.snapValue,
-                    mGuizmoID,
-                    isWindowFocused,
-                    mTransformEntityData,
-                    commandTracker
+                    {
+                        .ecs = activeScene.GetECS(),
+                        .entityID = *mHierarchyPopUp.GetSelectedEntityIDs().begin(),
+                        .transformMode = editorSceneSettings.transformMode,
+                        .transformOperation = editorSceneSettings.transformOperation,
+                        .camera = mEditorCamera,
+                        .renderRect = sceneRenderState.GetRenderRect().value(),
+                        .useSnap = editorSceneSettings.useSnap,
+                        .snapValue = editorSceneSettings.snapValue,
+                        .guizmoID = mGuizmoID,
+                        .applyTransformation = isWindowFocused,
+                        .transformEntityData = mTransformEntityData,
+                        .commandTracker = commandTracker
+                    }
                 );
             }
 
@@ -471,12 +492,12 @@ namespace CLX
 
         if (ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_NoScrollbar))
         {
-            RenderPlayButton(blackboard.Get<Key_Editor>(), sceneManager);
+            RenderPlayButton(blackboard.Get<Key_Editor>(), sceneManager, assetManager);
         }
 
         ImGui::End();
 
-        ShowSceneData(sceneManager);
+        ShowSceneData(sceneManager, assetManager);
     }
 
     void SceneWindowPopUp::OnSceneLoaded(Scene& scene)

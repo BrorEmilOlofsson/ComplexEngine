@@ -8,11 +8,12 @@
 #include "Engine/Audio/AudioManager.hpp"
 #include "Engine/ECSEngine/Components/CameraComponent.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 namespace CLX
 {
 
-    void UpdateAudio(ECS& ecs, AudioManager& audioManager)
+    void UpdateAudio(ECS& ecs, AudioManager& audioManager, AssetManager& assetManager)
     {
         Camera camera;
 
@@ -22,7 +23,7 @@ namespace CLX
             }
         );
 
-        ecs.ForEach([&ecs, &camera, &audioManager](EntityID entityID, AudioComponent& audioComponent)
+        ecs.ForEach([&ecs, &camera, &audioManager, &assetManager](EntityID entityID, AudioComponent& audioComponent)
             {
                 audioComponent;
                 Transform entityTransform = GetEntityWorldTransform(ecs, entityID);
@@ -31,7 +32,11 @@ namespace CLX
 
                 if (audioComponent.channelId == InvalidID<AudioChannelID>())
                 {
-                    audioComponent.channelId = audioManager.Play(audioComponent.audioAsset, audioComponent.volume, cameraSpaceTransform.GetPosition());
+                    auto audioOpt = assetManager.GetAsset(audioComponent.audioAsset);
+                    if (audioOpt.has_value())
+                    {
+                        audioComponent.channelId = audioManager.Play(audioOpt.value(), audioComponent.volume, cameraSpaceTransform.GetPosition());
+                    }
                 }
 
                 audioManager.SetChannelPosition(audioComponent.channelId, cameraSpaceTransform.GetPosition());
@@ -42,7 +47,8 @@ namespace CLX
     void AudioSystem::Update(ECS& ecs, const float, const Blackboard& blackboard)
     {
         AudioManager& audioManager = blackboard.Get<Key_AudioManager>();
-        UpdateAudio(ecs, audioManager);
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        UpdateAudio(ecs, audioManager, assetManager);
     }
 
 }

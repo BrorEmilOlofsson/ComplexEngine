@@ -1,4 +1,5 @@
 #pragma once
+#pragma once
 
 #ifdef _WIN32
 
@@ -16,65 +17,67 @@
 #include "Engine/Graphics/ConstantBufferData.hpp"
 #include "Engine/Graphics/RenderState.hpp"
 #include "Engine/Graphics/DX11/DX11RenderContext.hpp"
+#include "Engine/Graphics/Shader/PixelShader.hpp"
+#include "Engine/Graphics/Shader/VertexShader.hpp"
 
 namespace CLX
 {
-	class AssetManager;
-	class DX11RenderTargetManager;
+    class AssetManager;
+    class DX11RenderTargetManager;
 
-	class DX11Renderer final
-	{
-	public:
+    class DX11Renderer final
+    {
+    public:
 
-		DX11Renderer(Microsoft::WRL::ComPtr<ID3D11Device> device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context);
+        DX11Renderer(Microsoft::WRL::ComPtr<ID3D11Device> device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context);
 
-		void Init(AssetManager& assetManager);
+        void Init(AssetManager& assetManager);
 
-		void Render(const RenderState& renderState,
+        void Render(const RenderState& renderState,
             DX11RenderContext& renderContext,
-			AssetManager& assetManager, 
-			PixelShaderAssetHandle pixelShader,
-			VertexShaderAssetHandle vertexShader,
-			DX11ConstantBuffer<ColorBufferData>& colorCB, 
-			DX11ConstantBuffer<TransformBufferData>& transformCB,
-			DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB,
-			DX11ConstantBuffer<BoneBufferData>& boneBuffer,
-			DX11SamplerState& samplerState);
+            AssetManager& assetManager,
+            PixelShader& pixelShader,
+            VertexShader& vertexShader,
+            DX11ConstantBuffer<ColorBufferData>& colorCB,
+            DX11ConstantBuffer<TransformBufferData>& transformCB,
+            DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB,
+            DX11ConstantBuffer<BoneBufferData>& boneBuffer,
+            DX11SamplerState& samplerState);
 
-	private:
+    private:
 
-		void RenderDebugLines(const RenderList& renderList, 
-			AssetManager& assetManager,
-			VertexShaderAssetHandle vertexShader, 
-			DX11ConstantBuffer<ColorBufferData>& colorCB);
+        void RenderDebugLines(const RenderList& renderList,
+            AssetManager& assetManager,
+            VertexShader& vertexShader,
+            DX11ConstantBuffer<ColorBufferData>& colorCB);
 
-		void RenderShadowMap(const RenderState& renderState,
-			DX11RenderContext& renderContext,
-			AssetManager& assetManager,
-			DX11ConstantBuffer<BoneBufferData>& boneBuffer);
+        void RenderShadowMap(const RenderState& renderState,
+            DX11RenderContext& renderContext,
+            AssetManager& assetManager,
+            DX11ConstantBuffer<BoneBufferData>& boneBuffer);
 
 
-	private:
-		
-		DX11LineDrawer mLineDrawer;
-		DX11WireSphereDrawer mWireSphereDrawer;
-		DX11SpriteDrawer mSpriteDrawer;
-		DX11WireBoxDrawer mWireBoundingBoxDrawer;
+    private:
 
-		DX11MeshRenderer mPlaneRenderer;
-		DX11MeshRenderer mPyramidRenderer;
-		DX11MeshRenderer mCylinderRenderer;
-		DX11MeshRenderer mArrowRenderer;
-		DX11MeshRenderer mSphereRenderer;
-		DX11MeshRenderer mBoxRenderer;
-		DX11TextRenderer mTextRenderer;
-		DX11ConstantBuffer<ShadowBufferData> mShadowBuffer;
-		Microsoft::WRL::ComPtr<ID3D11RasterizerState> mDefaultRasterizerState;
-		Microsoft::WRL::ComPtr<ID3D11RasterizerState> mShadowRasterizerState;
+        DX11LineDrawer mLineDrawer;
+        DX11WireSphereDrawer mWireSphereDrawer;
+        DX11SpriteDrawer mSpriteDrawer;
+        DX11WireBoxDrawer mWireBoundingBoxDrawer;
 
-		Microsoft::WRL::ComPtr<ID3D11Device> mDevice;
-		Microsoft::WRL::ComPtr<ID3D11DeviceContext> mDeviceContext;
-	};
+        DX11MeshRenderer mPlaneRenderer;
+        DX11MeshRenderer mPyramidRenderer;
+        DX11MeshRenderer mCylinderRenderer;
+        DX11MeshRenderer mArrowRenderer;
+        DX11MeshRenderer mSphereRenderer;
+        DX11MeshRenderer mBoxRenderer;
+        DX11TextRenderer mTextRenderer;
+        DX11ConstantBuffer<ShadowBufferData> mShadowBuffer;
+        Microsoft::WRL::ComPtr<ID3D11RasterizerState> mDefaultRasterizerState;
+        Microsoft::WRL::ComPtr<ID3D11RasterizerState> mShadowRasterizerState;
+
+        Microsoft::WRL::ComPtr<ID3D11Device> mDevice;
+        Microsoft::WRL::ComPtr<ID3D11DeviceContext> mDeviceContext;
+    };
 }
 
 #endif

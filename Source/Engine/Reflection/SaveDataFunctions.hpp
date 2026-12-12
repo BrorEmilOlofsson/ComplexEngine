@@ -1,12 +1,19 @@
 #pragma once
-#include <External/nlohmann/json.hpp>
 #include <string>
 #include <array>
+#include <vector>
+#include <type_traits>
+#include <utility>
+#include <External/nlohmann/json.hpp>
+#include "Engine/Math/Angle.hpp"
 #include "Engine/Math/Vector2.hpp"
 #include "Engine/Math/Vector3.hpp"
 #include "Engine/Math/Vector4.hpp"
 #include "Engine/Math/UnitVector2.hpp"
 #include "Engine/Math/UnitVector3.hpp"
+#include "Engine/Math/Point2.hpp"
+#include "Engine/Math/Point3.hpp"
+#include "Engine/Math/Transform3.hpp"
 #include "Engine/Utility/Color.hpp"
 #include "Engine/Utility/RGBColor.hpp"
 #include "Engine/Math/Shapes/AABB2.hpp"
@@ -14,10 +21,14 @@
 #include "Engine/Math/Shapes/Cylinder.hpp"
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
-#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
 #include "Engine/Graphics/Light/PointLight.hpp"
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
+#include <concepts>
 #include "Engine/Math/Shapes/Shape.hpp"
+#include "Engine/Utility/Camera.hpp"
+#include "Engine/Asset/AssetID.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 [[nodiscard]] nlohmann::json ToJSON(const bool& value);
 [[nodiscard]] nlohmann::json ToJSON(const char& value);
@@ -173,37 +184,20 @@ namespace CLX
 	[[nodiscard]] nlohmann::json ToJSON(const Camera& camera);
     [[nodiscard]] nlohmann::json ToJSON(const Shape& shape, const Blackboard& blackboard);
 
-	template<IsAssetHandle T>
-    [[nodiscard]] nlohmann::json ToJSON(const T& assetHandle)
-    {
-		nlohmann::json json;
-		std::filesystem::path path;
+	template<typename T>
+	[[nodiscard]] inline nlohmann::json ToJSON(const AssetID<T>& assetID)
+	{
+		nlohmann::json value = assetID.id;
+        return value;
+	}
 
-		if (assetHandle)
-		{
-			path = assetHandle.GetRelativePath();
-		}
-
-		json = path;
-		return json;
-    }
-
-	//[[nodiscard]] nlohmann::json ToJSON(const MeshAssetHandle& meshAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const ModelAssetHandle& modelAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const AnimatedModelAssetHandle& animatedModelAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const PixelShaderAssetHandle& shaderAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const VertexShaderAssetHandle& shaderAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const TextureAssetHandle& textureAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const AnimationAssetHandle& animationAsset);
-	//[[nodiscard]] nlohmann::json ToJSON(const SceneAssetHandle& sceneAsset);
- //   [[nodiscard]] nlohmann::json ToJSON(const EntityCompositionAssetHandle& entityCompositionAsset);
-
-	[[nodiscard]] nlohmann::json CustomToJSON(const std::array<TextureAssetHandle, 3>& textureAssets);
+	[[nodiscard]] nlohmann::json CustomToJSON(const std::array<TextureAssetID, 3>& textureAssets, AssetManager& assetManager);
 
 	template<typename T, size_t N>
-	[[nodiscard]] nlohmann::json ToJSON(const std::array<T, N>& value)
+	[[nodiscard]] nlohmann::json ToJSON(const std::array<T, N>& value, const Blackboard& blackboard)
 	{
-		return CustomToJSON(value);
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        return CustomToJSON(value, assetManager);
 	}
 
 	template<typename T> requires std::is_enum_v<T>

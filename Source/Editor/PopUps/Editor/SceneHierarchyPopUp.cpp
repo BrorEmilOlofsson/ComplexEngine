@@ -5,6 +5,7 @@
 #include "Engine/Scene/SceneManager.hpp"
 #include "Engine/Utility/BlackboardKeys.hpp"
 #include "Engine/ECSEngine/Utility/ECSUtilityFunctions.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 #include "Editor/PopUps/Editor/EntityCompositionPopUp.hpp"
 
 namespace CLX
@@ -13,13 +14,19 @@ namespace CLX
         : PopUp(aName)
     {}
 
-    void ShowSceneActive(SceneManager& sceneManager, const std::string& imGuiTag, const InputState& input)
+    void ShowSceneActive(SceneManager& sceneManager, const std::string& imGuiTag, const InputState& input, AssetManager& assetManager)
     {
         const std::string sceneInputWithTextButton = "Scene" + imGuiTag;
 
+        auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+        ASSERT(activeSceneOpt.has_value(), "Active scene not found");
+
+        auto assetPathOpt = assetManager.GetPathFromID(sceneManager.GetActiveSceneID());
+        ASSERT(assetPathOpt.has_value(), "Asset path not found for active scene");
+        const std::filesystem::path& scenePath = assetPathOpt->GetPath();
         char sceneName[256]{};
         std::memset(sceneName, '\0', sizeof(sceneName));
-        strncpy_s(sceneName, sceneManager.GetActiveScene().GetRelativePath().stem().string().c_str(), sizeof(sceneName));
+        strncpy_s(sceneName, scenePath.stem().string().c_str(), sizeof(sceneName));
         sceneName[sizeof(sceneName) - 1] = '\0';
 
         if (ImGui::InputTextWithHint(sceneInputWithTextButton.c_str(), "Name", sceneName, sizeof(sceneName)))
@@ -103,10 +110,13 @@ namespace CLX
         EditorCommandTracker& commandTracker = blackboard.Get<Key_CommandTracker>();
         SceneManager& sceneManager = blackboard.Get<Key_SceneManager>();
         DataTypeRegistry& dataTypeRegistry = blackboard.Get<Key_DataTypeRegistry>();
-        ECSHandle ecsHandle = sceneManager.GetActiveScene()->GetECSHandle();
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        auto activeSceneOpt = assetManager.GetAsset(sceneManager.GetActiveSceneID());
+        ASSERT(activeSceneOpt.has_value(), "Active scene not found");
+        Scene& activeScene = activeSceneOpt.value().get();
+        ECSHandle ecsHandle = activeScene.GetECSHandle();
         const InputState& input = blackboard.Get<Key_InputState>();
         ECS& ecsBuffer = blackboard.Get<Key_ECSBuffer>();
-        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
         EntityCompositionInstantiationManager& compositionInstantiations = blackboard.Get<Key_EntityCompositionInstantiationManager>();
 
         CheckSelectedEntity(mSelectedEntityIDs, *ecsHandle.Get());
@@ -122,7 +132,7 @@ namespace CLX
                 InvalidEntityID,
                 {},
                 mEntitySearchBuffer,
-                EntityCompositionAssetHandle::Empty(),
+                InvalidID<EntityCompositionAssetID>(),
                 compositionInstantiations,
                 dataTypeRegistry,
                 assetManager

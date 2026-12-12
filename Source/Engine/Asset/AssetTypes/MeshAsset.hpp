@@ -1,7 +1,10 @@
 #pragma once
+#include <string_view>
+#include <stdexcept>
+
 #include "Engine/Asset/Asset.hpp"
 #include "Engine/Asset/AssetHandle.hpp"
-#include <filesystem>
+#include "Engine/Asset/AssetPath.hpp"
 
 #include "Engine/Graphics/Mesh/Mesh.hpp"
 
@@ -19,7 +22,7 @@ namespace CLX
 		SkyBox
 	};
 
-	constexpr std::string_view ToString(const ePrimitiveShape type)
+	[[nodiscard]] constexpr std::string_view ToString(const ePrimitiveShape type)
 	{
 		switch (type)
 		{
@@ -39,23 +42,8 @@ namespace CLX
 		}
 	}
 
-	inline std::filesystem::path GetPathByPrimitiveMeshType(const ePrimitiveShape type)
+	[[nodiscard]] inline AssetPath GetAssetPath(const ePrimitiveShape type)
 	{
-		switch (type)
-		{
-		case ePrimitiveShape::Cube:
-			return "Primitive Cube";
-		case ePrimitiveShape::Pyramid:
-			return "Primitive Pyramid";
-		case ePrimitiveShape::Plane:
-			return "Primitive Plane";
-		case ePrimitiveShape::Sphere:
-			return "Primitive Sphere";
-		case ePrimitiveShape::SkyBox:
-			return "Primitive SkyBox";
-		default:
-			throw std::invalid_argument("Invalid primitive shape type");
-			break;
-		}
+		return AssetPath::FromPath(std::string(ToString(type)) + std::string("Mesh"));
 	}
 }

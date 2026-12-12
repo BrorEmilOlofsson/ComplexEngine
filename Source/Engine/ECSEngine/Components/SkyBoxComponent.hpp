@@ -1,9 +1,6 @@
 #pragma once
 #include "Engine/Math/Transform3.hpp"
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
-#include "Engine/Asset/AssetTypes/MeshAsset.hpp"
-#include "Engine/Asset/AssetTypes/PixelShaderAsset.hpp"
-#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 #include "Engine/Utility/Blackboard.hpp"
 
 namespace CLX
@@ -12,10 +9,10 @@ namespace CLX
 	struct SkyBoxComponent final
 	{
 		Transform transform;
-		MeshAssetHandle mesh;
-		TextureAssetHandle texture;
-		PixelShaderAssetHandle pixelShader;
-		VertexShaderAssetHandle vertexShader;
+		MeshAssetID mesh;
+		TextureAssetID texture;
+		PixelShaderAssetID pixelShader;
+		VertexShaderAssetID vertexShader;
 		bool useSkyBoxFlooring = false;
 		bool useUnityShader = false;
 	};

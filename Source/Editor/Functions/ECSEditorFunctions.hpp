@@ -2,10 +2,11 @@
 #include <string>
 #include <set>
 #include <functional>
+#include <optional>
+#include <any>
 
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Utility/Blackboard.hpp"
-#include "Engine/Asset/AssetTypes/EntityCompositionAsset.hpp"
 #include "Engine/ECSEngine/Utility/ECSUtilityFunctions.hpp"
 #include "Engine/ECS/ECSHandle.hpp"
 #include "Engine/Math/TransformMode.hpp"
@@ -13,6 +14,7 @@
 #include "Editor/Utility/TransformEntityData.hpp"
 #include "Editor/Utility/ComponentBufferData.hpp"
 #include "Engine/Math/Shapes/AABB2.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 
 namespace CLX
 {
@@ -53,7 +55,7 @@ namespace CLX
 
 	void ShowEntityHierarchyWithAddButtons(ECSHandle ecsHandle, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker,
 		const std::string& imGuiTag, std::set<EntityID>& selectedEntityID, EntityID defaultParentID, const std::set<EntityID>& uneditableEntities, 
-		std::string& entitySearchBuffer, EntityCompositionAssetHandle compositionHandle, EntityCompositionInstantiationManager& compositionInstantiations, const class DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager);
+		std::string& entitySearchBuffer, EntityCompositionAssetID compositionHandle, EntityCompositionInstantiationManager& compositionInstantiations, const class DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager);
 	
 	[[nodiscard]] std::optional<EditorAction> ShowEntityName(ECS& ecs, const EntityID selectedEntityID, const InputState& input, bool canChangeName);
 
@@ -64,7 +66,7 @@ namespace CLX
 		ComponentBufferData& componentBufferData;
 		EntityID& copyEntityID;
 		std::any& copiedComponent;
-		EntityCompositionAssetHandle entityCompositionAsset;
+		EntityCompositionAssetID entityCompositionAssetID;
 		EntityCompositionInstantiationManager& entityInstantiations;
         const Blackboard& blackboard;
 	};
@@ -83,34 +85,59 @@ namespace CLX
         uint32_t& selectedComponentPopupIndex;
         std::string& componentSearchString;
         std::any& copiedComponent;
-        EntityCompositionAssetHandle entityCompositionAsset;
+		EntityCompositionAssetID entityCompositionAssetID;
         EntityCompositionInstantiationManager& entityInstantiations;
         const Blackboard& blackboard;
 	};
 
 	[[nodiscard]] std::vector<EditorAction> ShowEntityInspector(const ShowEntityInspectorData& data);
 	// Returns root entity of instantiated entity composition
-	EntityID InstantiateEntityComposition(ECSHandle targetECSHandle, EntityCompositionAssetHandle compositionAsset, EntityCompositionAssetHandle parentComposition, 
-		EntityID parentID, EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry,
+	EntityID InstantiateEntityComposition(ECSHandle targetECSHandle, EntityCompositionAssetID compositionAsset, EntityCompositionAssetID parentComposition,
+		EntityID parentID, EntityCompositionInstantiationManager& entityInstantiations, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager,
 		std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker);
 
-	void InstantiateEntityCompositionAndSelectRoot(EntityCompositionAssetHandle target, EntityCompositionAssetHandle toInstantiate, EntityID parentID,
+	void InstantiateEntityCompositionAndSelectRoot(EntityCompositionAssetID target, EntityCompositionAssetID toInstantiate, EntityID parentID,
 		EntityCompositionInstantiationManager& entityInstantiations, std::vector<EntityID>& rootEntities,
-		std::set<EntityID>& selectedEntityIDs, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
+		std::set<EntityID>& selectedEntityIDs, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, EditorCommandTracker& commandTracker);
 
 
-	void InstantiateEntityCompositionAndSelectRoot(ECSHandle ecsHandle, EntityCompositionAssetHandle toInstantiate, EntityID parentID,
+	void InstantiateEntityCompositionAndSelectRoot(ECSHandle ecsHandle, EntityCompositionAssetID toInstantiate, EntityID parentID,
 		EntityCompositionInstantiationManager& entityInstantiations, std::vector<EntityID>& rootEntities,
-		std::set<EntityID>& selectedEntityIDs, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
+		std::set<EntityID>& selectedEntityIDs, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager, EditorCommandTracker& commandTracker);
 
-	[[nodiscard]] std::optional<Transform> ShowImGuizmo(const Camera& camera, Transform transform, const eTransformMode transformMode, const eTransformOperation transformOperation, const AABB2i renderRect, const int guizmoID, const bool useSnap, const float snapValue);
-	void ShowEntityImGuizmo(ECS& ecs, EntityID selectedEntityID, eTransformMode transformMode, eTransformOperation transformOperation,
-		const Camera& camera, AABB2i renderRect, bool useSnap, float snapValue, int guizmoID, bool applyTransformation,
-		TransformEntityData& transformEntityData, EditorCommandTracker& commandTracker);
+	struct ShowImGuizmoParams final
+	{
+        const Camera& camera;
+        Transform transform;
+        eTransformMode transformMode;
+        eTransformOperation transformOperation;
+        AABB2i renderRect;
+        int guizmoID;
+        bool useSnap;
+        float snapValue;
+	};
+	[[nodiscard]] std::optional<Transform> ShowImGuizmo(const ShowImGuizmoParams& p);
+
+    struct ShowEntityImGuizmoParams final
+    {
+        ECS& ecs;
+        EntityID entityID;
+        eTransformMode transformMode;
+        eTransformOperation transformOperation;
+        const Camera& camera;
+        AABB2i renderRect;
+        bool useSnap;
+        float snapValue;
+        int guizmoID;
+        bool applyTransformation;
+        TransformEntityData& transformEntityData;
+        EditorCommandTracker& commandTracker;
+    };
+	void ShowEntityImGuizmo(const ShowEntityImGuizmoParams& p);
 
 	void TeleportCameraToEntity(const ECS& ecs, EntityID entityID, Camera& camera, bool changeRotation = true, const float offsetDistance = 5.f);
 
 	void ShowComponentReflectionInspector(DataTypeID dataTypeID, const DataTypeRegistry& dataTypeRegistry);
 
-	void ShowEntityCompositionInstantiationInspector(const EntityCompositionInstantiationManager& entityInstantiations);
+	void ShowEntityCompositionInstantiationInspector(const EntityCompositionInstantiationManager& entityInstantiations, AssetManager& assetManager);
 }

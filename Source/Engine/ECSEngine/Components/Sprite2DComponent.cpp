@@ -14,7 +14,7 @@ namespace CLX
 	REGISTER_MEMBER(Sprite2D::mUVAABB);
 	REGISTER_MEMBER(Sprite2D::mScale);
 	REGISTER_MEMBER(Sprite2D::mPivot);
-	REGISTER_MEMBER(Sprite2D::mTexture);
+	REGISTER_MEMBER(Sprite2D::mTextureAssetID);
 	REGISTER_MEMBER(Sprite2D::mColor);
 	REGISTER_MEMBER(Sprite2DComponent::sprite);
 }

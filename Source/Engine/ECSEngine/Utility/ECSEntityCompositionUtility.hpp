@@ -93,24 +93,30 @@ namespace CLX
     }
 
 
-    inline EntityID InstantiateEntityComposition(const EntityCompositionAssetHandle compositionAsset, ECS& targetECS, 
-        const EntityID parentID, const DataTypeRegistry& dataTypeRegistry)
+    inline EntityID InstantiateEntityComposition(const EntityCompositionAssetID compositionAssetID, ECS& targetECS, 
+        const EntityID parentID, const DataTypeRegistry& dataTypeRegistry, AssetManager& assetManager)
     {
         PROFILER_FUNCTION();
-        const EntityComposition& entityComposition = compositionAsset.Get();
+        auto assetOpt = assetManager.GetAsset<EntityComposition>(compositionAssetID);
+        if (assetOpt.has_value() == false)
+        {
+            ASSERT(false, "Entity composition asset not found");
+            return InvalidEntityID;
+        }
+        const EntityComposition& entityComposition = assetOpt.value();
         const EntityIDConverter entityConverter = MergeECS(targetECS, entityComposition.GetECS());
         UpdateEntityIDs(entityComposition.GetECS(), targetECS, entityConverter, dataTypeRegistry);
         const EntityID instantiatedRootEntity = entityConverter.ConvertToTarget(entityComposition.GetRootEntity());
         targetECS.AddComponent(instantiatedRootEntity,
             EntityCompositionInstantiationComponent
             {
-                .asset = compositionAsset,
+                .asset = compositionAssetID,
                 .mappedEntityID = entityComposition.GetRootEntity()
             });
         for (const EntityID entityID : GetEntityDescendants(targetECS, instantiatedRootEntity))
         {
             auto& compositionComponent = targetECS.AddComponent<EntityCompositionInstantiationComponent>(entityID);
-            compositionComponent.asset = compositionAsset;
+            compositionComponent.asset = compositionAssetID;
             compositionComponent.mappedEntityID = entityConverter.ConvertToSource(entityID);
         }
 

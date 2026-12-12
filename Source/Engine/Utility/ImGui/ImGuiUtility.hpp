@@ -4,6 +4,9 @@
 #include "Engine/Utility/Color.hpp"
 #include <optional>
 #include <string>
+#include <string_view>
+#include <type_traits>
+#include <algorithm>
 
 namespace CLX
 {
@@ -45,13 +48,24 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] constexpr std::string GetStringID()
 	{
-		return (std::string("DD_") + typeid(T).name()).substr(0, 32);
+		constexpr std::string_view prefix = "DD_";
+        std::string typeName = typeid(T).name();
+		constexpr size_t maxSize = 32;
+		constexpr size_t restSize = maxSize- prefix.size();
+        std::string added = typeName.substr(std::max(typeName.size(), size_t(restSize)) - restSize, restSize);
+		return std::string(prefix) + added;
 	}
 
-	template<typename T> requires std::is_trivially_copyable_v<T>
+	template<typename T>
+    concept ImGuiPayloadType = requires 
+	{
+		std::is_trivially_copyable_v<T>; 
+	};
+
+	template<ImGuiPayloadType T>
 	[[nodiscard]] std::optional<T> ObjectTarget()
 	{
-		std::optional<T> obj;
+		std::optional<T> obj = std::nullopt;
 		if (ImGui::BeginDragDropTarget())
 		{
 			const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(GetStringID<T>().c_str());
@@ -67,13 +81,24 @@ namespace CLX
 		return obj;
 	}
 
-	template<typename T> requires std::is_trivially_copyable_v<T>
-	void ObjectSource(const T& value, const std::string& name = "Object")
+	template<ImGuiPayloadType T> requires std::is_trivially_copyable_v<T>
+	void ObjectSource(const T& value, const std::string& btnName)
 	{
 		if (ImGui::BeginDragDropSource())
 		{
 			ImGui::SetDragDropPayload(GetStringID<T>().c_str(), &value, sizeof(T));
-			ImGui::Button(name.c_str(), ImVec2(100, 20));
+			ImGui::Button(btnName.c_str(), ImVec2(100, 20));
+			ImGui::EndDragDropSource();
+		}
+	}
+
+	template<ImGuiPayloadType T> requires std::is_trivially_copyable_v<T>
+	void ObjectSource(const T& value, std::invocable auto&& lambda)
+	{
+		if (ImGui::BeginDragDropSource())
+		{
+			ImGui::SetDragDropPayload(GetStringID<T>().c_str(), &value, sizeof(T));
+			lambda();
 			ImGui::EndDragDropSource();
 		}
 	}

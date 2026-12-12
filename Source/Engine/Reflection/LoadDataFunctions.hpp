@@ -11,7 +11,6 @@
 #include "Engine/Math/Shapes/Cylinder.hpp"
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
-#include "Engine/Asset/AssetTypes/AssetTypes.hpp"
 #include "Engine/Graphics/Light/PointLight.hpp"
 #include "Engine/Graphics/Light/DirectionalLight.hpp"
 #include "Engine/Math/Shapes/Shape.hpp"
@@ -169,25 +168,25 @@ namespace CLX
 	void FromJSON(DirectionalLight& directionalLight, const nlohmann::json& json);
 	void FromJSON(Camera& camera, const nlohmann::json& json);
 
-	template<IsAssetHandle T>
-	void FromJSON(T& assetHandle, const nlohmann::json& json, AssetManager& assetManager)
-	{
-		const std::filesystem::path path = json;
+	//template<IsAssetHandle T>
+	//void FromJSON(T& assetHandle, const nlohmann::json& json, AssetManager& assetManager)
+	//{
+	//	const std::filesystem::path path = json;
 
-		if (path.empty())
-		{
-			return;
-		}
+	//	if (path.empty())
+	//	{
+	//		return;
+	//	}
 
-        using AssetType = typename T::AssetType;
-		assetHandle = assetManager.GetAsset<AssetType>(path);
-	}
+ //       using AssetType = typename T::AssetType;
+	//	assetHandle = assetManager.GetAsset<AssetType>(path);
+	//}
 
-	template<IsAssetHandle T>
-	void FromJSON(T& assetHandle, const nlohmann::json& json, const Blackboard& blackboard)
-	{
-		FromJSON(assetHandle, json, blackboard.Get<Key_AssetManager>());
-	}
+	//template<IsAssetHandle T>
+	//void FromJSON(T& assetHandle, const nlohmann::json& json, const Blackboard& blackboard)
+	//{
+	//	FromJSON(assetHandle, json, blackboard.Get<Key_AssetManager>());
+	//}
 
 	//void FromJSON(MeshAssetHandle& meshAsset, const nlohmann::json& json, const Blackboard& blackboard);
 	//void FromJSON(ModelAssetHandle& modelAsset, const nlohmann::json& json, const Blackboard& blackboard);
@@ -199,7 +198,21 @@ namespace CLX
 	//void FromJSON(SceneAssetHandle& sceneAsset, const nlohmann::json& json, const Blackboard& blackboard);
  //   void FromJSON(EntityCompositionAssetHandle& entityCompositionAsset, const nlohmann::json& json, const Blackboard& blackboard);
 
-	void CustomFromJSON(std::array<TextureAssetHandle, 3>& textureAssets, const nlohmann::json& json, const Blackboard& blackboard);
+	template<typename T>
+	void FromJSON(AssetID<T>& id, const nlohmann::json& json, AssetManager& assetManager)
+	{
+		std::filesystem::path path = json.get<std::filesystem::path>();
+		id = assetManager.GetAssetID<T>(AssetPath::FromPath(path));
+	}
+
+	template<typename T>
+	void FromJSON(AssetID<T>& id, const nlohmann::json& json, const Blackboard& blackboard)
+	{
+		AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        FromJSON(id, json, assetManager);
+	}
+
+	void CustomFromJSON(std::array<TextureAssetID, 3>& textureAssets, const nlohmann::json& json, const Blackboard& blackboard);
 
 	template<typename T, size_t N>
 	void FromJSON(std::array<T, N>& value, const nlohmann::json& json, const Blackboard& blackboard)

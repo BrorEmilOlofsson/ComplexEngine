@@ -90,7 +90,7 @@ namespace CLX
         sceneCreateNewButton->SetCallback(SceneFileFunctions::CreateNew(&engine.GetSceneManager(), engine.GetAssetManager()));
         sceneCreateCopyButton->SetCallback(SceneFileFunctions::CreateCopy(&engine.GetSceneManager(), engine.GetAssetManager()));
         sceneReloadButton->SetCallback(SceneFileFunctions::Reload(&engine.GetSceneManager(), engine.GetAssetManager()));
-        sceneSetAsActiveButton->SetCallback(SceneFileFunctions::SetAsActive(&engine.GetSceneManager()));
+        sceneSetAsActiveButton->SetCallback(SceneFileFunctions::SetAsActive(&engine.GetSceneManager(), engine.GetAssetManager()));
 
         settingsCameraButton->AddCallback([&isCameraSettingsPopUpActive]()
             {

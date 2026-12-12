@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <variant>
 #include "Engine/Utility/Visitor.hpp"
-#include "Engine/Utility/File/FileUtility.hpp"
+#include "Engine/Asset/AssetPath.hpp"
 
 namespace CLX
 {

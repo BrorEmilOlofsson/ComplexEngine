@@ -26,16 +26,6 @@ namespace CLX
             return mMesh->GetMeshData();
         }
 
-        [[nodiscard]] const std::filesystem::path& GetName() const
-        {
-            return mMesh->GetName();
-        }
-
-        [[nodiscard]] const std::filesystem::path& GetPath() const
-        {
-            return mMesh->GetPath();
-        }
-
         [[nodiscard]] AABB3f GetBoundingBox() const
         {
             return mMesh->GetBoundingBox();
@@ -83,8 +73,6 @@ namespace CLX
             virtual ~MeshConcept() = default;
 
             virtual const MeshData<Vertex>& GetMeshData() const = 0;
-            virtual const std::filesystem::path& GetName() const = 0;
-            virtual const std::filesystem::path& GetPath() const = 0;
             virtual AABB3f GetBoundingBox() const = 0;
         };
 
@@ -100,16 +88,6 @@ namespace CLX
             const MeshData<Vertex>& GetMeshData() const override
             {
                 return mMesh.GetMeshData();
-            }
-
-            const std::filesystem::path& GetName() const override
-            {
-                return mMesh.GetName();
-            }
-
-            const std::filesystem::path& GetPath() const override
-            {
-                return mMesh.GetPath();
             }
 
             AABB3f GetBoundingBox() const override

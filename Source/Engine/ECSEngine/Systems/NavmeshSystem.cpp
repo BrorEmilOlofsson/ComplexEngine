@@ -7,6 +7,7 @@
 #include "Engine/Graphics/RenderState.hpp"
 #include "Engine/Scene/SceneManager.hpp"
 #include "Engine/Input/InputState.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 #include <format>
 #include "Engine/Utility/BlackboardKeys.hpp"
 
@@ -72,8 +73,13 @@ namespace CLX
 		{
 			const Navmesh& navmesh = *navmeshRef;
 			RenderState& renderState = blackboard.Get<Key_SceneRenderState>();
-			const SceneSettings& sceneSettings = blackboard.Get<Key_SceneManager>().GetSceneSettings();
-			const Ray3f mouseRay = blackboard.Get<Key_SceneManager>().GetActiveScene()->GetMouseRay();
+            SceneManager& sceneManager = blackboard.Get<Key_SceneManager>();
+			const SceneSettings& sceneSettings = sceneManager.GetSceneSettings();
+            AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+            auto activeSceneAssetOpt = assetManager.GetAsset<Scene>(sceneManager.GetActiveSceneID());
+            ASSERT(activeSceneAssetOpt.has_value(), "Active scene asset not found");
+            const Scene& activeScene = activeSceneAssetOpt.value().get();
+			const Ray3f mouseRay = activeScene.GetMouseRay();
 			RenderNavmesh(navmesh, renderState.GetRenderList(), sceneSettings.navmeshRenderSettings);
 		}
 #endif

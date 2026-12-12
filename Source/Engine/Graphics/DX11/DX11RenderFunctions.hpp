@@ -15,7 +15,7 @@ namespace CLX
 	template<std::ranges::range R, typename GetTransformMatrixFunc>
 	void RenderMeshes(ID3D11DeviceContext& context, const R& drawList, MeshData<Vertex>& meshData,
 		DX11ConstantBuffer<TransformBufferData>& transformCB, ID3D11Buffer* vertexBuffer, ID3D11Buffer* indexBuffer,
-		PixelShaderAssetHandle pixelShader, VertexShaderAssetHandle vertexShader, GetTransformMatrixFunc&& getTransformMatrixFunction)
+		PixelShader& pixelShader, VertexShader& vertexShader, GetTransformMatrixFunc&& getTransformMatrixFunction)
 	{
 		if (drawList.empty())
 		{
@@ -24,8 +24,8 @@ namespace CLX
 		UINT stride = sizeof(Vertex);
 		UINT offset = 0;
 
-		pixelShader->Bind();
-		vertexShader->Bind();
+		pixelShader.Bind();
+		vertexShader.Bind();
 
 		context.IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 		context.IASetIndexBuffer(indexBuffer, DXGI_FORMAT_R32_UINT, 0);
@@ -50,7 +50,7 @@ namespace CLX
 	template<std::ranges::range R, typename GetTransformMatrixFunc>
 	void RenderMeshes(ID3D11DeviceContext& context, const R& drawList, const MeshData<Vertex>& meshData,
 		DX11ConstantBuffer<TransformBufferData>& transformCB, DX11ConstantBuffer<ColorBufferData>& colorCB, ID3D11Buffer* vertexBuffer, ID3D11Buffer* indexBuffer,
-		PixelShaderAssetHandle pixelShader, VertexShaderAssetHandle vertexShader, GetTransformMatrixFunc&& getTransformMatrixFunction)
+		PixelShader& pixelShader, VertexShader& vertexShader, GetTransformMatrixFunc&& getTransformMatrixFunction)
 	{
 		if (drawList.empty())
 		{
@@ -59,8 +59,8 @@ namespace CLX
 		UINT stride = sizeof(Vertex);
 		UINT offset = 0;
 
-		pixelShader->Bind();
-		vertexShader->Bind();
+		pixelShader.Bind();
+		vertexShader.Bind();
 
 		context.IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 		context.IASetIndexBuffer(indexBuffer, DXGI_FORMAT_R32_UINT, 0);
@@ -85,7 +85,7 @@ namespace CLX
 	}
 
 	inline void RenderFullScreen(ID3D11DeviceContext& context, ID3D11ShaderResourceView* srv, DX11SamplerState& samplerState,
-		VertexShaderAssetHandle vertexShader, PixelShaderAssetHandle pixelShader)
+		VertexShader& vertexShader, PixelShader& pixelShader)
 	{
 		PROFILER_FUNCTION();
 		context.PSSetShaderResources(0, 1, &srv);
@@ -94,8 +94,8 @@ namespace CLX
 		samplerState.Bind(context);
 
 		// Bind fullscreen shaders
-		pixelShader->Bind();
-		vertexShader->Bind();
+		pixelShader.Bind();
+		vertexShader.Bind();
 
 		// No vertex buffer needed: fullscreen triangle
 		context.IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

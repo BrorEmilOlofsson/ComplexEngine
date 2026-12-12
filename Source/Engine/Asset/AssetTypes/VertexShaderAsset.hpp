@@ -1,7 +1,10 @@
 #pragma once
 #include <filesystem>
+#include <string_view>
+#include <stdexcept>
 #include "Engine/Asset/Asset.hpp"
 #include "Engine/Asset/AssetHandle.hpp"
+#include "Engine/Asset/AssetPath.hpp"
 
 #include "Engine/Graphics/Shader/VertexShader.hpp"
 
@@ -24,17 +27,20 @@ namespace CLX
 		{
 		case eVertexShaderType::Default:
 			return "Default";
-			break;
 		case eVertexShaderType::FullScreen:
 			return "FullScreen";
-			break;
 		default:
 			throw std::invalid_argument("Invalid argument vertex shader type");
 		}
 	}
 
-	inline std::filesystem::path GetPath(const eVertexShaderType type)
+	[[nodiscard]] inline AssetPath GetShaderAssetPath(std::string name)
 	{
-		return std::string("Shaders/") + std::string(ToString(type)) + std::string("VS.cso");
+		return AssetPath::FromPath(std::filesystem::relative(std::filesystem::path("Shaders") / std::filesystem::path(name), SIMPLE_DIR_ASSETS));
+	}
+
+	[[nodiscard]] inline AssetPath GetAssetPath(const eVertexShaderType type)
+	{
+		return GetShaderAssetPath(std::string(ToString(type)) + "VS.cso");
 	}
 }

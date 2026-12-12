@@ -1,8 +1,5 @@
 #pragma once
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
-#include "Engine/Asset/AssetTypes/MeshAsset.hpp"
-#include "Engine/Asset/AssetTypes/PixelShaderAsset.hpp"
-#include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 #include "Engine/Utility/Blackboard.hpp"
 #include <array>
 
@@ -11,10 +8,10 @@ namespace CLX
 
 	struct MeshComponent final
 	{
-		std::array<TextureAssetHandle, 3> textures;
-		MeshAssetHandle mesh;
-		PixelShaderAssetHandle pixelShader;
-		VertexShaderAssetHandle vertexShader;
+		std::array<TextureAssetID, 3> textures;
+		MeshAssetID mesh;
+		PixelShaderAssetID pixelShader;
+		VertexShaderAssetID vertexShader;
 
 		MeshComponent() = default;
 

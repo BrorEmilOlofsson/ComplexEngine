@@ -2,7 +2,7 @@
 #include "Engine/Math/Angle.hpp"
 #include "Engine/Utility/Color.hpp"
 #include "Engine/Math/Shapes/AABB2.hpp"
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 //#include <External/DirectXTK/SpriteBatch.h>
 
 namespace CLX
@@ -19,7 +19,7 @@ namespace CLX
 		void SetUVAABB(const AABB2i& uvAABB) { mUVAABB = uvAABB; }
 		void SetColor(const Color& color) { mColor = color; }
 		void SetPivot(const Vector2f& pivot) { mPivot = pivot; }
-		void SetTexture(TextureAssetHandle textureAsset);
+		void SetTexture(TextureAssetID textureAssetID) { mTextureAssetID = textureAssetID; }
 		void SetRotation(const Radiansf& rotation) { mRotationDegrees = rotation; }
 		//void SetEffect(DirectX::SpriteEffects effect) { mEffect = effect; }
 		void SetLayerDepth(float layerDepth) { mLayerDepth = layerDepth; }
@@ -29,7 +29,7 @@ namespace CLX
 		[[nodiscard]] const AABB2i& GetUVAABB() const { return mUVAABB; }
 		[[nodiscard]] const Color& GetColor() const { return mColor; }
 		[[nodiscard]] const Vector2f& GetPivot() const { return mPivot; }
-		[[nodiscard]] TextureAssetHandle GetTexture() const;
+		[[nodiscard]] TextureAssetID GetTextureAssetID() const { return mTextureAssetID; }
 		[[nodiscard]] const Radiansf& GetRotation() const { return mRotationDegrees; }
 		//[[nodiscard]] DirectX::SpriteEffects GetEffect() const { return mEffect; }
 		[[nodiscard]] float GetLayerDepth() const { return mLayerDepth; }
@@ -41,7 +41,7 @@ namespace CLX
 		AABB2i mUVAABB = AABB2i::FromDefaultAndExtent(Vector2u(512, 512));
 		Color mColor = Colors::White;
 		Vector2f mPivot;
-		TextureAssetHandle mTexture;
+		TextureAssetID mTextureAssetID = InvalidID<TextureAssetID>();
 		Radiansf mRotationDegrees = Radiansf(0.0f);
 		//DirectX::SpriteEffects mEffect = DirectX::SpriteEffects_None;
 		float mLayerDepth = 0.0f;

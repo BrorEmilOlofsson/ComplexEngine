@@ -232,7 +232,7 @@ namespace CLX
 				}
 			}
 
-			meshes.push_back(DX11Mesh(meshData, meshName, path, device, context));
+			meshes.push_back(DX11Mesh(meshData, device, context));
 
 		}
 
@@ -442,12 +442,12 @@ namespace CLX
 		if (hasBones)
 		{
 			std::println("Loading skeleton: {}", path.string());
-			result.model = DX11AnimatedModel(std::move(meshes), Skeleton(bones), std::string(scene->mName.C_Str()), path, device, context);
+			result.model = DX11AnimatedModel(std::move(meshes), Skeleton(bones), device, context);
 		}
 		else
 		{
 			std::println("Loading non-skeleton: {}", path.string());
-			result.model = DX11Model(std::move(meshes), std::string(scene->mName.C_Str()), path, device, context);
+			result.model = DX11Model(std::move(meshes), device, context);
 		}
 
 		return result;
@@ -464,7 +464,6 @@ namespace CLX
 			return std::unexpected(meshData.error());
 		}
 
-		const std::filesystem::path fileName = ConvertFilePathToPrettyName(path);
-		return DX11Mesh(meshData.value(), fileName, path, device, context);
+		return DX11Mesh(meshData.value(), device, context);
 	}
 }

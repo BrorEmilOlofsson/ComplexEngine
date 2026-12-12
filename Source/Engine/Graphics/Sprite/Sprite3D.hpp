@@ -3,7 +3,8 @@
 #include "Engine/Math/Angle.hpp"
 #include "Engine/Utility/Color.hpp"
 #include "Engine/Math/Shapes/AABB2.hpp"
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
+#include "Engine/Asset/AssetID.hpp"
+#include "Engine/Graphics/Texture/Texture.hpp"
 //#include <External/DirectXTK/SpriteBatch.h>
 
 namespace CLX
@@ -22,7 +23,7 @@ namespace CLX
 		AABB2i mUVAABB = AABB2i::FromDefaultAndExtent(Vector2u(512, 512));
 		Color mColor = Colors::White;
 		Vector2f mPivot;
-		TextureAssetHandle mTexture;
+		AssetID<Texture> mTextureAssetID;
 		Radiansf mRotation = Radiansf(0.0f);
 		//DirectX::SpriteEffects mEffect = DirectX::SpriteEffects_None;
 		float mLayerDepth = 0.0f;

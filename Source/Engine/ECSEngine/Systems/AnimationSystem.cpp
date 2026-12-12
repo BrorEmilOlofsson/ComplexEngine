@@ -13,33 +13,38 @@
 namespace CLX
 {
 
-	void UpdateAnimations(ECS& ecs, const float deltaTime)
+	void UpdateAnimations(ECS& ecs, const float deltaTime, AssetManager& assetManager)
 	{
-		ecs.ForEach([deltaTime](AnimatedModelComponent& animationComponent)
+		ecs.ForEach([deltaTime, &assetManager](AnimatedModelComponent& animationComponent)
 			{
-				if (!animationComponent.modelHandle)
+				if (animationComponent.modelHandle == InvalidAssetID)
 				{
 					return;
 				}
 
-				if (!animationComponent.animationPlayer.mAnimationAsset.IsValid())
+				if (animationComponent.animationPlayer.mAnimationAssetID == InvalidAssetID)
 				{
-					animationComponent.animationPlayer.mAnimationAsset = animationComponent.defaultAnimation;
+					animationComponent.animationPlayer.mAnimationAssetID = animationComponent.defaultAnimation;
 				}
 
-				animationComponent.animationPlayer.Update(deltaTime, animationComponent.modelHandle->GetSkeleton().GetBones());
+                auto modelAssetOpt = assetManager.GetAsset(animationComponent.modelHandle);
+				ASSERT(modelAssetOpt.has_value(), "Failed to get model asset");
+                AnimatedModel& animatedModel = modelAssetOpt->get();
+				animationComponent.animationPlayer.Update(deltaTime, animatedModel.GetSkeleton().GetBones(), assetManager);
 			});
 	}
 
-	void AnimationSystem::Update(ECS& ecs, const float deltaTime, const Blackboard&)
+	void AnimationSystem::Update(ECS& ecs, const float deltaTime, const Blackboard& blackboard)
 	{
-        UpdateAnimations(ecs, deltaTime);
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+        UpdateAnimations(ecs, deltaTime, assetManager);
 	}
 
 	void AnimationSystem::EditorUpdate(ECS& ecs, const Blackboard& blackboard)
 	{
 		const float deltaTime = blackboard.Get<Key_DeltaTime>();
-		UpdateAnimations(ecs, deltaTime);
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
+		UpdateAnimations(ecs, deltaTime, assetManager);
 	}
 
 	void AnimationSystem::Render(const ECS&, const Blackboard& blackboard)

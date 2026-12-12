@@ -173,201 +173,201 @@ namespace CLX
             });
     }
 
-    static void FromJSON(MeshAssetHandle& mesh, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        const std::filesystem::path filePath = json;
+    //static void FromJSON(MeshAssetID& mesh, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    const std::filesystem::path filePath = json;
 
-        if (filePath.empty())
-        {
-            return;
-        }
-        const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
+    //    if (filePath.empty())
+    //    {
+    //        return;
+    //    }
+    //    const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
 
-        if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
-        {
-            mesh = assetManager.GetMesh(absolutePath);
-            if (!mesh)
-            {
-                Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
-            }
-        }
-        else
-        {
-            const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
-            Console::Print(text, ConsoleTextColor::Red);
-        }
-    }
+    //    if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
+    //    {
+    //        mesh = assetManager.GetAssetID<Mesh>(absolutePath);
+    //        if (mesh == InvalidAssetID)
+    //        {
+    //            Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
+    //        }
+    //    }
+    //    else
+    //    {
+    //        const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
+    //        Console::Print(text, ConsoleTextColor::Red);
+    //    }
+    //}
 
-    void FromJSON(MeshAssetHandle& mesh, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(mesh, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(MeshAssetID& mesh, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(mesh, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(ModelAssetHandle& modelAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        const std::filesystem::path filePath = json;
+    //static void FromJSON(ModelAssetID& modelAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    const std::filesystem::path filePath = json;
 
-        if (filePath.empty())
-        {
-            return;
-        }
-        const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
+    //    if (filePath.empty())
+    //    {
+    //        return;
+    //    }
+    //    const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
 
-        if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
-        {
-            modelAsset = assetManager.GetModel(absolutePath);
-            if (!modelAsset)
-            {
-                Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
-            }
-        }
-        else
-        {
-            const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
-            Console::Print(text, ConsoleTextColor::Red);
-        }
-    }
+    //    if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
+    //    {
+    //        modelAsset = assetManager.GetAssetID<Model>(absolutePath);
+    //        if (modelAsset == InvalidAssetID)
+    //        {
+    //            Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
+    //        }
+    //    }
+    //    else
+    //    {
+    //        const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
+    //        Console::Print(text, ConsoleTextColor::Red);
+    //    }
+    //}
 
-    void FromJSON(ModelAssetHandle& modelAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(modelAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(ModelAssetID& modelAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(modelAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(AnimatedModelAssetHandle& animatedModelAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        const std::filesystem::path filePath = json;
+    //static void FromJSON(AnimatedModelAssetID& animatedModelAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    const std::filesystem::path filePath = json;
 
-        if (filePath.empty())
-        {
-            return;
-        }
-        const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
+    //    if (filePath.empty())
+    //    {
+    //        return;
+    //    }
+    //    const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / filePath);
 
-        if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
-        {
-            animatedModelAsset = assetManager.GetAnimatedModel(absolutePath);
-            if (!animatedModelAsset)
-            {
-                Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
-            }
-        }
-        else
-        {
-            const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
-            Console::Print(text, ConsoleTextColor::Red);
-        }
-    }
+    //    if (std::filesystem::exists(absolutePath) || absolutePath.string().find("Primitive") != std::string::npos)
+    //    {
+    //        animatedModelAsset = assetManager.GetAssetID<AnimatedModel>(absolutePath);
+    //        if (animatedModelAsset == InvalidAssetID)
+    //        {
+    //            Console::Print("Mesh Error: Could not find mesh: " + absolutePath.string(), ConsoleTextColor::Red);
+    //        }
+    //    }
+    //    else
+    //    {
+    //        const std::string text = "Mesh Error: Could not find file at " + absolutePath.string() + ". Primitive Mesh has replaced.";
+    //        Console::Print(text, ConsoleTextColor::Red);
+    //    }
+    //}
 
-    void FromJSON(AnimatedModelAssetHandle& modelAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(modelAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(AnimatedModelAssetID& modelAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(modelAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(TextureAssetHandle& texture, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        const std::filesystem::path filePath = json;
+    //static void FromJSON(TextureAssetID& texture, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    const std::filesystem::path filePath = json;
 
-        if (filePath.empty())
-        {
-            return;
-        }
+    //    if (filePath.empty())
+    //    {
+    //        return;
+    //    }
 
-        const std::filesystem::path absolutePath = std::filesystem::absolute(GetAbsoluteAssetPath() / filePath);
-        if (std::filesystem::exists(absolutePath))
-        {
-            texture = assetManager.GetTexture(absolutePath);
-            if (!texture)
-            {
-                Console::Print("Texture Error: Could not find texture: " + absolutePath.string(), ConsoleTextColor::Red);
-            }
-        }
-        else
-        {
-            texture = assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Albedo));
-            const std::string text = "Texture Error: Could not find file at " + absolutePath.string() + ". Default Texture has replaced.";
-            Console::Print(text, ConsoleTextColor::Red);
-        }
-    }
+    //    const std::filesystem::path absolutePath = std::filesystem::absolute(GetAbsoluteAssetPath() / filePath);
+    //    if (std::filesystem::exists(absolutePath))
+    //    {
+    //        texture = assetManager.GetAssetID<Texture>(absolutePath);
+    //        if (texture == InvalidAssetID)
+    //        {
+    //            Console::Print("Texture Error: Could not find texture: " + absolutePath.string(), ConsoleTextColor::Red);
+    //        }
+    //    }
+    //    else
+    //    {
+    //        texture = assetManager.GetAssetID<Texture>(GetPathByTextureType(eTextureType::Default_Albedo));
+    //        const std::string text = "Texture Error: Could not find file at " + absolutePath.string() + ". Default Texture has replaced.";
+    //        Console::Print(text, ConsoleTextColor::Red);
+    //    }
+    //}
 
-    void FromJSON(TextureAssetHandle& textureAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(textureAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(TextureAssetID& textureAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(textureAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(AnimationAssetHandle& animationAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        const std::string animationRelativeFilePath = json;
+    //static void FromJSON(AnimationAssetID& animationAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    const std::string animationRelativeFilePath = json;
 
-        if (animationRelativeFilePath.empty())
-        {
-            return;
-        }
+    //    if (animationRelativeFilePath.empty())
+    //    {
+    //        return;
+    //    }
 
-        animationAsset = assetManager.GetAnimation(animationRelativeFilePath);
-    }
+    //    animationAsset = assetManager.GetAssetID<Animation>(animationRelativeFilePath);
+    //}
 
-    void FromJSON(AnimationAssetHandle& animationAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        return FromJSON(animationAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(AnimationAssetID& animationAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    return FromJSON(animationAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(PixelShaderAssetHandle& shaderAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        std::filesystem::path pixelShaderPath = std::filesystem::path(std::string(json["PixelShader"]));
+    //static void FromJSON(PixelShaderAssetID& shaderAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    std::filesystem::path pixelShaderPath = std::filesystem::path(std::string(json["PixelShader"]));
 
-        if (!pixelShaderPath.empty())
-        {
-            shaderAsset = assetManager.GetPixelShader(pixelShaderPath);
-        }
-    }
+    //    if (!pixelShaderPath.empty())
+    //    {
+    //        shaderAsset = assetManager.GetAssetID<PixelShader>(pixelShaderPath);
+    //    }
+    //}
 
-    void FromJSON(PixelShaderAssetHandle& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(shaderAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(PixelShaderAssetID& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(shaderAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(VertexShaderAssetHandle& shaderAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        std::filesystem::path vertexShaderPath = std::filesystem::path(std::string(json["VertexShader"]));
+    //static void FromJSON(VertexShaderAssetID& shaderAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    std::filesystem::path vertexShaderPath = std::filesystem::path(std::string(json["VertexShader"]));
 
-        if (!vertexShaderPath.empty())
-        {
-            shaderAsset = assetManager.GetVertexShader(vertexShaderPath);
-        }
-    }
+    //    if (!vertexShaderPath.empty())
+    //    {
+    //        shaderAsset = assetManager.GetAssetID<VertexShader>(vertexShaderPath);
+    //    }
+    //}
 
-    void FromJSON(VertexShaderAssetHandle& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(shaderAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(VertexShaderAssetID& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(shaderAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(SceneAssetHandle& sceneAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        std::filesystem::path scenePath = std::filesystem::path(std::string(json["ScenePath"]));
-        if (!scenePath.empty())
-        {
-            sceneAsset = assetManager.GetScene(scenePath);
-        }
-    }
+    //static void FromJSON(SceneAssetID& sceneAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    std::filesystem::path scenePath = std::filesystem::path(std::string(json["ScenePath"]));
+    //    if (!scenePath.empty())
+    //    {
+    //        sceneAsset = assetManager.GetAssetID<Scene>(scenePath);
+    //    }
+    //}
 
-    void FromJSON(SceneAssetHandle& sceneAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(sceneAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(SceneAssetID& sceneAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(sceneAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
-    static void FromJSON(EntityCompositionAssetHandle& entityCompositionAsset, const nlohmann::json& json, AssetManager& assetManager)
-    {
-        std::filesystem::path entityCompositionPath = std::filesystem::path(std::string(json["EntityCompositionPath"]));
-        if (!entityCompositionPath.empty())
-        {
-            entityCompositionAsset = assetManager.GetEntityComposition(entityCompositionPath);
-        }
-    }
+    //static void FromJSON(EntityCompositionAssetID& entityCompositionAsset, const nlohmann::json& json, AssetManager& assetManager)
+    //{
+    //    std::filesystem::path entityCompositionPath = std::filesystem::path(std::string(json["EntityCompositionPath"]));
+    //    if (!entityCompositionPath.empty())
+    //    {
+    //        entityCompositionAsset = assetManager.GetAssetID<EntityComposition>(entityCompositionPath);
+    //    }
+    //}
 
-    void FromJSON(EntityCompositionAssetHandle& entityCompositionAsset, const nlohmann::json& json, const Blackboard& blackboard)
-    {
-        FromJSON(entityCompositionAsset, json, blackboard.Get<Key_AssetManager>());
-    }
+    //void FromJSON(EntityCompositionAssetID& entityCompositionAsset, const nlohmann::json& json, const Blackboard& blackboard)
+    //{
+    //    FromJSON(entityCompositionAsset, json, blackboard.Get<Key_AssetManager>());
+    //}
 
     constexpr std::string_view GetNameBySlot(const std::size_t slot)
     {
@@ -384,7 +384,7 @@ namespace CLX
         }
     }
 
-    static void CustomFromJSON(std::array<TextureAssetHandle, 3>& textureAssets, const nlohmann::json& json, AssetManager& assetManager)
+    static void CustomFromJSON(std::array<TextureAssetID, 3>& textureAssets, const nlohmann::json& json, AssetManager& assetManager)
     {
 
         auto load = [&textureAssets, &assetManager](const std::filesystem::path& texturePath, const std::size_t index) -> std::tuple<bool, std::filesystem::path>
@@ -392,12 +392,12 @@ namespace CLX
                 const std::filesystem::path absolutePath = std::filesystem::absolute(SIMPLE_DIR_ASSETS / texturePath);
                 if (!absolutePath.empty() && std::filesystem::exists(absolutePath))
                 {
-                    const TextureAssetHandle handle = assetManager.GetTexture(absolutePath);
-                    if (!handle)
+                    const TextureAssetID textureAssetID = assetManager.GetAssetID<Texture>(AssetPath::FromPath(absolutePath));
+                    if (textureAssetID == InvalidAssetID)
                     {
                         return { false, absolutePath };
                     }
-                    textureAssets[index] = handle;
+                    textureAssets[index] = textureAssetID;
                     return { true, "" };
                 }
 
@@ -406,18 +406,21 @@ namespace CLX
 
         for (std::size_t i = 0; i < textureAssets.size(); ++i)
         {
-            auto [isValidFile, loadFailureText] = load(json[GetNameBySlot(i)], i);
+            const std::filesystem::path path = json[GetNameBySlot(i)];
+            auto [isValidFile, loadFailureText] = load(path, i);
 
             if (!isValidFile)
             {
-                textureAssets[i] = assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Albedo));
+                auto textureAssetID = assetManager.GetAssetID<Texture>(GetAssetPath(eTextureType::Default_Albedo));
+                ASSERT(textureAssetID != InvalidAssetID, "Default texture asset not found in asset manager");
+                textureAssets[i] = textureAssetID;
                 const std::string text = "Texture Error: Could not find file at " + loadFailureText.string() + ". Default Texture has replaced.";
                 Console::Print(text, ConsoleTextColor::Red);
             }
         }
     }
 
-    void CustomFromJSON(std::array<TextureAssetHandle, 3>& textureAssets, const nlohmann::json& json, const Blackboard& blackboard)
+    void CustomFromJSON(std::array<TextureAssetID, 3>& textureAssets, const nlohmann::json& json, const Blackboard& blackboard)
     {
         CustomFromJSON(textureAssets, json, blackboard.Get<Key_AssetManager>());
     }

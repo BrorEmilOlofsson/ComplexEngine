@@ -61,25 +61,29 @@ namespace CLX
         RenderMesh(context, mesh.GetVertexBuffer(), mesh.GetIndexBuffer(), mesh.GetMeshData());
     }
 
-    static void RenderModel(const ModelInstance& modelInstance, DX11ConstantBuffer<TransformBufferData>& transformCB, DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, ID3D11DeviceContext& context)
+    static void RenderModel(const ModelInstance& modelInstance, DX11ConstantBuffer<TransformBufferData>& transformCB, DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
-        if (!modelInstance.mesh)
+        if (modelInstance.mesh != InvalidAssetID)
         {
 
-            if (!modelInstance.model)
+            if (modelInstance.model == InvalidAssetID)
             {
                 return;
             }
 
-            if (modelInstance.albedoTexture)
+            if (modelInstance.albedoTexture != InvalidAssetID)
             {
-                modelInstance.albedoTexture->Bind();
+                auto albedoTextureOpt = assetManager.GetAsset(modelInstance.albedoTexture);
+                ASSERT(albedoTextureOpt.has_value(), "Albedo texture not found");
+                albedoTextureOpt.value().get().Bind();
             }
 
             transformCB.UpdateAndBind(TransformBufferData{ modelInstance.transform.GetMatrix() }, context);
             objectIDCB.UpdateAndBind(ObjectIDBufferData{ modelInstance.objectID }, context);
 
-            DX11Model* dx11Model = modelInstance.model->Get<DX11Model>();
+            auto modelOpt = assetManager.GetAsset(modelInstance.model);
+            ASSERT(modelOpt.has_value(), "Model not found");
+            DX11Model* dx11Model = modelOpt.value().get().Get<DX11Model>();
             ASSERT(dx11Model != nullptr, "ModelInstance has a model that is not a DX11Model");
             for (DX11Mesh& mesh : dx11Model->GetMeshes())
             {
@@ -88,39 +92,51 @@ namespace CLX
 
             return;
         }
-        if (modelInstance.albedoTexture)
+        if (modelInstance.albedoTexture != InvalidAssetID)
         {
-            modelInstance.albedoTexture->Bind();
+            auto albedoTextureOpt = assetManager.GetAsset(modelInstance.albedoTexture);
+            ASSERT(albedoTextureOpt.has_value(), "Albedo texture not found");
+            albedoTextureOpt->get().Bind();
         }
 
-        transformCB.UpdateAndBind(TransformBufferData{ modelInstance.transform.GetMatrix() }, context);
-        objectIDCB.UpdateAndBind(ObjectIDBufferData{ modelInstance.objectID }, context);
-        DX11Mesh* mesh = modelInstance.mesh->Get<DX11Mesh>();
-        ASSERT(mesh != nullptr, "ModelInstance has a mesh that is not a DX11Mesh");
-        RenderMesh(context, mesh->GetVertexBuffer(), mesh->GetIndexBuffer(), mesh->GetMeshData());
+
+        if (modelInstance.mesh != InvalidAssetID)
+        {
+            transformCB.UpdateAndBind(TransformBufferData{ modelInstance.transform.GetMatrix() }, context);
+            objectIDCB.UpdateAndBind(ObjectIDBufferData{ modelInstance.objectID }, context);
+
+            auto meshOpt = assetManager.GetAsset(modelInstance.mesh);
+            ASSERT(meshOpt.has_value(), "Mesh not found");
+            DX11Mesh* mesh = meshOpt->get().Get<DX11Mesh>();
+            ASSERT(mesh != nullptr, "ModelInstance has a mesh that is not a DX11Mesh");
+            RenderMesh(context, mesh->GetVertexBuffer(), mesh->GetIndexBuffer(), mesh->GetMeshData());
+        }
     }
 
-    static void RenderModels(std::span<const ModelInstance> modelInstances, DX11ConstantBuffer<TransformBufferData>& transformCB, DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, ID3D11DeviceContext& context)
+    static void RenderModels(std::span<const ModelInstance> modelInstances, DX11ConstantBuffer<TransformBufferData>& transformCB,
+        DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
         for (auto& modelInstance : modelInstances)
         {
-            RenderModel(modelInstance, transformCB, objectIDCB, context);
+            RenderModel(modelInstance, transformCB, objectIDCB, context, assetManager);
         }
     }
 
-    static void RenderAnimatedModels(std::span<const AnimatedModelInstance> modelInstances, DX11ConstantBuffer<TransformBufferData>& transformCB, DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, DX11ConstantBuffer<BoneBufferData>& boneCB, ID3D11DeviceContext& context)
+    static void RenderAnimatedModels(std::span<const AnimatedModelInstance> modelInstances, DX11ConstantBuffer<TransformBufferData>& transformCB,
+        DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB, DX11ConstantBuffer<BoneBufferData>& boneCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
         for (auto& modelInstance : modelInstances)
         {
-
-            if (!modelInstance.animatedModel)
+            if (modelInstance.animatedModel == InvalidAssetID)
             {
                 continue;
             }
 
-            if (modelInstance.albedoTexture)
+            if (modelInstance.albedoTexture != InvalidAssetID)
             {
-                modelInstance.albedoTexture->Bind();
+                auto albedoTextureOpt = assetManager.GetAsset(modelInstance.albedoTexture);
+                ASSERT(albedoTextureOpt.has_value(), "Albedo texture not found");
+                albedoTextureOpt->get().Bind();
             }
 
             transformCB.UpdateAndBind(TransformBufferData{ modelInstance.transform.GetMatrix() }, context);
@@ -133,7 +149,10 @@ namespace CLX
 
             boneCB.UpdateAndBind(BoneBufferData{ modelInstance.boneMatrices }, context);
 
-            DX11AnimatedModel* dx11AnimatedModel = modelInstance.animatedModel->Get<DX11AnimatedModel>();
+            auto animatedModelOpt = assetManager.GetAsset(modelInstance.animatedModel);
+            ASSERT(animatedModelOpt.has_value(), "Animated model not found");
+            AnimatedModel& animatedModel = animatedModelOpt->get();
+            DX11AnimatedModel* dx11AnimatedModel = animatedModel.Get<DX11AnimatedModel>();
             for (DX11Mesh& mesh : dx11AnimatedModel->GetMeshes())
             {
                 RenderMesh(context, mesh);
@@ -141,47 +160,49 @@ namespace CLX
         }
     }
 
-    static void RenderModelToShadowMap(const ModelInstance& modelInstance, const Matrix4x4f& lightViewProjection, DX11ConstantBuffer<ShadowBufferData>& shadowCB, ID3D11DeviceContext& context)
+    static void RenderModelToShadowMap(const ModelInstance& modelInstance, const Matrix4x4f& lightViewProjection,
+        DX11ConstantBuffer<ShadowBufferData>& shadowCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
-        if (!modelInstance.mesh)
+        if (modelInstance.mesh != InvalidAssetID)
         {
-            if (!modelInstance.model)
-            {
-                return;
-            }
-
             shadowCB.UpdateAndBind(ShadowBufferData{ modelInstance.transform.GetMatrix(), lightViewProjection }, context);
 
-            DX11Model* dx11Model = modelInstance.model->Get<DX11Model>();
+            auto meshOpt = assetManager.GetAsset(modelInstance.mesh);
+            ASSERT(meshOpt.has_value(), "Mesh not found");
+            DX11Mesh* mesh = meshOpt->get().Get<DX11Mesh>();
+            ASSERT(mesh != nullptr, "ModelInstance has a mesh that is not a DX11Mesh");
+            RenderMesh(context, mesh->GetVertexBuffer(), mesh->GetIndexBuffer(), mesh->GetMeshData());
+        }
+        else if (modelInstance.model != InvalidAssetID)
+        {
+            shadowCB.UpdateAndBind(ShadowBufferData{ modelInstance.transform.GetMatrix(), lightViewProjection }, context);
+
+            auto modelOpt = assetManager.GetAsset(modelInstance.model);
+            ASSERT(modelOpt.has_value(), "Model not found");
+            DX11Model* dx11Model = modelOpt->get().Get<DX11Model>();
             ASSERT(dx11Model != nullptr, "ModelInstance has a model that is not a DX11Model");
             for (DX11Mesh& mesh : dx11Model->GetMeshes())
             {
                 RenderMesh(context, mesh);
             }
-
-            return;
         }
-
-        shadowCB.UpdateAndBind(ShadowBufferData{ modelInstance.transform.GetMatrix(), lightViewProjection }, context);
-
-        DX11Mesh* mesh = modelInstance.mesh->Get<DX11Mesh>();
-        ASSERT(mesh != nullptr, "ModelInstance has a mesh that is not a DX11Mesh");
-        RenderMesh(context, mesh->GetVertexBuffer(), mesh->GetIndexBuffer(), mesh->GetMeshData());
     }
 
-    static void RenderModelsToShadowMap(std::span<const ModelInstance> modelInstances, const Matrix4x4f& lightViewProjection, DX11ConstantBuffer<ShadowBufferData>& shadowCB, ID3D11DeviceContext& context)
+    static void RenderModelsToShadowMap(std::span<const ModelInstance> modelInstances, const Matrix4x4f& lightViewProjection, DX11ConstantBuffer<ShadowBufferData>& shadowCB,
+        ID3D11DeviceContext& context, AssetManager& assetManager)
     {
         for (const ModelInstance& modelInstance : modelInstances)
         {
-            RenderModelToShadowMap(modelInstance, lightViewProjection, shadowCB, context);
+            RenderModelToShadowMap(modelInstance, lightViewProjection, shadowCB, context, assetManager);
         }
     }
 
-    static void RenderAnimatedModelsToShadowMap(std::span<const AnimatedModelInstance> modelInstances, const Matrix4x4f& lightViewProjection, DX11ConstantBuffer<ShadowBufferData>& shadowCB, DX11ConstantBuffer<BoneBufferData>& boneCB, ID3D11DeviceContext& context)
+    static void RenderAnimatedModelsToShadowMap(std::span<const AnimatedModelInstance> modelInstances, const Matrix4x4f& lightViewProjection,
+        DX11ConstantBuffer<ShadowBufferData>& shadowCB, DX11ConstantBuffer<BoneBufferData>& boneCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
         for (const AnimatedModelInstance& modelInstance : modelInstances)
         {
-            if (!modelInstance.animatedModel)
+            if (modelInstance.animatedModel == InvalidAssetID)
             {
                 continue;
             }
@@ -189,7 +210,11 @@ namespace CLX
             shadowCB.UpdateAndBind(ShadowBufferData{ modelInstance.transform.GetMatrix(), lightViewProjection }, context);
             boneCB.UpdateAndBind(BoneBufferData{ modelInstance.boneMatrices }, context);
 
-            DX11AnimatedModel* dx11AnimatedModel = modelInstance.animatedModel->Get<DX11AnimatedModel>();
+            auto  animatedModelOpt = assetManager.GetAsset(modelInstance.animatedModel);
+            ASSERT(animatedModelOpt.has_value(), "Animated model not found");
+            AnimatedModel& animatedModel = animatedModelOpt->get();
+            DX11AnimatedModel* dx11AnimatedModel = animatedModel.Get<DX11AnimatedModel>();
+            ASSERT(dx11AnimatedModel != nullptr, "AnimatedModelInstance has a model that is not a DX11AnimatedModel");
             for (DX11Mesh& mesh : dx11AnimatedModel->GetMeshes())
             {
                 RenderMesh(context, mesh);
@@ -211,34 +236,42 @@ namespace CLX
         return lightView * lightProjection;
     }
 
-    static void RenderSkyBox(const std::optional<SkyBox>& skyBoxOpt, DX11ConstantBuffer<TransformBufferData>& transformCB, ID3D11DeviceContext& context)
+    static void RenderSkyBox(const std::optional<SkyBox>& skyBoxOpt, DX11ConstantBuffer<TransformBufferData>& transformCB, ID3D11DeviceContext& context, AssetManager& assetManager)
     {
         if (!skyBoxOpt)
         {
             return;
         }
         const SkyBox& skyBox = *skyBoxOpt;
-        if (!skyBox.pixelShader)
+        if (skyBox.pixelShader == InvalidAssetID)
         {
             return;
         }
-        if (!skyBox.vertexShader)
+        if (skyBox.vertexShader == InvalidAssetID)
         {
             return;
         }
-        if (!skyBox.texture)
+        if (skyBox.texture == InvalidAssetID)
         {
             return;
         }
-        if (!skyBox.mesh)
+        if (skyBox.mesh == InvalidAssetID)
         {
             return;
         }
-        BindVertexShader(context, skyBox.vertexShader->GetUnsafe<DX11VertexShader>());
-        BindPixelShader(context, skyBox.pixelShader->GetUnsafe<DX11PixelShader>());
-        BindTexture(context, skyBox.texture->GetUnsafe<DX11Texture>(), TextureSlots::CubeMap);
+        auto pixelShaderOpt = assetManager.GetAsset(skyBox.pixelShader);
+        ASSERT(pixelShaderOpt.has_value(), "SkyBox pixel shader not found");
+        auto vertexShaderOpt = assetManager.GetAsset(skyBox.vertexShader);
+        ASSERT(vertexShaderOpt.has_value(), "SkyBox vertex shader not found");
+        BindVertexShader(context, vertexShaderOpt->get().GetUnsafe<DX11VertexShader>());
+        BindPixelShader(context, pixelShaderOpt->get().GetUnsafe<DX11PixelShader>());
+        auto textureOpt = assetManager.GetAsset(skyBox.texture);
+        ASSERT(textureOpt.has_value(), "SkyBox texture not found");
+        BindTexture(context, textureOpt->get().GetUnsafe<DX11Texture>(), TextureSlots::CubeMap);
         transformCB.UpdateAndBind(TransformBufferData{ skyBox.transform.GetMatrix() }, context);
-        DX11Mesh& mesh = skyBox.mesh->GetUnsafe<DX11Mesh>();
+        auto meshOpt = assetManager.GetAsset(skyBox.mesh);
+        ASSERT(meshOpt.has_value(), "SkyBox mesh not found");
+        DX11Mesh& mesh = meshOpt->get().GetUnsafe<DX11Mesh>();
         RenderMesh(context, mesh);
     }
 
@@ -249,9 +282,10 @@ namespace CLX
 
     void DX11Renderer::Init(AssetManager& assetManager)
     {
+        TextureAssetID defaultAlbedoTextureID = assetManager.GetAssetID<Texture>(GetAssetPath(eTextureType::Default_Albedo));
         mLineDrawer.Init(*mDevice.Get(), assetManager);
         mWireSphereDrawer.Init(*mDevice.Get(), assetManager);
-        mSpriteDrawer.Init(*mDevice.Get(), *mDeviceContext.Get(), assetManager.GetTexture(GetPathByTextureType(eTextureType::Default_Albedo)));
+        mSpriteDrawer.Init(*mDevice.Get(), *mDeviceContext.Get(), defaultAlbedoTextureID);
         mPlaneRenderer.Init(*mDevice.Get(), ShapeCreator3000::CreatePlane());
         mPyramidRenderer.Init(*mDevice.Get(), ShapeCreator3000::CreatePyramidNew());
         mArrowRenderer.Init(*mDevice.Get(), ShapeCreator3000::CreateArrow());
@@ -271,16 +305,16 @@ namespace CLX
         mTextRenderer.Init(mDeviceContext.Get(), mDevice.Get(), ToWString(Directory::Assets) + std::wstring(L"Fonts/arial.spritefont"));
     }
 
-    static std::filesystem::path GetShaderPath(std::string_view name)
+    static AssetPath GetShaderPath(std::string_view name)
     {
-        return std::filesystem::path(SIMPLE_DIR_SHADERS) / (std::string(name) + ".cso");
+        return AssetPath::FromPath(std::filesystem::relative(std::filesystem::path(SIMPLE_DIR_SHADERS) / (std::string(name) + ".cso"), SIMPLE_DIR_ASSETS));
     }
 
     void DX11Renderer::Render(const RenderState& renderState,
         DX11RenderContext& renderContext,
         AssetManager& assetManager,
-        PixelShaderAssetHandle,
-        VertexShaderAssetHandle vertexShader,
+        PixelShader&,
+        VertexShader& vertexShader,
         DX11ConstantBuffer<ColorBufferData>& colorCB,
         DX11ConstantBuffer<TransformBufferData>& transformCB,
         DX11ConstantBuffer<ObjectIDBufferData>& objectIDCB,
@@ -315,13 +349,19 @@ namespace CLX
 
         mDeviceContext->OMSetDepthStencilState(depthStencilState.Get(), 0);
 
-        assetManager.GetPixelShader(GetShaderPath("GBufferPS"))->Bind();
-        assetManager.GetVertexShader(GetPath(eVertexShaderType::Default))->Bind();
+        auto gBufferPixelShaderOpt = assetManager.GetAsset<PixelShader>(GetShaderPath("GBufferPS"));
+        ASSERT(gBufferPixelShaderOpt.has_value(), "GBuffer pixel shader not found");
+        gBufferPixelShaderOpt->get().Bind();
+        auto defaultVertexShaderOpt = assetManager.GetAsset<VertexShader>(GetAssetPath(eVertexShaderType::Default));
+        ASSERT(defaultVertexShaderOpt.has_value(), "GBuffer vertex shader not found");
+        defaultVertexShaderOpt->get().Bind();
 
-        RenderModels(renderState.GetRenderList().GetModelInstances(), transformCB, objectIDCB, *mDeviceContext.Get());
+        RenderModels(renderState.GetRenderList().GetModelInstances(), transformCB, objectIDCB, *mDeviceContext.Get(), assetManager);
 
-        assetManager.GetVertexShader(GetShaderPath("AnimatedVS"))->Bind();
-        RenderAnimatedModels(renderState.GetRenderList().GetAnimatedModelInstances(), transformCB, objectIDCB, boneBuffer, *mDeviceContext.Get());
+        auto animatedModelVertexShaderOpt = assetManager.GetAsset<VertexShader>(GetShaderPath("AnimatedVS"));
+        ASSERT(animatedModelVertexShaderOpt.has_value(), "Animated model vertex shader not found");
+        animatedModelVertexShaderOpt->get().Bind();
+        RenderAnimatedModels(renderState.GetRenderList().GetAnimatedModelInstances(), transformCB, objectIDCB, boneBuffer, *mDeviceContext.Get(), assetManager);
 
         objectIDCB.Update(ObjectIDBufferData{}, *mDeviceContext.Get());
 
@@ -341,8 +381,8 @@ namespace CLX
             *mDeviceContext.Get(),
             renderContext.GetOutputRenderTarget().GetShaderResourceView(),
             samplerState,
-            assetManager.GetVertexShader(GetShaderPath("FullScreenQuadVS")),
-            assetManager.GetPixelShader(GetShaderPath("DeferredLightingPS"))
+            assetManager.GetAsset<VertexShader>(GetShaderPath("FullScreenQuadVS")).value(),
+            assetManager.GetAsset<PixelShader>(GetShaderPath("DeferredLightingPS")).value()
         );
 
         // TODO: Remove the creation of this depth stencil state every frame. It can be created once and stored in the renderer.
@@ -359,7 +399,7 @@ namespace CLX
         mDeviceContext->OMSetRenderTargets(1, &rtv, renderContext.GetGBuffer().GetDepthStencilView());
         mDeviceContext->OMSetDepthStencilState(depthReadOnlyState.Get(), 0);
 
-        RenderSkyBox(renderState.GetSkyBox(), transformCB, *mDeviceContext.Get());
+        RenderSkyBox(renderState.GetSkyBox(), transformCB, *mDeviceContext.Get(), assetManager);
 
         RenderDebugLines(renderState.GetRenderList(), assetManager, vertexShader, colorCB);
 
@@ -396,32 +436,38 @@ namespace CLX
 
         const Matrix4x4f lightViewProjection = CalculateDirectionalLightViewProjection(*renderState.GetDirectionalLight(), *renderState.GetCamera());
 
-        assetManager.GetVertexShader(GetShaderPath("ShadowVS"))->Bind();
-        RenderModelsToShadowMap(renderState.GetRenderList().GetModelInstances(), lightViewProjection, mShadowBuffer, *mDeviceContext.Get());
+        auto shadowVertexShaderOpt = assetManager.GetAsset<VertexShader>(GetShaderPath("ShadowVS"));
+        ASSERT(shadowVertexShaderOpt.has_value(), "Shadow vertex shader not found");
+        VertexShader& shadowVertexShader = shadowVertexShaderOpt->get();
+        shadowVertexShader.Bind();
+        RenderModelsToShadowMap(renderState.GetRenderList().GetModelInstances(), lightViewProjection, mShadowBuffer, *mDeviceContext.Get(), assetManager);
 
-        assetManager.GetVertexShader(GetShaderPath("AnimatedShadowVS"))->Bind();
-        RenderAnimatedModelsToShadowMap(renderState.GetRenderList().GetAnimatedModelInstances(), lightViewProjection, mShadowBuffer, boneBuffer, *mDeviceContext.Get());
+        auto animatedShadowVertexShaderOpt = assetManager.GetAsset<VertexShader>(GetShaderPath("AnimatedShadowVS"));
+        ASSERT(animatedShadowVertexShaderOpt.has_value(), "Animated shadow vertex shader not found");
+        VertexShader& animatedShadowVertexShader = animatedShadowVertexShaderOpt->get();
+        animatedShadowVertexShader.Bind();
+        RenderAnimatedModelsToShadowMap(renderState.GetRenderList().GetAnimatedModelInstances(), lightViewProjection, mShadowBuffer, boneBuffer, *mDeviceContext.Get(), assetManager);
 
         mShadowBuffer.UpdateAndBind(ShadowBufferData{ Matrix4x4f::Identity(), lightViewProjection }, *mDeviceContext.Get());
     }
 
     void DX11Renderer::RenderDebugLines(const RenderList& renderList, AssetManager& assetManager,
-        VertexShaderAssetHandle vertexShader, DX11ConstantBuffer<ColorBufferData>& colorCB)
+        VertexShader& vertexShader, DX11ConstantBuffer<ColorBufferData>& colorCB)
     {
         PROFILER_FUNCTION(profiler::colors::Gold);
 
-        mLineDrawer.Render(renderList.GetLines(), *mDeviceContext.Get());
+        mLineDrawer.Render(renderList.GetLines(), *mDeviceContext.Get(), assetManager);
 
-        PixelShaderAssetHandle unlitPixelShader = assetManager.GetPixelShader(GetPath(ePixelShaderType::UnlitDefault));
+        PixelShader& unlitPixelShader = assetManager.GetAsset<PixelShader>(GetAssetPath(ePixelShaderType::UnlitDefault)).value();
 
         for (const DrawSphere& drawSphere : renderList.GetWireSpheres())
         {
-            mWireSphereDrawer.Render(drawSphere, *mDeviceContext.Get());
+            mWireSphereDrawer.Render(drawSphere, *mDeviceContext.Get(), assetManager);
         }
 
         for (const DrawBoundingBox& drawBox : renderList.GetWireBoundingBoxes())
         {
-            mWireBoundingBoxDrawer.Render(drawBox.boundingBox, drawBox.modelToWorld.GetMatrix(), drawBox.color, *mDeviceContext.Get());
+            mWireBoundingBoxDrawer.Render(drawBox.boundingBox, drawBox.modelToWorld.GetMatrix(), drawBox.color, *mDeviceContext.Get(), assetManager);
         }
 
         mPyramidRenderer.Render(*mDeviceContext.Get(), unlitPixelShader, vertexShader, renderList.GetPyramids(), colorCB,
@@ -431,7 +477,8 @@ namespace CLX
                 Vector3f scale = Vector3f(drawPyramid.thickness, drawPyramid.thickness, drawPyramid.thickness);
 
                 return Matrix4x4f::CreateTRSMatrix(drawPyramid.startPoint, rotation, scale);
-            });
+            }
+        );
 
         mCylinderRenderer.Render(*mDeviceContext.Get(), unlitPixelShader, vertexShader, renderList.GetCylinders(), colorCB,
             [](const DrawCylinder& drawCylinder)
@@ -440,7 +487,8 @@ namespace CLX
                 Point3f position = drawCylinder.cylinder.GetLowerPoint();
                 Vector3f scale = Vector3f(drawCylinder.cylinder.GetRadius().Value() * 2, drawCylinder.cylinder.GetHeight(), drawCylinder.cylinder.GetRadius().Value() * 2);
                 return Matrix4x4f::CreateTRSMatrix(position, matrix, scale);
-            });
+            }
+        );
 
         mPlaneRenderer.Render(*mDeviceContext.Get(), unlitPixelShader, vertexShader, renderList.GetPlanes(), colorCB,
             [](const DrawPlane& drawPlane)
@@ -459,7 +507,8 @@ namespace CLX
                 Point3f position = drawArrow.startPoint;
                 Vector3f scale = Vector3f(drawArrow.thickness, Distance(drawArrow.startPoint, drawArrow.endPoint), drawArrow.thickness);
                 return  Matrix4x4f::CreateTRSMatrix(position, matrix, scale);
-            });
+            }
+        );
 
         mSphereRenderer.Render(*mDeviceContext.Get(), unlitPixelShader, vertexShader, renderList.GetSpheres(), colorCB,
             [](const DrawSphere& sphere)

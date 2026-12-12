@@ -7,6 +7,7 @@
 #include "EditorNodeRegistration.hpp"
 #include "Editor/ImGui/ImGuiBegin.hpp"
 #include "Engine/Utility/File/FileUtility.hpp"
+#include "Engine/Asset/AssetPath.hpp"
 
 #include <External/imgui/imnodes/imnodes_internal.h>
 #include <External/imgui/imgui-node-editor/imgui_node_editor.h>

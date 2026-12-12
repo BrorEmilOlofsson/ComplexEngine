@@ -19,7 +19,7 @@ namespace CLX
 
         static AudioManager Create();
 
-        AudioChannelID Play(AudioAssetHandle handle, float volume = 1.0f, const Point3f& position = Point3f::Zero());
+        AudioChannelID Play(Audio& audio, float volume = 1.0f, const Point3f& position = Point3f::Zero());
 
         void Update();
 

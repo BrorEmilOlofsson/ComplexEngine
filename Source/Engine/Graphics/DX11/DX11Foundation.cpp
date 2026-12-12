@@ -20,20 +20,24 @@ namespace CLX
 	void CreateLoaders(AssetLoader& assetLoader, Microsoft::WRL::ComPtr<ID3D11Device> device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 	{
 
-		auto textureLoader = [context, device](const std::filesystem::path& path) -> TextureAsset
+		auto textureLoader = [context, device](const std::filesystem::path& path) -> std::optional<Texture>
 			{
 				Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv = DX11Factory::LoadDDS(*device.Get(), *context.Get(), path);
-				return TextureAsset(Texture(DX11Texture(srv, context)), std::filesystem::relative(path));
+                if (srv == nullptr)
+                {
+                    return std::nullopt;
+                }
+				return Texture(DX11Texture(srv, context));
 			};
 
-		auto meshLoader = [device, context](const std::filesystem::path& path) -> MeshAsset
+		auto meshLoader = [device, context](const std::filesystem::path& path) -> std::optional<Mesh>
 			{
 				std::expected<DX11Mesh, std::string> meshResult = LoadDX11Mesh(path, *device.Get(), context);
 				if (meshResult.has_value())
 				{
-					return MeshAsset(Mesh(std::move(meshResult.value())), path);
+					return Mesh(std::move(meshResult.value()));
 				}
-				return MeshAsset::Empty();
+				return std::nullopt;
 			};
 
 		auto fbxLoader = [device, context](const std::filesystem::path& path) -> FBXParseResult
@@ -44,11 +48,11 @@ namespace CLX
 				{
 					if (DX11Model* model = std::get_if<DX11Model>(&meshResult.value().model))
 					{
-						result.model = ModelAsset(Model(std::move(*model)), path);
+						result.model = Model(std::move(*model));
 					}
 					else if (DX11AnimatedModel* animatedModel = std::get_if<DX11AnimatedModel>(&meshResult.value().model))
 					{
-						result.model = AnimatedModelAsset(AnimatedModel(std::move(*animatedModel)), path);
+						result.model = AnimatedModel(std::move(*animatedModel));
 					}
 					else
 					{
@@ -59,7 +63,7 @@ namespace CLX
 					{
 						for (auto& animation : meshResult.value().animations)
 						{
-							result.animations.push_back(AnimationAsset(Animation(std::move(animation)), path));
+							result.animations.push_back(Animation(std::move(animation)));
 						}
 					}
 				}
@@ -67,17 +71,25 @@ namespace CLX
 				return result;
 			};
 
-		auto pixelShaderLoader = [device, context](const std::filesystem::path& path) -> PixelShaderAsset
+		auto pixelShaderLoader = [device, context](const std::filesystem::path& path) -> std::optional<PixelShader>
 			{
 				auto ps = DX11Factory::CreatePixelShader(path, *device.Get());
-				return PixelShaderAsset(PixelShader(DX11PixelShader(device, context, ps)), path);
+                if (!ps)
+                {
+                    return std::nullopt;
+                }
+				return PixelShader(DX11PixelShader(device, context, ps));
 			};
 
-		auto vertexShaderLoader = [device, context](const std::filesystem::path& path) -> VertexShaderAsset
+        auto vertexShaderLoader = [device, context](const std::filesystem::path& path) -> std::optional<VertexShader>
 			{
 				Microsoft::WRL::ComPtr<ID3D11InputLayout> inputLayout;
 				auto dx11Vs = DX11Factory::CreateVertexShaderAndInputLayout(path, *device.Get(), inputLayout);
-				return VertexShaderAsset(VertexShader(DX11VertexShader(device, context, dx11Vs, inputLayout)), path);
+                if (!dx11Vs)
+                {
+                    return std::nullopt;
+                }
+				return VertexShader(DX11VertexShader(device, context, dx11Vs, inputLayout));
 			};
 
 		assetLoader.SetTextureLoader(std::move(textureLoader));
@@ -254,12 +266,15 @@ namespace CLX
         DX11RenderContext* dx11RenderContext = renderContext.Cast<DX11RenderContext>();
         ASSERT(dx11RenderContext != nullptr, "Failed to cast RenderContext to DX11RenderContext");
 
+        AssetManager& assetManager = *mAssetManager.lock();
+        PixelShader& pixelShader = assetManager.GetAsset<PixelShader>(GetAssetPath(ePixelShaderType::LitDefault)).value();
+        VertexShader& vertexShader = assetManager.GetAsset<VertexShader>(GetAssetPath(eVertexShaderType::Default)).value();
 		mRenderer.Render(
 			renderState,
 			*dx11RenderContext,
-			*mAssetManager.lock(),
-			mAssetManager.lock()->GetPixelShader(GetPath(ePixelShaderType::LitDefault)),
-			mAssetManager.lock()->GetVertexShader(GetPath(eVertexShaderType::Default)),
+            assetManager,
+			pixelShader,
+			vertexShader,
 			mConstantBufferManager.mColorBuffer,
 			mConstantBufferManager.mTransformBuffer,
 			mConstantBufferManager.mObjectIDBuffer,
@@ -275,16 +290,16 @@ namespace CLX
 
 	static void AddMesh(AssetManager& assetManager, MeshData<Vertex>&& meshData, const std::string_view meshName, ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 	{
-		Mesh mesh = Mesh(DX11Mesh(meshData, meshName, meshName, device, context));
-		assetManager.AddMesh(meshName, MeshAsset(std::move(mesh), std::string(meshName)));
+		Mesh mesh = Mesh(DX11Mesh(meshData, device, context));
+		assetManager.StoreAsset(AssetPath::FromPath(std::filesystem::path(std::string(meshName) + std::string("Mesh"))), std::move(mesh));
 	}
 
 	static void AddModel(AssetManager& assetManager, MeshData<Vertex>&& meshData, const std::string_view meshName, ID3D11Device& device, Microsoft::WRL::ComPtr<ID3D11DeviceContext> context)
 	{
 		std::vector<DX11Mesh> v;
-		v.push_back(DX11Mesh(std::move(meshData), meshName, meshName, device, context));
-		Model model = Model(DX11Model(std::move(v), std::string(meshName), meshName, device, context));
-		assetManager.AddModel(meshName, ModelAsset(std::move(model), meshName));
+		v.push_back(DX11Mesh(std::move(meshData), device, context));
+		Model model = Model(DX11Model(std::move(v), device, context));
+		assetManager.StoreAsset(AssetPath::FromPath(std::filesystem::path(std::string(meshName) + std::string("Model"))), std::move(model));
 	}
 
 	std::function<void(AssetManager&)> DX11Foundation::GetDefaultAssetLoader()

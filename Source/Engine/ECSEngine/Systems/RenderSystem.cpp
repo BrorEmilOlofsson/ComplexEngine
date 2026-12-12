@@ -21,6 +21,7 @@
 #include "Engine/Graphics/Model/AnimatedModel.hpp"
 #include "Engine/Graphics/Model/AnimatedModelInstance.hpp"
 #include "Engine/Graphics/Animation/AnimationUtility.hpp"
+#include "Engine/Asset/AssetManager.hpp"
 
 namespace CLX
 {
@@ -136,21 +137,26 @@ namespace CLX
             });
     }
 
-    static void ProcessStaticModels(const ECS& ecs, RenderList& renderList, const GraphicsSettings& graphicsSettings)
+    static void ProcessStaticModels(const ECS& ecs, RenderList& renderList, const GraphicsSettings& graphicsSettings, AssetManager& assetManager)
     {
         const bool shouldRenderMesh = graphicsSettings.mShouldRenderMesh;
         const bool shouldRenderBoundingBox = graphicsSettings.mShouldRenderBoundingBox;
 
         ecs.ForEach([&](const EntityID entityID, const MeshComponent& meshComponent)
             {
-                if (!meshComponent.mesh)
+                if (meshComponent.mesh == InvalidAssetID)
                 {
                     return;
                 }
                 const Transform worldTransform = GetEntityWorldTransform(ecs, entityID);
                 if (shouldRenderBoundingBox)
                 {
-                    renderList.AddBoundingBox(DrawBoundingBox(worldTransform, meshComponent.mesh->GetBoundingBox(), Colors::LightGreen));
+                    auto meshOpt = assetManager.GetAsset<Mesh>(meshComponent.mesh);
+                    if (meshOpt.has_value())
+                    {
+                        Mesh& mesh = meshOpt.value();
+                        renderList.AddBoundingBox(DrawBoundingBox(worldTransform, mesh.GetBoundingBox(), Colors::LightGreen));
+                    }
                 }
 
                 if (!shouldRenderMesh)
@@ -161,7 +167,7 @@ namespace CLX
                 renderList.AddModelInstance(ModelInstance(
                     worldTransform,
                     meshComponent.mesh,
-                    ModelAssetHandle(),
+                    InvalidID<ModelAssetID>(),
                     meshComponent.textures[TextureSlots::Albedo],
                     meshComponent.textures[TextureSlots::Normal],
                     meshComponent.textures[TextureSlots::Material],
@@ -171,14 +177,19 @@ namespace CLX
 
         ecs.ForEach([&](const EntityID entityID, const ModelComponent& modelComponent)
             {
-                if (!modelComponent.model)
+                if (modelComponent.model == InvalidAssetID)
                 {
                     return;
                 }
                 const Transform worldTransform = GetEntityWorldTransform(ecs, entityID);
                 if (shouldRenderBoundingBox)
                 {
-                    renderList.AddBoundingBox(DrawBoundingBox(worldTransform, modelComponent.model->GetBoundingBox(), Colors::LightGreen));
+                    const auto& modelOpt = assetManager.GetAsset<Model>(modelComponent.model);
+                    if (modelOpt.has_value())
+                    {
+                        const Model& model = modelOpt.value();
+                        renderList.AddBoundingBox(DrawBoundingBox(worldTransform, model.GetBoundingBox(), Colors::LightGreen));
+                    }
                 }
 
                 if (!shouldRenderMesh)
@@ -188,7 +199,7 @@ namespace CLX
 
                 renderList.AddModelInstance(ModelInstance(
                     worldTransform,
-                    MeshAssetHandle(),
+                    InvalidID<MeshAssetID>(),
                     modelComponent.model,
                     modelComponent.textures[TextureSlots::Albedo],
                     modelComponent.textures[TextureSlots::Normal],
@@ -198,27 +209,31 @@ namespace CLX
             });
     }
 
-    static void ProcessAnimatedModels(const ECS& ecs, RenderList& renderList, const GraphicsSettings& graphicsSettings)
+    static void ProcessAnimatedModels(const ECS& ecs, RenderList& renderList, const GraphicsSettings& graphicsSettings, AssetManager& assetManager)
     {
         graphicsSettings;
         ecs.ForEach([&](const EntityID entityID, const AnimatedModelComponent& animatedModelComponent)
             {
-                if (!animatedModelComponent.modelHandle || !animatedModelComponent.animationPlayer.mAnimationAsset)
+                if (animatedModelComponent.modelHandle == InvalidAssetID || animatedModelComponent.animationPlayer.mAnimationAssetID == InvalidAssetID)
                 {
                     return;
                 }
 
                 const Transform worldTransform = GetEntityWorldTransform(ecs, entityID);
 
+                auto modelOpt = assetManager.GetAsset(animatedModelComponent.modelHandle);
+                ASSERT(modelOpt.has_value(), "Animated model not found");
+                AnimatedModel& animatedModel = modelOpt->get();
+
                 auto globalBoneMatrices = ComputeGlobalTransforms(
                     animatedModelComponent.animationPlayer.localBoneMatrices,
-                    animatedModelComponent.modelHandle->GetSkeleton().GetBones()
+                    animatedModel.GetSkeleton().GetBones()
                 );
 
 
                 std::array<Matrix4x4f, GlobalMaxBones> finalBoneMatrices = CalculateFinalBoneMatrices(
                     globalBoneMatrices,
-                    animatedModelComponent.modelHandle->GetSkeleton().GetBones()
+                    animatedModel.GetSkeleton().GetBones()
                 );
 
 
@@ -276,12 +291,12 @@ namespace CLX
         }
     }
 
-    static void ProcessModels(const ECS& ecs, RenderState& renderState, const GraphicsSettings& graphicsSettings)
+    static void ProcessModels(const ECS& ecs, RenderState& renderState, const GraphicsSettings& graphicsSettings, AssetManager& assetManager)
     {
         ProcessSkyBox(ecs, renderState);
         ProcessDirectionalLight(ecs, renderState);
-        ProcessStaticModels(ecs, renderState.GetRenderList(), graphicsSettings);
-        ProcessAnimatedModels(ecs, renderState.GetRenderList(), graphicsSettings);
+        ProcessStaticModels(ecs, renderState.GetRenderList(), graphicsSettings, assetManager);
+        ProcessAnimatedModels(ecs, renderState.GetRenderList(), graphicsSettings, assetManager);
     }
 
     static void ProcessArrows(const ECS& ecs, RenderList& renderList)
@@ -309,8 +324,9 @@ namespace CLX
     {
         RenderState& renderState = blackboard.Get<Key_CurrentRenderState>();
         GraphicsSettings& graphicsSettings = blackboard.Get<Key_GraphicsSettings>();
+        AssetManager& assetManager = blackboard.Get<Key_AssetManager>();
         ProcessSprites(ecs, renderState.GetRenderList());
-        ProcessModels(ecs, renderState, graphicsSettings);
+        ProcessModels(ecs, renderState, graphicsSettings, assetManager);
         ProcessArrows(ecs, renderState.GetRenderList());
     }
 
