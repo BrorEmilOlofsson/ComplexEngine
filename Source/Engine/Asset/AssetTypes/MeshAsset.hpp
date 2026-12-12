@@ -2,17 +2,10 @@
 #include <string_view>
 #include <stdexcept>
 
-#include "Engine/Asset/Asset.hpp"
-#include "Engine/Asset/AssetHandle.hpp"
 #include "Engine/Asset/AssetPath.hpp"
-
-#include "Engine/Graphics/Mesh/Mesh.hpp"
 
 namespace CLX
 {
-	using MeshAsset = Asset<class Mesh>;
-	using MeshAssetHandle = AssetHandle<class Mesh>;
-
 	enum class ePrimitiveShape
 	{
 		Cube,

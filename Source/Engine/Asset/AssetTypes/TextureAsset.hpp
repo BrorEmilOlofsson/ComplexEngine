@@ -4,17 +4,12 @@
 #include <string_view>
 #include <stdexcept>
 
-#include "Engine/Asset/Asset.hpp"
-#include "Engine/Asset/AssetHandle.hpp"
 #include "Engine/Asset/AssetPath.hpp"
 
 #include "Engine/Graphics/Texture/Texture.hpp"
 
 namespace CLX
 {
-
-	using TextureAsset = Asset<class Texture>;
-	using TextureAssetHandle = AssetHandle<class Texture>;
 
 	enum class eTextureType
 	{

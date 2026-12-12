@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Asset/AssetTypes/TextureAsset.hpp"
+#include "Engine/Asset/AssetIDTypes.hpp"
 
 namespace CLX
 {
@@ -8,8 +8,8 @@ namespace CLX
     {
     public:
 
-        TextureAssetHandle albedoTexture;
-        TextureAssetHandle normalTexture;
-        TextureAssetHandle metallicTexture;
+        TextureAssetID albedoTexture;
+        TextureAssetID normalTexture;
+        TextureAssetID metallicTexture;
     };
 }

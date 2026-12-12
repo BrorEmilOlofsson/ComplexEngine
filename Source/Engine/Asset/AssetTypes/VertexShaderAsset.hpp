@@ -2,16 +2,12 @@
 #include <filesystem>
 #include <string_view>
 #include <stdexcept>
-#include "Engine/Asset/Asset.hpp"
-#include "Engine/Asset/AssetHandle.hpp"
 #include "Engine/Asset/AssetPath.hpp"
 
 #include "Engine/Graphics/Shader/VertexShader.hpp"
 
 namespace CLX
 {
-	using VertexShaderAsset = Asset<class VertexShader>;
-	using VertexShaderAssetHandle = AssetHandle<class VertexShader>;
 
 	enum class eVertexShaderType
 	{

@@ -1,19 +1,12 @@
 #pragma once
-#include <filesystem>
 #include <string_view>
 #include <stdexcept>
 
-#include "Engine/Asset/Asset.hpp"
-#include "Engine/Asset/AssetHandle.hpp"
 #include "Engine/Asset/AssetPath.hpp"
 #include "Engine/Asset/AssetTypes/VertexShaderAsset.hpp"
 
-#include "Engine/Graphics/Shader/PixelShader.hpp"
-
 namespace CLX
 {
-	using PixelShaderAsset = Asset<class PixelShader>;
-	using PixelShaderAssetHandle = AssetHandle<class PixelShader>;
 
 	enum class ePixelShaderType
 	{

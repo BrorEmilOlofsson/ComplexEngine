@@ -6,7 +6,6 @@
 #include <unordered_map>
 
 #include "Engine/Utility/Assert.hpp"
-#include "Engine/Asset/AssetTypes/EntityCompositionAsset.hpp"
 #include "Engine/ECS/ECS.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Reflection/DataType.hpp"

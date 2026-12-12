@@ -7,8 +7,8 @@
 #include <fmod/studio/fmod_studio.h>
 
 #include "Engine/Math/Point3.hpp"
-#include "Engine/Asset/AssetTypes/AudioAsset.hpp"
 #include "Engine/Audio/AudioChannelID.hpp"
+#include "Engine/Audio/Audio.hpp"
 
 namespace CLX
 {

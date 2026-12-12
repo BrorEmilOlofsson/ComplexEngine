@@ -168,36 +168,6 @@ namespace CLX
 	void FromJSON(DirectionalLight& directionalLight, const nlohmann::json& json);
 	void FromJSON(Camera& camera, const nlohmann::json& json);
 
-	//template<IsAssetHandle T>
-	//void FromJSON(T& assetHandle, const nlohmann::json& json, AssetManager& assetManager)
-	//{
-	//	const std::filesystem::path path = json;
-
-	//	if (path.empty())
-	//	{
-	//		return;
-	//	}
-
- //       using AssetType = typename T::AssetType;
-	//	assetHandle = assetManager.GetAsset<AssetType>(path);
-	//}
-
-	//template<IsAssetHandle T>
-	//void FromJSON(T& assetHandle, const nlohmann::json& json, const Blackboard& blackboard)
-	//{
-	//	FromJSON(assetHandle, json, blackboard.Get<Key_AssetManager>());
-	//}
-
-	//void FromJSON(MeshAssetHandle& meshAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(ModelAssetHandle& modelAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(AnimatedModelAssetHandle& animatedModelAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(TextureAssetHandle& textureAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(AnimationAssetHandle& animationAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(PixelShaderAssetHandle& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(VertexShaderAssetHandle& shaderAsset, const nlohmann::json& json, const Blackboard& blackboard);
-	//void FromJSON(SceneAssetHandle& sceneAsset, const nlohmann::json& json, const Blackboard& blackboard);
- //   void FromJSON(EntityCompositionAssetHandle& entityCompositionAsset, const nlohmann::json& json, const Blackboard& blackboard);
-
 	template<typename T>
 	void FromJSON(AssetID<T>& id, const nlohmann::json& json, AssetManager& assetManager)
 	{
