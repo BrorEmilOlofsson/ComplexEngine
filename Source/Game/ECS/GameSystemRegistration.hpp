@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Utility/TypeList.hpp"
+#include "Engine/CLXSTL/type_list.hpp"
 #include "Engine/Reflection/Reflection.hpp"
 #include "Game/ECS/GameComponents.hpp"
 
@@ -7,13 +7,13 @@
 
 namespace CLX
 {
-    constexpr TypeList<DuckMovementSystem> GameSystemTypeList{};
+    constexpr clxstd::type_list<DuckMovementSystem> GameSystemTypeList{};
 
     struct ECSGameSystemRegistration
     {
         ECSGameSystemRegistration()
         {
-            [] <typename... Systems>(TypeList<Systems...>)
+            [] <typename... Systems>(clxstd::type_list<Systems...>)
             {
                 ((TypeRegistration::RegisterSystem<Systems>()), ...);
             }(GameSystemTypeList);

@@ -9,11 +9,11 @@
 #include "Engine/ECSEngine/Systems/DebugShapeSystem.hpp"
 #include "Engine/ECSEngine/Systems/TriggerSystem.hpp"
 #include "Engine/ECSEngine/Systems/AudioSystem.hpp"
-#include "Engine/Utility/TypeList.hpp"
+#include "Engine/CLXSTL/type_list.hpp"
 
 namespace CLX
 {
-    using EngineECSSystems = TypeList<
+    using EngineECSSystems = clxstd::type_list<
         RenderSystem,
         RenderLightSystem,
         CameraSystem,
@@ -29,7 +29,7 @@ namespace CLX
     void RegisterEngineSystems(ECSRegistry& ecsRegistry)
     {
 
-        auto registerSystems = [&ecsRegistry]<typename... Args>(TypeList<Args...>)
+        auto registerSystems = [&ecsRegistry]<typename... Args>(clxstd::type_list<Args...>)
         {
             (ecsRegistry.RegisterSystem<Args>(), ...);
         };

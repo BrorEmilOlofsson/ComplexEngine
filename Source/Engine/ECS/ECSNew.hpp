@@ -17,7 +17,7 @@
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/ECS/EntitySerializationIDGenerator.hpp"
 #include "Engine/ECS/ComponentPoolNew.hpp"
-#include "Engine/Utility/TypeList.hpp"
+#include "Engine/CLXSTL/type_list.hpp"
 #include "Engine/CLXSTL/dynamic_bitset.hpp"
 
 
@@ -55,9 +55,9 @@ namespace CLX
         {
             return std::tuple<ECSIteratorData<Types>...>(
                 ECSIteratorData<Types>{ 
-                    .components = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->template GetComponents<Types>(),
-                    .entityIDs = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetComponentIndexToEntityIDList(), 
-                    .entityIDToComponentIndex = archetype.pools[componentIndices[TypeListIndex<Types, Types...>::value]]->GetEntityIDsToComponentIndexList() 
+                    .components = archetype.pools[componentIndices[clxstd::type_list_index<Types, Types...>::value]]->template GetComponents<Types>(),
+                    .entityIDs = archetype.pools[componentIndices[clxstd::type_list_index<Types, Types...>::value]]->GetComponentIndexToEntityIDList(), 
+                    .entityIDToComponentIndex = archetype.pools[componentIndices[clxstd::type_list_index<Types, Types...>::value]]->GetEntityIDsToComponentIndexList() 
                 }...
             );
         }

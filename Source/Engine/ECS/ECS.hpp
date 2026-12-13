@@ -4,10 +4,11 @@
 #include <typeinfo>
 #include <span>
 #include <queue>
+#include <tuple>
 
 #include "Engine/CLXSTL/assert.hpp"
+#include "Engine/CLXSTL/type_list.hpp"
 #include "Engine/Utility/Blackboard.hpp"
-#include "Engine/Utility/TypeList.hpp"
 
 #include "ECSRegistry.hpp"
 #include "EntityID.hpp"
@@ -28,7 +29,7 @@ namespace CLX
     {
         using Return_Type = R;
         using Args_Tuple = std::tuple<Args...>;
-        using Args_TypeList = TypeList<Args...>;
+        using Args_TypeList = clxstd::type_list<Args...>;
         static constexpr std::size_t arity = sizeof...(Args);
 
         template<std::size_t N>
@@ -64,7 +65,7 @@ namespace CLX
     {
         using Return_Type = R;
         using Args_Tuple = std::tuple<Args...>;
-        using Args_TypeList = TypeList<Args...>;
+        using Args_TypeList = clxstd::type_list<Args...>;
         static constexpr std::size_t arity = sizeof...(Args);
 
         template<std::size_t N>
@@ -767,7 +768,7 @@ public:
         [[nodiscard]] ComponentMask CreateComponentMaskFromFunction() const;
 
         template<typename... Args>
-        [[nodiscard]] ComponentMask CreateComponentMaskFromTypeList(TypeList<Args...>) const;
+        [[nodiscard]] ComponentMask CreateComponentMaskFromTypeList(clxstd::type_list<Args...>) const;
 
         void UpdateEntityMask(const EntityID entityID, const bool setValue, const std::type_index typeIndex);
 
@@ -779,25 +780,25 @@ public:
         void UpdateEntityMask(const EntityID entityID, const ComponentMask newMask);
 
         template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
-        void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>);
+        void CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>);
 
         template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponents(EntityID id, const Func& func);
 
         template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
-        void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>);
+        void CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>);
 
         template<typename Func> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
         void CallWithComponents(EntityID id, const Func& func);
 
         template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
-        void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const;
+        void CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>) const;
 
         template<typename Func> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         void CallWithComponents(EntityID id, const Func& func) const;
 
         template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
-        void CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const;
+        void CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>) const;
 
         template<typename Func> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
         void CallWithComponents(EntityID id, const Func& func) const;
@@ -994,7 +995,7 @@ public:
     };
 
     template<typename... Args>
-    typename ECS::ComponentMask ECS::CreateComponentMaskFromTypeList(TypeList<Args...>) const
+    typename ECS::ComponentMask ECS::CreateComponentMaskFromTypeList(clxstd::type_list<Args...>) const
     {
         std::size_t mask{};
         ((mask |= 1ULL << GetComponentTypeIndex<std::remove_cvref_t<Args>>()), ...);
@@ -1008,7 +1009,7 @@ public:
 
         if constexpr (std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
         {
-            return CreateComponentMaskFromTypeList(typename Args_TypeList::template Split<1>::Right::TypeList{});
+            return CreateComponentMaskFromTypeList(typename Args_TypeList::template split<1>::right::type_list{});
         }
         else
         {
@@ -1099,7 +1100,7 @@ public:
     }*/
 
     template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
-    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>)
+    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>)
     {
         // Expand parameter pack: GetComponent<Arg>(id) for each Arg
         std::invoke(func, (*GetComponent<std::decay_t<Args>>(id))...);
@@ -1114,12 +1115,12 @@ public:
     }
 
     template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
-    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>)
+    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>)
     {
-        std::apply(func, [&]<typename... As> (TypeList<As...>)
+        std::apply(func, [&]<typename... As> (clxstd::type_list<As...>)
         {
             return std::tuple_cat(std::make_tuple(std::ref(id)), std::make_tuple((std::ref(*GetComponent<std::remove_cvref_t<As>>(id)))...));
-        }(typename TypeList<Args...>::template Split<1>::Right::TypeList{}));
+        }(typename clxstd::type_list<Args...>::template split<1>::right::type_list{}));
     }
 
     template<typename Func> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
@@ -1131,7 +1132,7 @@ public:
     }
 
     template<typename Func, typename... Args> requires (!std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>)
-    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const
+    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>) const
     {
         // Expand parameter pack: GetComponent<Arg>(id) for each Arg
         std::invoke(func, (*GetComponent<std::decay_t<Args>>(id))...);
@@ -1146,12 +1147,12 @@ public:
     }
 
     template<typename Func, typename... Args> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
-    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, TypeList<Args...>) const
+    void ECS::CallWithComponentsImpl(EntityID id, const Func& func, clxstd::type_list<Args...>) const
     {
-        std::apply(func, [&]<typename... As> (TypeList<As...>)
+        std::apply(func, [&]<typename... As> (clxstd::type_list<As...>)
         {
             return std::tuple_cat(std::make_tuple(std::ref(id)), std::make_tuple((std::ref(*GetComponent<std::remove_cvref_t<As>>(id)))...));
-        }(typename TypeList<Args...>::template Split<1>::Right::TypeList{}));
+        }(typename clxstd::type_list<Args...>::template split<1>::right::type_list{}));
     }
 
     template<typename Func> requires std::same_as<typename FunctionTraits<Func>::template Arg<0>::Type, EntityID>
