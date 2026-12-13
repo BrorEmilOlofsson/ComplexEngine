@@ -41,7 +41,7 @@ namespace CLX
 		AABB2i mUVAABB = AABB2i::from_default_and_extent(Vector2u(512, 512));
 		Color mColor = Colors::White;
 		Vector2f mPivot;
-		TextureAssetID mTextureAssetID = InvalidID<TextureAssetID>();
+		TextureAssetID mTextureAssetID = clxstd::invalid_id<TextureAssetID>();
 		Radiansf mRotationDegrees = Radiansf(0.0f);
 		//DirectX::SpriteEffects mEffect = DirectX::SpriteEffects_None;
 		float mLayerDepth = 0.0f;

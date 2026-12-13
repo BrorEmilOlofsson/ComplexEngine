@@ -189,7 +189,7 @@ TEST_CASE("Instantiate Entity Composition")
         const EntityID instantiatedRootEntityID = InstantiateEntityComposition(
             ToHandle(targetECS),
             assetID,
-            InvalidID<EntityCompositionAssetID>(),
+            clxstd::invalid_id<EntityCompositionAssetID>(),
             InvalidEntityID,
             instantiationManager,
             dataTypeRegistry,
@@ -234,7 +234,7 @@ TEST_CASE("Instantiate Entity Composition")
         const EntityID instantiatedRootEntityID = InstantiateEntityComposition(
             ToHandle(targetECS),
             assetID,
-            InvalidID<EntityCompositionAssetID>(),
+            clxstd::invalid_id<EntityCompositionAssetID>(),
             parentID,
             instantiationManager,
             dataTypeRegistry,

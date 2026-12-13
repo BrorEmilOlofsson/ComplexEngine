@@ -75,7 +75,7 @@ namespace CLX
         if (mSceneToLoadNextFrame != InvalidAssetID)
         {
             SetActiveSceneAndRunSceneEvents(mActiveScene, mSceneToLoadNextFrame, *mAssetManager.lock(), mOnSceneLoadedFunctions);
-            mSceneToLoadNextFrame = InvalidID<SceneAssetID>();
+            mSceneToLoadNextFrame = clxstd::invalid_id<SceneAssetID>();
         }
         activeScene.BeginFrame(windowSize, mouseScreenPos);
     }

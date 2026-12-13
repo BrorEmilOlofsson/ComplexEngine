@@ -503,7 +503,7 @@ namespace CLX
 
     static ViewAndEditResult ViewAndEditValue(EntityID& entityID, const ECS& ecs, const std::string& variableName)
     {
-        EntitySerializationID entitySerializationID = InvalidID<EntitySerializationID>();
+        EntitySerializationID entitySerializationID = clxstd::invalid_id<EntitySerializationID>();
 
 
         ImGui::Text(variableName.c_str());
@@ -527,7 +527,7 @@ namespace CLX
                 btnStr = "Invalid Entity (" + std::to_string(entityID.id) + ")";
             }
         }
-        ImGui::Button(("SID " + std::to_string(entitySerializationID.id)).c_str());
+        ImGui::Button(("SID " + std::to_string(entitySerializationID.value)).c_str());
         ImGui::Button(btnStr.c_str());
         ViewAndEditResult viewAndEditResult;
 

@@ -59,7 +59,7 @@ namespace CLX
 
     [[nodiscard]] NavmeshVertexIndex FindClosestVertex(const Navmesh& navmesh, const Ray3f& mouseRay)
     {
-        NavmeshVertexIndex best = InvalidID<NavmeshVertexIndex>();
+        NavmeshVertexIndex best = clxstd::invalid_id<NavmeshVertexIndex>();
         float closestDistance = std::numeric_limits<float>::max();
         for (const auto& [index, vertex] : std::views::enumerate(navmesh.GetNavmeshData().m3DVertices))
         {
@@ -106,7 +106,7 @@ namespace CLX
             {
                 NavmeshVertexIndex closestVertex = FindClosestVertex(navmesh, mouseRay);
 
-                if (closestVertex != InvalidID<NavmeshVertexIndex>())
+                if (closestVertex != clxstd::invalid_id<NavmeshVertexIndex>())
                 {
 
                     std::vector<NavmeshVertexIndex> connectedVertices = navmesh.GetConnectedVertices(closestVertex);
@@ -114,12 +114,12 @@ namespace CLX
                     auto v = connectedVertices | std::views::filter([&navmesh, closestVertex](const NavmeshVertexIndex connectedVertex)
                         {
                             auto connectedNodes = navmesh.GetConnectedNodes(closestVertex, connectedVertex);
-                            if (connectedNodes.first == InvalidID<NavmeshNodeIndex>() && connectedNodes.second == InvalidID<NavmeshNodeIndex>())
+                            if (connectedNodes.first == clxstd::invalid_id<NavmeshNodeIndex>() && connectedNodes.second == clxstd::invalid_id<NavmeshNodeIndex>())
                             {
                                 throw std::runtime_error("Connected nodes not found for edge");
                             }
 
-                            return !(connectedNodes.first != InvalidID<NavmeshNodeIndex>() && connectedNodes.second != InvalidID<NavmeshNodeIndex>());
+                            return !(connectedNodes.first != clxstd::invalid_id<NavmeshNodeIndex>() && connectedNodes.second != clxstd::invalid_id<NavmeshNodeIndex>());
                         }) | std::ranges::to<std::vector>();
 
                     
@@ -137,7 +137,7 @@ namespace CLX
                     renderList.AddSphere(DrawSphere{ .sphere = Spheref::FromCenterAndRadius(p1, Radiusf(0.2f)), .color = Colors::Cardinal });
                     renderList.AddLine(DrawLine{ .startPosition = l2.StartPoint(), .endPosition = l2.EndPoint(), .color = Colors::Cardinal });
 
-                    NavmeshVertexIndex best = InvalidID<NavmeshVertexIndex>();
+                    NavmeshVertexIndex best = clxstd::invalid_id<NavmeshVertexIndex>();
                     if (v.size() > 1)
                     {
                         if (p)
@@ -170,7 +170,7 @@ namespace CLX
                         }
                     }
 
-                    if (best != InvalidID<NavmeshVertexIndex>())
+                    if (best != clxstd::invalid_id<NavmeshVertexIndex>())
                     {
                         if (p)
                         {
@@ -201,7 +201,7 @@ namespace CLX
         if (input.IsKeyReleased(eInputKey::LMB))
         {
             NavmeshVertexIndex closestVertexIndex = FindClosestVertex(navmesh, mouseRay);
-            if (closestVertexIndex != InvalidID<NavmeshVertexIndex>() 
+            if (closestVertexIndex != clxstd::invalid_id<NavmeshVertexIndex>()
                 && closestVertexIndex != selectedVertexIndex
                 && GetDistance(mouseRay, navmesh.GetNavmeshData().m3DVertices[closestVertexIndex]) < navmeshEditorData.vertexSelectDistance)
             {
@@ -209,7 +209,7 @@ namespace CLX
             }
         }
 
-        if (selectedVertexIndex == InvalidID<NavmeshVertexIndex>())
+        if (selectedVertexIndex == clxstd::invalid_id<NavmeshVertexIndex>())
         {
             return;
         }
@@ -263,7 +263,7 @@ namespace CLX
                 }
             );
 
-            NavmeshNodeIndex nodeIndexFacingDown = InvalidID<NavmeshNodeIndex>();
+            NavmeshNodeIndex nodeIndexFacingDown = clxstd::invalid_id<NavmeshNodeIndex>();
 
             const bool isAnyNormalDownwards = std::ranges::any_of(faces, [&nodeIndexFacingDown](const auto& pair) -> bool
                 {

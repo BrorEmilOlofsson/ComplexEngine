@@ -77,9 +77,9 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr AABB2<T> CalculateBoundsFromIndex(const uint32_t index, const AABB2<T>& parentBounds)
     {
-        const Vector2<T> extent = parentBounds.GetExtent() / 2.0;
-        return AABB2<T>::FromMinAndExtent(
-            parentBounds.GetMin() + Vector2<T>(
+        const Vector2<T> extent = parentBounds.get_extent() / 2.0;
+        return AABB2<T>::from_min_and_extent(
+            parentBounds.get_min() + Vector2<T>(
                 (index % 2) * extent.x,
                 (index / 2) * extent.y
             ),
@@ -132,8 +132,8 @@ namespace CLX
                     for (std::size_t i = data.size(); i > 0; i--)
                     {
                         auto& existingEntry = data[i - 1];
-                        const uint32_t index1 = GetGridIndexByPosition(existingEntry.bounds.GetMin(), currentBounds.GetMin(), currentBounds.GetExtent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
-                        const uint32_t index2 = GetGridIndexByPosition(existingEntry.bounds.GetMax(), currentBounds.GetMin(), currentBounds.GetExtent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
+                        const uint32_t index1 = GetGridIndexByPosition(existingEntry.bounds.get_min(), currentBounds.get_min(), currentBounds.get_extent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
+                        const uint32_t index2 = GetGridIndexByPosition(existingEntry.bounds.get_max(), currentBounds.get_min(), currentBounds.get_extent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
 
                         if (index1 == index2)
                         {
@@ -143,8 +143,8 @@ namespace CLX
                     }
                 }
 
-                const uint32_t index1 = GetGridIndexByPosition(aabb.GetMin(), currentBounds.GetMin(), currentBounds.GetExtent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
-                const uint32_t index2 = GetGridIndexByPosition(aabb.GetMax(), currentBounds.GetMin(), currentBounds.GetExtent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
+                const uint32_t index1 = GetGridIndexByPosition(aabb.get_min(), currentBounds.get_min(), currentBounds.get_extent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
+                const uint32_t index2 = GetGridIndexByPosition(aabb.get_max(), currentBounds.get_min(), currentBounds.get_extent() / 2.0, Vector2f::Zero(), Vector2u(2, 2));
 
                 if (index1 != index2)
                 {
@@ -161,7 +161,7 @@ namespace CLX
 
         void Insert(const T& value, const Point2<U>& position)
         {
-            Insert(value, AABB2<U>::FromMinAndMax(position, position));
+            Insert(value, AABB2<U>::from_min_and_max(position, position));
         }
 
         [[nodiscard]] std::vector<T*> QueryValues(const Point2<U>& position)
@@ -186,7 +186,7 @@ namespace CLX
                 {
                     break;
                 }
-                const uint32_t index = GetGridIndexByPosition(position, currentBounds.GetMin(), currentBounds.GetExtent() / 2.0, Vector2f::Zero(), gridSize);
+                const uint32_t index = GetGridIndexByPosition(position, currentBounds.get_min(), currentBounds.get_extent() / 2.0, Vector2f::Zero(), gridSize);
                 currentNode = childNodes[index].get();
                 currentBounds = CalculateBoundsFromIndex(index, currentBounds);
             }

@@ -27,7 +27,7 @@ namespace CLX
 			mCurrentTime = 0.f;
 		}
 		
-		AnimationAssetID mAnimationAssetID = InvalidID<AnimationAssetID>();
+		AnimationAssetID mAnimationAssetID = clxstd::invalid_id<AnimationAssetID>();
 		float mCurrentTime = 0.f;
 
 	private:

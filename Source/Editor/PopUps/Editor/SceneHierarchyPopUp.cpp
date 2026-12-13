@@ -133,7 +133,7 @@ namespace CLX
                     InvalidEntityID,
                     {},
                     mEntitySearchBuffer,
-                    InvalidID<EntityCompositionAssetID>(),
+                    clxstd::invalid_id<EntityCompositionAssetID>(),
                     compositionInstantiations,
                     dataTypeRegistry,
                     assetManager

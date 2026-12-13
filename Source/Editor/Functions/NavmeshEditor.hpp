@@ -1,7 +1,7 @@
 #pragma once
 #include "Engine/Math/Shapes/AABB2.hpp"
 #include "Engine/Navmesh/NavmeshData.hpp"
-#include "Engine/Utility/IDWrapper.hpp"
+#include "Engine/CLXSTL/id.hpp"
 #include "Editor/Command/Core/EditorCommandTracker.hpp"
 
 namespace CLX
@@ -13,7 +13,7 @@ namespace CLX
 
     struct NavmeshEditorData final
     {
-        NavmeshVertexIndex selectedVertexIndex = InvalidID<NavmeshVertexIndex>();
+        NavmeshVertexIndex selectedVertexIndex = clxstd::invalid_id<NavmeshVertexIndex>();
         float vertexSelectDistance = 0.7f;
 
     };

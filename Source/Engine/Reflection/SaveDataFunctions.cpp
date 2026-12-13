@@ -214,7 +214,7 @@ namespace CLX
         else
         {
             auto serializationID = ecs.GetSerializationID(entityID);
-            return ::ToJSON(serializationID.id);
+            return ::ToJSON(serializationID.value);
         }
     }
 

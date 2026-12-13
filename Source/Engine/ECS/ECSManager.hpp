@@ -4,14 +4,14 @@
 #include <limits>
 
 #include "Engine/ECS/ECS.hpp"
-#include "Engine/Utility/IDWrapper.hpp"
+#include "Engine/CLXSTL/id.hpp"
 
 namespace CLX
 {
 
-    using ECSID = IDWrapper<uint32_t, struct ECSIDTag>;
+    using ECSID = clxstd::id<uint32_t, struct ECSIDTag>;
 
-    constexpr ECSID InvalidECSID = InvalidID<ECSID>();
+    constexpr ECSID InvalidECSID = clxstd::invalid_id<ECSID>();
 
     class ECSManager
     {
@@ -48,7 +48,7 @@ namespace CLX
 
         [[nodiscard]] ECSID CreateECS(const ECSRegistry& registry, EntitySerializationIDGenerator& entityIDGenerator)
         {
-            const ECSID ecsID = ECSID{ mECSIDCounter.id++ };
+            const ECSID ecsID = ECSID{ mECSIDCounter.value++ };
             ASSERT(!mECSMap.contains(ecsID), "ECSID already exists in the map");
             mECSMap.emplace(ecsID, ECS(registry, entityIDGenerator));
             return ecsID;
@@ -56,7 +56,7 @@ namespace CLX
 
         [[nodiscard]] ECSID CopyECS(const ECSID& other)
         {
-            const ECSID ecsID = ECSID{ mECSIDCounter.id++ };
+            const ECSID ecsID = ECSID{ mECSIDCounter.value++ };
             ECS* otherECS = GetECS(other);
             ASSERT(otherECS != nullptr, "Other ECS does not exist");
             ASSERT(!mECSMap.contains(ecsID), "ECSID already exists in the map");

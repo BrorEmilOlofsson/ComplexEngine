@@ -306,32 +306,32 @@ TEST_CASE("ShapeMath::GetBounds (LineSegment2)", "[ShapeMath]")
 {
     constexpr LineSegment2d segment = LineSegment2d::FromPoints(Point2d(-1.0f, 2.0f), Point2d(3.0f, -4.0f));
     const AABB2d bounds = GetBounds(segment);
-    REQUIRE(bounds.GetMin() == Point2d(-1.0f, -4.0f));
-    REQUIRE(bounds.GetMax() == Point2d(3.0f, 2.0f));
+    REQUIRE(bounds.get_min() == Point2d(-1.0f, -4.0f));
+    REQUIRE(bounds.get_max() == Point2d(3.0f, 2.0f));
 }
 
 TEST_CASE("ShapeMath::GetBounds (LineSegment3)", "[ShapeMath]")
 {
     constexpr LineSegment3d segment = LineSegment3d::FromPoints(Point3d(-1.0f, 2.0f, 0.0f), Point3d(3.0f, -4.0f, 5.0f));
     const AABB3d bounds = GetBounds(segment);
-    REQUIRE(bounds.GetMin() == Point3d(-1.0f, -4.0f, 0.0f));
-    REQUIRE(bounds.GetMax() == Point3d(3.0f, 2.0f, 5.0f));
+    REQUIRE(bounds.get_min() == Point3d(-1.0f, -4.0f, 0.0f));
+    REQUIRE(bounds.get_max() == Point3d(3.0f, 2.0f, 5.0f));
 }
 
 TEST_CASE("ShapeMath::GetBounds (Triangle3)", "[ShapeMath]")
 {
     constexpr Triangle3d triangle(Point3d(0.0f, 0.0f, 0.0f), Point3d(1.0f, 2.0f, 3.0f), Point3d(-1.0f, -2.0f, -3.0f));
     const AABB3d bounds = GetBounds(triangle);
-    REQUIRE(bounds.GetMin() == Point3d(-1.0f, -2.0f, -3.0f));
-    REQUIRE(bounds.GetMax() == Point3d(1.0f, 2.0f, 3.0f));
+    REQUIRE(bounds.get_min() == Point3d(-1.0f, -2.0f, -3.0f));
+    REQUIRE(bounds.get_max() == Point3d(1.0f, 2.0f, 3.0f));
 }
 
 TEST_CASE("ShapeMath::GetBounds (Sphere)", "[ShapeMath]")
 {
     const Sphered sphere = Sphered::FromCenterAndRadius(Point3d(5.0, 1.0, -4.0), Radiusd(4.0));
     const AABB3d bounds = GetBounds(sphere);
-    REQUIRE(bounds.GetMin() == Point3d(1.0, -3.0, -8.0));
-    REQUIRE(bounds.GetMax() == Point3d(9.0, 5.0, 0.0));
+    REQUIRE(bounds.get_min() == Point3d(1.0, -3.0, -8.0));
+    REQUIRE(bounds.get_max() == Point3d(9.0, 5.0, 0.0));
 }
 
 TEST_CASE("ShapeMath::GetBounds (Cylinder)", "[ShapeMath]")
@@ -343,8 +343,8 @@ TEST_CASE("ShapeMath::GetBounds (Cylinder)", "[ShapeMath]")
         10.0
     );
     const AABB3d bounds = GetBounds(cylinder);
-    REQUIRE(bounds.GetMin() == Point3d(-2.0, -5.0, -2.0));
-    REQUIRE(bounds.GetMax() == Point3d(2.0, 5.0, 2.0));
+    REQUIRE(bounds.get_min() == Point3d(-2.0, -5.0, -2.0));
+    REQUIRE(bounds.get_max() == Point3d(2.0, 5.0, 2.0));
 }
 
 TEST_CASE("ShapeMath::GetBounds (SphericalCap)", "[ShapeMath]")
@@ -399,8 +399,8 @@ TEST_CASE("ShapeMath::GetBounds (Disk)", "[ShapeMath]")
 {
     const Diskd disk = Diskd(Point3d(5.0, 5.0, 5.0), UnitVector3d::Forward(), Radiusd(3.0));
     const AABB3d bounds = GetBounds(disk);
-    REQUIRE(bounds.GetMin() == Point3d(2.0, 2.0, 5.0));
-    REQUIRE(bounds.GetMax() == Point3d(8.0, 8.0, 5.0));
+    REQUIRE(bounds.get_min() == Point3d(2.0, 2.0, 5.0));
+    REQUIRE(bounds.get_max() == Point3d(8.0, 8.0, 5.0));
 }
 
 TEST_CASE("ShapeMath::GetDistance (Plane, Point3)", "[ShapeMath]")
@@ -550,7 +550,7 @@ TEST_CASE("ShapeMath::GetArea (Triangle2)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::GetVolume (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 10));
+    constexpr AABB3d aabb = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 10));
     constexpr double volume = GetVolume(aabb);
     REQUIRE(volume == 250.0);
 }
@@ -576,30 +576,30 @@ TEST_CASE("ShapeMath::GetVolume (Cylinder)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::Measure (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d aabb = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 10));
+    constexpr AABB2d aabb = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 10));
     constexpr double measure = Measure(aabb);
     REQUIRE(measure == 50.0); // Perimeter
 }
 
 TEST_CASE("ShapeMath::Measure (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 10));
+    constexpr AABB3d aabb = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 10));
     constexpr double measure = Measure(aabb);
     REQUIRE(measure == 250.0); // Surface Area
 }
 
 TEST_CASE("ShapeMath::IsOverlapping (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d aabb1 = AABB2d::FromCenterAndExtent(Point2d(2.5, 2.5), Vector2d(5, 5));
-    constexpr AABB2d aabb2 = AABB2d::FromCenterAndExtent(Point2d(7.5, 7.5), Vector2d(5, 5));
+    constexpr AABB2d aabb1 = AABB2d::from_center_and_extent(Point2d(2.5, 2.5), Vector2d(5, 5));
+    constexpr AABB2d aabb2 = AABB2d::from_center_and_extent(Point2d(7.5, 7.5), Vector2d(5, 5));
     const bool isOverlapping = IsOverlapping(aabb1, aabb2);
     REQUIRE(isOverlapping);
 }
 
 TEST_CASE("ShapeMath::IsOverlapping (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb1 = AABB3d::FromCenterAndExtent(Point3d(2.5, 2.5, 2.5), Vector3d(5, 5, 5));
-    constexpr AABB3d aabb2 = AABB3d::FromCenterAndExtent(Point3d(7.5, 7.5, 7.5), Vector3d(5, 5, 5));
+    constexpr AABB3d aabb1 = AABB3d::from_center_and_extent(Point3d(2.5, 2.5, 2.5), Vector3d(5, 5, 5));
+    constexpr AABB3d aabb2 = AABB3d::from_center_and_extent(Point3d(7.5, 7.5, 7.5), Vector3d(5, 5, 5));
     const bool isOverlapping = IsOverlapping(aabb1, aabb2);
     REQUIRE(isOverlapping);
 }
@@ -608,33 +608,33 @@ TEST_CASE("ShapeMath::GetOverlap (AABB2)", "[ShapeMath]")
 {
     SECTION("No Overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(6, 6), Point2d(10, 10));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(6, 6), Point2d(10, 10));
         constexpr std::optional<AABB2d> overlap = GetOverlap(a, b);
         REQUIRE(!overlap.has_value());
     }
     SECTION("Touching Edges - No Overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(5, 5), Point2d(10, 10));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(5, 5), Point2d(10, 10));
         constexpr std::optional<AABB2d> overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
-        REQUIRE(overlap->GetMin() == Point2d(5.f, 5.f));
-        REQUIRE(overlap->GetMax() == Point2d(5.f, 5.f));
+        REQUIRE(overlap->get_min() == Point2d(5.f, 5.f));
+        REQUIRE(overlap->get_max() == Point2d(5.f, 5.f));
     }
     SECTION("Partial overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(3, 3), Point2d(7, 7));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(3, 3), Point2d(7, 7));
         constexpr std::optional<AABB2d> overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
-        REQUIRE(overlap->GetMin() == Point2d(3.f, 3.f));
-        REQUIRE(overlap->GetMax() == Point2d(5.f, 5.f));
+        REQUIRE(overlap->get_min() == Point2d(3.f, 3.f));
+        REQUIRE(overlap->get_max() == Point2d(5.f, 5.f));
     }
     SECTION("Full overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(2.5, 2.5), Point2d(4.0, 4.0));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(2.5, 2.5), Point2d(4.0, 4.0));
         constexpr auto overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
         REQUIRE(overlap.value() == b);
@@ -645,33 +645,33 @@ TEST_CASE("ShapeMath::GetOverlap (AABB3)", "[ShapeMath]")
 {
     SECTION("No Overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(6, 6, 6), Point3d(10, 10, 10));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(6, 6, 6), Point3d(10, 10, 10));
         constexpr std::optional<AABB3d> overlap = GetOverlap(a, b);
         REQUIRE(!overlap.has_value());
     }
     SECTION("Touching Edges - No Overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(5, 5, 5), Point3d(10, 10, 10));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(5, 5, 5), Point3d(10, 10, 10));
         constexpr std::optional<AABB3d> overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
-        REQUIRE(overlap->GetMin() == Point3d(5.0, 5.0, 5.0));
-        REQUIRE(overlap->GetMax() == Point3d(5.0, 5.0, 5.0));
+        REQUIRE(overlap->get_min() == Point3d(5.0, 5.0, 5.0));
+        REQUIRE(overlap->get_max() == Point3d(5.0, 5.0, 5.0));
     }
     SECTION("Partial overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(3, 3, 3), Point3d(7, 7, 7));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(3, 3, 3), Point3d(7, 7, 7));
         constexpr std::optional<AABB3d> overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
-        REQUIRE(overlap->GetMin() == Point3d(3.0, 3.0, 3.0));
-        REQUIRE(overlap->GetMax() == Point3d(5.0, 5.0, 5.0));
+        REQUIRE(overlap->get_min() == Point3d(3.0, 3.0, 3.0));
+        REQUIRE(overlap->get_max() == Point3d(5.0, 5.0, 5.0));
     }
     SECTION("Full overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(2.5, 2.5, 2.5), Point3d(4.0, 4.0, 4.0));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(2.5, 2.5, 2.5), Point3d(4.0, 4.0, 4.0));
         constexpr auto overlap = GetOverlap(a, b);
         REQUIRE(overlap.has_value());
         REQUIRE(overlap.value() == b);
@@ -683,23 +683,23 @@ TEST_CASE("ShapeMath::GetOverlapPercentage (AABB2)", "[ShapeMath]")
     SECTION("Overlap")
     {
 
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(2.5, 2.5), Point2d(7, 7));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(2.5, 2.5), Point2d(7, 7));
         constexpr Percentd overlapPercentage = GetOverlapPercentage(a, b);
         REQUIRE(overlapPercentage == Percentd(0.25));
     }
     SECTION("No Overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(6, 6), Point2d(10, 10));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(6, 6), Point2d(10, 10));
         constexpr Percentd overlapPercentage = GetOverlapPercentage(a, b);
 
         REQUIRE(overlapPercentage == Percentd(0.0));
     }
     SECTION("Full overlap")
     {
-        constexpr AABB2d a = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 5));
-        constexpr AABB2d b = AABB2d::FromMinAndMax(Point2d(1, 1), Point2d(4, 4));
+        constexpr AABB2d a = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 5));
+        constexpr AABB2d b = AABB2d::from_min_and_max(Point2d(1, 1), Point2d(4, 4));
         constexpr Percentd overlapPercentage = GetOverlapPercentage(a, b);
         REQUIRE(overlapPercentage == Percentd(0.36));
     }
@@ -709,22 +709,22 @@ TEST_CASE("ShapeMath::GetOverlapPercentage (AABB3)", "[ShapeMath]")
 {
     SECTION("Overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(2.5, 2.5, 2.5), Point3d(7, 7, 7));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(2.5, 2.5, 2.5), Point3d(7, 7, 7));
         constexpr Percentd overlapPercentage = GetOverlapPercentage(a, b);
         REQUIRE(overlapPercentage == Percentd(0.125f));
     }
     SECTION("No overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(6, 6, 6), Point3d(10, 10, 10));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(6, 6, 6), Point3d(10, 10, 10));
         constexpr Percentd overlapPercentage = GetOverlapPercentage(a, b);
         REQUIRE(overlapPercentage == Percentd(0.0));
     }
     SECTION("Full overlap")
     {
-        constexpr AABB3d a = AABB3d::FromMinAndMax(Point3d(0, 0, 0), Point3d(5, 5, 5));
-        constexpr AABB3d b = AABB3d::FromMinAndMax(Point3d(1, 1, 1), Point3d(4, 4, 4));
+        constexpr AABB3d a = AABB3d::from_min_and_max(Point3d(0, 0, 0), Point3d(5, 5, 5));
+        constexpr AABB3d b = AABB3d::from_min_and_max(Point3d(1, 1, 1), Point3d(4, 4, 4));
         const Percentd overlapPercentage = GetOverlapPercentage(a, b);
         REQUIRE(overlapPercentage == Percentd(0.216));
     }
@@ -835,7 +835,7 @@ TEST_CASE("ShapeMath::ToTransform (Sphere)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::ToTransform (AABB3)", "[ShapeMath]")
 {
-    const AABB3d aabb = AABB3d::FromMinAndMax(Point3d(1, 2, 3), Point3d(5, 7, 9));
+    const AABB3d aabb = AABB3d::from_min_and_max(Point3d(1, 2, 3), Point3d(5, 7, 9));
     const Transform3d transform = ToTransform(aabb);
     REQUIRE(transform.GetPosition() == Point3d(3, 4.5, 6));
     REQUIRE(transform.GetRotation() == RotationMatrix3d::Identity());

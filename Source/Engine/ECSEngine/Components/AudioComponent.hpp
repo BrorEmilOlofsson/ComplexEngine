@@ -9,7 +9,7 @@ namespace CLX
     struct AudioComponent
     {
         AssetID<Audio> audioAsset;
-        AudioChannelID channelId = InvalidID<AudioChannelID>();
+        AudioChannelID channelId = clxstd::invalid_id<AudioChannelID>();
         float volume = 1.0f;
     };
 

@@ -661,7 +661,7 @@ namespace CLX
         struct EntityData
         {
             ComponentMask mask = {};
-            EntitySerializationID serializationID = InvalidID<EntitySerializationID>();
+            EntitySerializationID serializationID = clxstd::invalid_id<EntitySerializationID>();
             uint32_t generation = 0;
             bool isActive = true;
         };

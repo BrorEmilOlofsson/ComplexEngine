@@ -1,5 +1,7 @@
 #pragma once
-#include "Engine/Utility/IDWrapper.hpp"
+#include <type_traits>
+#include <concepts>
+#include "Engine/CLXSTL/id.hpp"
 
 namespace CLX
 {
@@ -11,16 +13,16 @@ namespace CLX
     };
 
     template<AssetTypeConcept AssetType>
-    using AssetID = IDWrapper<size_t, AssetType>;
+    using AssetID = clxstd::id<size_t, AssetType>;
 
-    using GenericAssetID = IDWrapper<size_t, struct GenericAssetIDTag>;
+    using GenericAssetID = clxstd::id<size_t, struct GenericAssetIDTag>;
 
-    constexpr GenericAssetID InvalidAssetID = InvalidID<GenericAssetID>();
+    constexpr GenericAssetID InvalidAssetID = clxstd::invalid_id<GenericAssetID>();
 
     template<typename T>
     [[nodiscard]] constexpr bool operator==(const GenericAssetID& lhs, const AssetID<T>& rhs) noexcept
     {
-        return lhs.id == rhs.id;
+        return lhs.value == rhs.value;
     }
 
     template<typename T>
@@ -32,12 +34,12 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr GenericAssetID ToGenericAssetID(const AssetID<T>& assetID)
     {
-        return GenericAssetID{ assetID.id };
+        return GenericAssetID{ assetID.value };
     }
 
     template<typename T>
     [[nodiscard]] constexpr AssetID<T> ToAssetID(const GenericAssetID& genericAssetID)
     {
-        return AssetID<T>{ genericAssetID.id };
+        return AssetID<T>{ genericAssetID.value };
     }
 }

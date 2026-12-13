@@ -355,7 +355,7 @@ namespace CLX
     [[nodiscard]] constexpr AABB3<T> GetBounds(const Sphere<T>& sphere)
     {
         const T diameter = sphere.GetDiameter().Value();
-        return AABB3<T>::FromCenterAndExtent(
+        return AABB3<T>::from_center_and_extent(
             sphere.GetCenter(),
             Vector3<T>(diameter, diameter, diameter)
         );
@@ -419,7 +419,7 @@ namespace CLX
         const Point3<T> min = center - axisExtents;
         const Point3<T> max = center + axisExtents;
 
-        return AABB3<T>::FromMinAndMax(min, max);
+        return AABB3<T>::from_min_and_max(min, max);
     }
 
     template<typename T>
@@ -530,7 +530,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T GetVolume(const AABB3<T>& aabb) noexcept
     {
-        const Vector3<T> size = aabb.GetExtent();
+        const Vector3<T> size = aabb.get_extent();
         return size.x * size.y * size.z;
     }
 
@@ -561,10 +561,10 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr bool IsOverlapping(const AABB2<T>& a, const AABB2<T>& b)
     {
-        const auto& aMin = a.GetMin();
-        const auto& aMax = a.GetMax();
-        const auto& bMin = b.GetMin();
-        const auto& bMax = b.GetMax();
+        const auto& aMin = a.get_min();
+        const auto& aMax = a.get_max();
+        const auto& bMin = b.get_min();
+        const auto& bMax = b.get_max();
         return !(aMax.x < bMin.x || aMin.x > bMax.x ||
             aMax.y < bMin.y || aMin.y > bMax.y);
     }
@@ -572,9 +572,9 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr bool IsOverlapping(const AABB3<T>& a, const AABB3<T>& b)
     {
-        return !(a.GetMax().x < b.GetMin().x || a.GetMin().x > b.GetMax().x ||
-            a.GetMax().y < b.GetMin().y || a.GetMin().y > b.GetMax().y ||
-            a.GetMax().z < b.GetMin().z || a.GetMin().z > b.GetMax().z);
+        return !(a.get_max().x < b.get_min().x || a.get_min().x > b.get_max().x ||
+            a.get_max().y < b.get_min().y || a.get_min().y > b.get_max().y ||
+            a.get_max().z < b.get_min().z || a.get_min().z > b.get_max().z);
     }
 
     template<typename T>
@@ -585,9 +585,9 @@ namespace CLX
             return std::nullopt; // No overlap
         }
 
-        return AABB2<T>::FromMinAndMax(
-            Max(a.GetMin(), b.GetMin()),
-            Min(a.GetMax(), b.GetMax())
+        return AABB2<T>::from_min_and_max(
+            Max(a.get_min(), b.get_min()),
+            Min(a.get_max(), b.get_max())
         );
     }
 
@@ -598,9 +598,9 @@ namespace CLX
         {
             return std::nullopt; // No overlap
         }
-        return AABB3<T>::FromMinAndMax(
-            Max(a.GetMin(), b.GetMin()),
-            Min(a.GetMax(), b.GetMax())
+        return AABB3<T>::from_min_and_max(
+            Max(a.get_min(), b.get_min()),
+            Min(a.get_max(), b.get_max())
         );
     }
 

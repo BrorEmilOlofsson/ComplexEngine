@@ -19,12 +19,12 @@ namespace CLX
             if (mUsedBounds.get_min() > 0)
             {
                 id = EntitySerializationID{ mUsedBounds.get_min() - 1 };
-                mUsedBounds.set_min(id.id);
+                mUsedBounds.set_min(id.value);
             }
             else if (mUsedBounds.get_max() < std::numeric_limits<uint64_t>::max())
             {
                 id = EntitySerializationID{ mUsedBounds.get_max() + 1 };
-                mUsedBounds.set_max(id.id);
+                mUsedBounds.set_max(id.value);
             }
             else
             {
@@ -37,7 +37,7 @@ namespace CLX
 
         void MarkIDAsUsed(const EntitySerializationID id)
         {
-            mUsedBounds.expand_to_contain(id.id);
+            mUsedBounds.expand_to_contain(id.value);
             auto [_, inserted] = mUsedIDs.insert(id);
             ASSERT(inserted, "ID has already been marked as used");
         }

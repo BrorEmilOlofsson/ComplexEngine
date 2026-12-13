@@ -29,7 +29,7 @@ TEST_CASE("Ray Vs Sphere Intersection")
 
 TEST_CASE("Ray Vs AABB Intersection")
 {
-	constexpr AABB3f aabb = AABB3f::FromMinAndMax(Point3f(0, 0, 0), Point3f(1, 1, 2));
+	constexpr AABB3f aabb = AABB3f::from_min_and_max(Point3f(0, 0, 0), Point3f(1, 1, 2));
 	constexpr Ray3f ray(Point3f(0.3f, 0, -1.f), UnitVector3f::Forward());
 
 	const auto result = IntersectionRayAABB(ray, aabb);

@@ -30,7 +30,7 @@ namespace CLX
 
                 Transform cameraSpaceTransform = ToLocalSpace(entityTransform, camera.GetTransform());
 
-                if (audioComponent.channelId == InvalidID<AudioChannelID>())
+                if (audioComponent.channelId == clxstd::invalid_id<AudioChannelID>())
                 {
                     auto audioOpt = assetManager.GetAsset(audioComponent.audioAsset);
                     if (audioOpt.has_value())

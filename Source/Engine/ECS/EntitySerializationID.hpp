@@ -1,12 +1,12 @@
 #pragma once
 #include <cstdint>
 #include <format>
-#include "Engine/Utility/IDWrapper.hpp"
+#include "Engine/CLXSTL/id.hpp"
 
 namespace CLX
 {
 
-    using EntitySerializationID = IDWrapper<uint64_t, struct EntitySerializationIDTag>;
+    using EntitySerializationID = clxstd::id<uint64_t, struct EntitySerializationIDTag>;
 
 }
 

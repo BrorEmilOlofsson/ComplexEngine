@@ -167,7 +167,7 @@ namespace CLX
                 renderList.AddModelInstance(ModelInstance(
                     worldTransform,
                     meshComponent.mesh,
-                    InvalidID<ModelAssetID>(),
+                    clxstd::invalid_id<ModelAssetID>(),
                     meshComponent.textures[TextureSlots::Albedo],
                     meshComponent.textures[TextureSlots::Normal],
                     meshComponent.textures[TextureSlots::Material],
@@ -199,7 +199,7 @@ namespace CLX
 
                 renderList.AddModelInstance(ModelInstance(
                     worldTransform,
-                    InvalidID<MeshAssetID>(),
+                    clxstd::invalid_id<MeshAssetID>(),
                     modelComponent.model,
                     modelComponent.textures[TextureSlots::Albedo],
                     modelComponent.textures[TextureSlots::Normal],

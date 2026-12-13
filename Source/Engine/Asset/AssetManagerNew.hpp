@@ -175,7 +175,7 @@ namespace CLX
             {
                 size_t operator()(const GenericAssetID& id) const
                 {
-                    return id.id;
+                    return id.value;
                 }
             };
 
@@ -214,7 +214,7 @@ namespace CLX
             storage.Store<T>(id, std::forward<T>(asset));
             mAssetPathToIDMap[p] = id;
             mAssetIDToPathMap[id] = p;
-            return AssetID<T>{ id.id };
+            return ToAssetID<T>(id);
         }
 
         template<typename T>
@@ -242,7 +242,7 @@ namespace CLX
             {
                 mAssetPathToIDMap[p] = id;
             }
-            return AssetID<T>{ id.id };
+            return ToAssetID<T>(id);
         }
 
 
@@ -273,7 +273,7 @@ namespace CLX
             {
                 return ToAssetID<T>(it->second);
             }
-            return InvalidID<AssetID<T>>();
+            return clxstd::invalid_id<AssetID<T>>();
         }
 
         [[nodiscard]] GenericAssetID GetAssetIDFromPath(const AssetPath& path) const

@@ -36,7 +36,7 @@ namespace CLX
         auto& entityIDsJSON = json["EntityIDs"];
         for (auto entityView : ecs.ViewEntities())
         {
-            entityIDsJSON.emplace_back(entityView.GetSerializationID().id);
+            entityIDsJSON.emplace_back(entityView.GetSerializationID().value);
         }
 
         auto& entitiesJSON = json["Entities"];
@@ -45,7 +45,7 @@ namespace CLX
         for (auto entityView : ecs.ViewEntities())
         {
             nlohmann::ordered_json& entityJson = entitiesJSON[i];
-            entityJson["SID"] = entityView.GetSerializationID().id;
+            entityJson["SID"] = entityView.GetSerializationID().value;
 
             SaveComponents(entityView, entityJson, newBlackboard);
             i++;
@@ -110,18 +110,18 @@ namespace CLX
         std::optional<clxstd::bounds<uint64_t>> usedSerializationIDBounds = entityIDGenerator.GetUsedIDBounds();
         if (usedSerializationIDBounds)
         {
-            if (usedSerializationIDBounds->contains(loadedSerializationID.id) && entityIDGenerator.IsIDUsed(loadedSerializationID))
+            if (usedSerializationIDBounds->contains(loadedSerializationID.value) && entityIDGenerator.IsIDUsed(loadedSerializationID))
             {
                 ASSERT(false, "Duplicate serialization ID detected");
             }
             else
             {
-                usedSerializationIDBounds->expand_to_contain(loadedSerializationID.id);
+                usedSerializationIDBounds->expand_to_contain(loadedSerializationID.value);
             }
         }
         else
         {
-            entityIDGenerator.SetUsedIDBounds(clxstd::bounds<uint64_t>::from_min_and_max(loadedSerializationID.id, loadedSerializationID.id));
+            entityIDGenerator.SetUsedIDBounds(clxstd::bounds<uint64_t>::from_min_and_max(loadedSerializationID.value, loadedSerializationID.value));
         }
     }
 

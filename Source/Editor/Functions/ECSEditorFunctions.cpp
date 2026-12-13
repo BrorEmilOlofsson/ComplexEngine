@@ -623,7 +623,7 @@ namespace CLX
         ECS& ecs;
         std::set<EntityID>& selectedEntityIDs;
         std::vector<EntityID>& rootEntities;
-        EntityCompositionAssetID entityCompositionAssetID = InvalidID<EntityCompositionAssetID>();
+        EntityCompositionAssetID entityCompositionAssetID = clxstd::invalid_id<EntityCompositionAssetID>();
         EntityCompositionInstantiationManager& entityCompositionInstantiationManager;
         EditorCommandTracker& commandTracker;
         std::string imGuiTag;
@@ -651,7 +651,7 @@ namespace CLX
 
                 SetEntitySelection(createdEntityID, params.selectedEntityIDs, params.commandTracker);
 
-                if (params.entityCompositionAssetID != InvalidID<EntityCompositionAssetID>())
+                if (params.entityCompositionAssetID != clxstd::invalid_id<EntityCompositionAssetID>())
                 {
                     auto s = params.entityCompositionInstantiationManager.GetInstantiations(params.entityCompositionAssetID);
 
@@ -690,7 +690,7 @@ namespace CLX
                             std::vector<EntityCompositionAssetID> parentComps = getParentComps(inst);
                             auto compositionPathOpt = params.assetManager.GetPathFromID(parentComps[0]);
                             ASSERT(compositionPathOpt.has_value(), "Failed to get composition path");
-                            std::println("EntityID: {}, ECSHandle: {}, ParentComp: {}", inst.rootEntityID.id, inst.ecsHandle.GetID().id, parentComps.empty() ? "null" : compositionPathOpt->GetPath().string());
+                            std::println("EntityID: {}, ECSHandle: {}, ParentComp: {}", inst.rootEntityID.id, inst.ecsHandle.GetID().value, parentComps.empty() ? "null" : compositionPathOpt->GetPath().string());
                         }
                     }
                 }
@@ -2348,7 +2348,7 @@ namespace CLX
                 DeinstantiateEntityComp(data.targetECSHandle, data.compositionAsset, data.parentID, data.entityInstantiations.get(), data.dataTypeRegistry.get(), data.assetManager.get());
             };
 
-        commandTracker.RegisterCommand(EditorCommand(data, doCommand, undoCommand, "Instantiate Entity Composition Internal: " + std::to_string(data.compositionAsset.id)));
+        commandTracker.RegisterCommand(EditorCommand(data, doCommand, undoCommand, "Instantiate Entity Composition Internal: " + std::to_string(data.compositionAsset.value)));
 
         ECS& targetECS = *targetECSHandle.Get();
         if (parentID == InvalidEntityID)
@@ -2437,7 +2437,7 @@ namespace CLX
         InstantiateEntityCompositionAndSelectRoot(
             targetECSHandle,
             toInstantiate,
-            InvalidID<EntityCompositionAssetID>(),
+            clxstd::invalid_id<EntityCompositionAssetID>(),
             parentID,
             compositionInstantiations,
             rootEntities,

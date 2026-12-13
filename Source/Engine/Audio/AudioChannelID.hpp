@@ -1,10 +1,10 @@
 #pragma once
 #include <cstdint>
-#include "Engine/Utility/IDWrapper.hpp"
+#include "Engine/CLXSTL/id.hpp"
 
 namespace CLX
 {
 
-    using AudioChannelID = IDWrapper<uint32_t, struct AudioChannelIDTag>;
+    using AudioChannelID = clxstd::id<uint32_t, struct AudioChannelIDTag>;
 
 }

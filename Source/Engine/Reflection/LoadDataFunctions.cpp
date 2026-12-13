@@ -129,7 +129,7 @@ namespace CLX
         const auto& entityMap = blackboard.Get<Key_EntitySerializationMap>();
         
         EntitySerializationID entitySerializationID;
-        ::FromJSON(entitySerializationID.id, json);
+        ::FromJSON(entitySerializationID.value, json);
         entityID = entityMap.at(entitySerializationID);
     }
 

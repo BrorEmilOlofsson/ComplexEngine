@@ -74,7 +74,7 @@ namespace CLX
             return chId;
         }
 
-        return InvalidID<AudioChannelID>();
+        return clxstd::invalid_id<AudioChannelID>();
     }
 
     void AudioManager::Update()

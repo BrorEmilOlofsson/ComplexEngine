@@ -191,7 +191,7 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] inline nlohmann::json ToJSON(const AssetID<T>& assetID)
 	{
-		nlohmann::json value = assetID.id;
+		nlohmann::json value = assetID.value;
         return value;
 	}
 

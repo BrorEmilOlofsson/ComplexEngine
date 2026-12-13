@@ -67,7 +67,7 @@ namespace CLX
                     p.selectedComponentPopupIndex,
                     p.componentSearchString,
                     p.copiedComponent,
-                    InvalidID<EntityCompositionAssetID>(),
+                    clxstd::invalid_id<EntityCompositionAssetID>(),
                     p.entityCompositionInstantiations,
                     newBlackboard
                 }
