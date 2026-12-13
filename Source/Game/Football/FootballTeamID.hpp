@@ -1,8 +1,14 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
+#include "Engine/CLXSTL/strong_type.hpp"
+#include <functional>
 
-using FootballTeamID = CLX::StrongType<size_t, struct STFootballTeamID>;
+using FootballTeamID = clxstd::strong_type<std::size_t, struct STFootballTeamID, clxstd::st::equatable>;
 
-bool Equals(FootballTeamID, FootballTeamID);
-
-std::size_t Hash(FootballTeamID);
+template<>
+struct std::hash<FootballTeamID>
+{
+    std::size_t operator()(const FootballTeamID& id) const noexcept
+    {
+        return std::hash<std::size_t>{}(id.value());
+    }
+};

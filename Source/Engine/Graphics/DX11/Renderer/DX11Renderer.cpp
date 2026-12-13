@@ -485,7 +485,7 @@ namespace CLX
             {
                 RotationMatrix3f matrix = RotationMatrix3f::FromY(drawCylinder.cylinder.GetAxis());
                 Point3f position = drawCylinder.cylinder.GetLowerPoint();
-                Vector3f scale = Vector3f(drawCylinder.cylinder.GetRadius().Value() * 2, drawCylinder.cylinder.GetHeight(), drawCylinder.cylinder.GetRadius().Value() * 2);
+                Vector3f scale = Vector3f(drawCylinder.cylinder.GetRadius().value() * 2, drawCylinder.cylinder.GetHeight(), drawCylinder.cylinder.GetRadius().value() * 2);
                 return Matrix4x4f::CreateTRSMatrix(position, matrix, scale);
             }
         );
@@ -514,7 +514,7 @@ namespace CLX
             [](const DrawSphere& sphere)
             {
                 Matrix4x4f matrix = Matrix4x4f::Identity();
-                const float radius = sphere.sphere.GetRadius().Value();
+                const float radius = sphere.sphere.GetRadius().value();
                 matrix.SetScale(Vector3f(radius, radius, radius));
                 matrix.SetTranslation(sphere.sphere.GetCenter());
                 return matrix;

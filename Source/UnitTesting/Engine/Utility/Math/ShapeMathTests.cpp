@@ -250,7 +250,7 @@ TEST_CASE("ShapeMath::GetCircumscribedCircle", "[ShapeMath]")
     constexpr Triangle2d triangle(Point2d(0.0f, 0.0f), Point2d(4.0f, 0.0f), Point2d(0.0f, 3.0f));
     const Circled circumscribedCircle = GetCircumscribedCircle(triangle);
     REQUIRE(circumscribedCircle.GetCenter() == Point2d(2.0f, 1.5f));
-    REQUIRE(circumscribedCircle.GetRadius().Value() == Approx(2.5));
+    REQUIRE(circumscribedCircle.GetRadius().value() == Approx(2.5));
 }
 
 TEST_CASE("ShapeMath::GetLength (LineSegment2)", "[ShapeMath]")
@@ -758,7 +758,7 @@ TEST_CASE("ShapeMath::SliceSphere", "[ShapeMath]")
         constexpr Planed plane = Planed::FromPointAndNormal(Point3d(0.0f, 0.0f, 0.0f), UnitVector3d::Up());
         const auto capResult = SliceSphere(sphere, plane);
         REQUIRE(capResult.has_value());
-        REQUIRE(capResult->GetHeight().Value() == Approx(5.0));
+        REQUIRE(capResult->GetHeight().value() == Approx(5.0));
         REQUIRE(capResult->GetNormal() == UnitVector3d::Up());
         REQUIRE(capResult->GetSphereCenter() == Point3d::Zero());
         REQUIRE(capResult->GetSphereRadius() == Radiusd(5.0));
@@ -769,7 +769,7 @@ TEST_CASE("ShapeMath::SliceSphere", "[ShapeMath]")
         constexpr Planed plane = Planed::FromPointAndNormal(Point3d(0.0f, 3.0f, 0.0f), UnitVector3d::Up());
         const auto capResult = SliceSphere(sphere, plane);
         REQUIRE(capResult.has_value());
-        REQUIRE(capResult->GetHeight().Value() == Approx(2.0));
+        REQUIRE(capResult->GetHeight().value() == Approx(2.0));
         REQUIRE(capResult->GetNormal() == UnitVector3d::Up());
         REQUIRE(capResult->GetSphereCenter() == Point3d::Zero());
         REQUIRE(capResult->GetSphereRadius() == Radiusd(5.0));

@@ -114,13 +114,13 @@ namespace CLX
 	template<typename T>
 	void FromJSON(Radians<T>& radians, const nlohmann::json& json)
 	{
-		::FromJSON(radians.Value(), json);
+		::FromJSON(radians.value(), json);
 	}
 
 	template<typename T>
 	void FromJSON(Degrees<T>& degrees, const nlohmann::json& json)
 	{
-		::FromJSON(degrees.Value(), json);
+		::FromJSON(degrees.value(), json);
 	}
 
 	template<typename T>

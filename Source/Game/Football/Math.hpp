@@ -3,6 +3,7 @@
 #include <optional>
 #include <cmath>
 #include <concepts>
+#include <cstdint>
 
 // Euler's number
 template<std::floating_point T>
@@ -32,7 +33,7 @@ constexpr T Remap(const T pValue, const T pOldMin, const T pOldMax, const T pNew
 	return Lerp(pNewMin, pNewMax, InverseLerp(pValue, pOldMin, pOldMax));
 }
 
-enum class eQuadraticReturn : uint8_t
+enum class eQuadraticReturn : std::uint8_t
 {
 	Min,
 	Max,

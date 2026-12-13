@@ -162,7 +162,7 @@ namespace CLX
 		nlohmann::json json;
 		json["Center"] = ToJSON(cylinder.GetCenter());
 		json["Axis"] = ToJSON(cylinder.GetAxis());
-		json["Radius"] = ::ToJSON(cylinder.GetRadius().Value());
+		json["Radius"] = ::ToJSON(cylinder.GetRadius().value());
 		json["Height"] = ::ToJSON(cylinder.GetHeight());
 		return json;
     }
@@ -173,12 +173,12 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] nlohmann::json ToJSON(const Radians<T>& radians)
 	{
-		return ::ToJSON(radians.Value());
+		return ::ToJSON(radians.value());
 	}
 	template<typename T>
 	[[nodiscard]] nlohmann::json ToJSON(const Degrees<T>& degrees)
 	{
-		return ::ToJSON(degrees.Value());
+		return ::ToJSON(degrees.value());
 	}
 
 	[[nodiscard]] nlohmann::json ToJSON(const EntityID& entityID, const Blackboard& blackboard);

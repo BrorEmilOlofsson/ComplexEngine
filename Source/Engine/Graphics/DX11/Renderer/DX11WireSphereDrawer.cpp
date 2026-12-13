@@ -80,7 +80,7 @@ namespace CLX
         context.UpdateSubresource(mVertexBuffer.Get(), 0, nullptr, mMeshData.vertices.data(), 0, 0);
 
         Transform transform;
-        const float radius = drawSphere.sphere.GetRadius().Value();
+        const float radius = drawSphere.sphere.GetRadius().value();
         transform.SetScale(Vector3f(radius, radius, radius));
         transform.SetPosition(drawSphere.sphere.GetCenter());
 

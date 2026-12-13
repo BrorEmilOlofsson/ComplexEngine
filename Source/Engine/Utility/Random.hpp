@@ -3,6 +3,7 @@
 #include <random>
 #include <cstdint>
 #include <iterator>
+#include <functional>
 #include "Engine/CLXSTL/bounds.hpp"
 #include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Utility/Probability/OutcomeTable.hpp"

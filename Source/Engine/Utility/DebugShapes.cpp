@@ -63,7 +63,7 @@ namespace CLX
 		constexpr std::size_t lineCount = 20;
 		constexpr Radiansf rotationAngle = ToRadians(Degreesf(360) / static_cast<float>(lineCount));
 
-		const Point3f startPoint = disk.GetCenter() + GetPerpendicularVector(disk.GetNormal()) * disk.GetRadius().Value();
+		const Point3f startPoint = disk.GetCenter() + GetPerpendicularVector(disk.GetNormal()) * disk.GetRadius().value();
 		Point3f previousPoint = startPoint;
 
 		std::array<DrawLine, lineCount> lines{};
@@ -95,7 +95,7 @@ namespace CLX
 		constexpr std::size_t lineCount = 20;
 		constexpr Radiansf rotationAngle = ToRadians(Degreesf(360) / static_cast<float>(lineCount));
 
-		const Point3f startPoint = cylinder.GetLowerPoint() + GetPerpendicularVector(cylinder.GetAxis()) * cylinder.GetRadius().Value();
+		const Point3f startPoint = cylinder.GetLowerPoint() + GetPerpendicularVector(cylinder.GetAxis()) * cylinder.GetRadius().value();
 
 		const Vector3f toOther = cylinder.GetAxis() * cylinder.GetHeight();
 

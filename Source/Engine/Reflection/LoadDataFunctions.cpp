@@ -89,9 +89,9 @@ namespace CLX
         position.z = data["Position"]["z"];
 
         Rotatorf rotation;
-        rotation.Pitch().Value() = data["Rotation"]["x"];
-        rotation.Yaw().Value() = data["Rotation"]["y"];
-        rotation.Roll().Value() = data["Rotation"]["z"];
+        rotation.Pitch().value() = data["Rotation"]["x"];
+        rotation.Yaw().value() = data["Rotation"]["y"];
+        rotation.Roll().value() = data["Rotation"]["z"];
 
         Vector3f scale;
         scale.x = data["Scale"]["x"];

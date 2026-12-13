@@ -84,7 +84,7 @@ namespace CLX
 	template<typename T>
 	ViewAndEditResult ViewAndEditValue(Degrees<T>& degrees, const std::string& variableName)
 	{
-		return ViewAndEditValue(degrees.Value(), variableName);
+		return ViewAndEditValue(degrees.value(), variableName);
 	}
 
 	template<typename T>
@@ -140,7 +140,7 @@ namespace CLX
 			}
 		}
 		{
-			T radius = cylinder.GetRadius().Value();
+			T radius = cylinder.GetRadius().value();
 			ViewAndEditResult radiusViewAndEditResult = ViewAndEditValue(radius, "Radius", 0.01f, 0.01f, FLT_MAX);
 			viewAndEditResult.isEdited |= radiusViewAndEditResult.isEdited;
 			viewAndEditResult.isActive |= radiusViewAndEditResult.isActive;
@@ -227,7 +227,7 @@ namespace CLX
 			}
 		}
 		{
-			T radius = sphere.GetRadius().Value();
+			T radius = sphere.GetRadius().value();
 			ViewAndEditResult radiusViewAndEditResult = ViewAndEditValue(radius, "Radius", 0.01f, 0.01f, FLT_MAX);
             viewAndEditResult.isEdited |= radiusViewAndEditResult.isEdited;
 			viewAndEditResult.isActive |= radiusViewAndEditResult.isActive;

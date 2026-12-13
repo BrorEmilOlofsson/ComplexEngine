@@ -2,7 +2,7 @@
 #include <vector>
 #include <functional>
 #include <optional>
-#include "Engine/Utility/StrongType.hpp"
+#include "Engine/CLXSTL/strong_type.hpp"
 #include "Engine/Math/DynamicPoint.hpp"
 
 namespace CLX
@@ -23,7 +23,7 @@ namespace CLX
 
 	};
 
-	using SaturatedFloat = StrongCheckedType<float, Saturate<float>, struct SaturatedFloatTag>;
+	using SaturatedFloat = clxstd::strong_checked_type<float, Saturate<float>, struct SaturatedFloatTag>;
 
 	using DynamicPointOptf = DynamicPoint<std::optional<SaturatedFloat>>;
 

@@ -1,4 +1,4 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
+#include "Engine/CLXSTL/strong_type.hpp"
 
-using FootballMatchID = CLX::StrongType<std::size_t, struct STFootballMatchID>;
+using FootballMatchID = clxstd::strong_type<std::size_t, struct STFootballMatchID>;

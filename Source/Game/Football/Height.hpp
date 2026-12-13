@@ -1,5 +1,4 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
-#include <ratio>
+#include "Engine/CLXSTL/strong_type.hpp"
 
-using Height = CLX::StrongType<float, struct STHeight>;
+using Height = clxstd::strong_type<float, struct STHeight>;

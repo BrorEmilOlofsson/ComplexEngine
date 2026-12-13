@@ -115,12 +115,12 @@ namespace CLX
 	constexpr void Rotator<T>::Normalize360()
 	{
 		Normalize180();
-		if (mPitch.Value() < 0)
-			mPitch.Value() += 360;
-		if (mYaw.Value() < 0)
-			mYaw.Value() += 360;
-		if (mRoll.Value() < 0)
-			mRoll.Value() += 360;
+		if (mPitch.value() < 0)
+			mPitch += Degrees<T>(360);
+		if (mYaw.value() < 0)
+			mYaw += Degrees<T>(360);
+		if (mRoll.value() < 0)
+			mRoll += Degrees<T>(360);
 	}
 
 	template<typename T>

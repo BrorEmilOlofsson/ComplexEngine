@@ -1,14 +1,12 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
+#include <concepts>
+#include "Engine/CLXSTL/strong_type.hpp"
 #include "Engine/Utility/Clamper.hpp"
 
 namespace CLX
 {
 	template<std::floating_point T>
-	using Percent = StrongCheckedType<T, Clamper<T, T{0}, T{1}>, struct PercentTag>;
-
-	template<std::floating_point T>
-	constexpr auto Compare(const Percent<T>& a, const Percent<T>& b) -> bool;
+	using Percent = clxstd::strong_checked_type<T, Clamper<T{0}, T{1}>, struct PercentTag, clxstd::st::equatable, clxstd::st::comparable>;
 
 	using Percentf = Percent<float>;
 	using Percentd = Percent<double>;

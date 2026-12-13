@@ -22,7 +22,7 @@ namespace CLX
 	constexpr bool DetectCollision(const Point3<T>& point, const Sphere<T>& sphere)
 	{
 		const T distanceSquared = DistanceSquared(point, sphere.GetCenter());
-		const T sumRadiiSquared = Square(sphere.GetRadius().Value());
+		const T sumRadiiSquared = Square(sphere.GetRadius().value());
 		return distanceSquared <= sumRadiiSquared;
 	}
 
@@ -30,7 +30,7 @@ namespace CLX
 	constexpr bool DetectCollision(const Sphere<T>& sphere1, const Sphere<T>& sphere2)
 	{
 		const T distanceSquared = DistanceSquared(sphere1.GetCenter(), sphere2.GetCenter());
-		const T sumRadiiSquared = Square(sphere1.GetRadius() + sphere2.GetRadius());
+		const T sumRadiiSquared = Square(sphere1.GetRadius().value()) + Square(sphere2.GetRadius().value());
 		return distanceSquared <= sumRadiiSquared;
 	}
 
@@ -50,7 +50,7 @@ namespace CLX
 			(closestPoint.y - sphereCenter.y) * (closestPoint.y - sphereCenter.y) +
 			(closestPoint.z - sphereCenter.z) * (closestPoint.z - sphereCenter.z);
 
-        const float radius = sphere.GetRadius().Value();
+        const float radius = sphere.GetRadius().value();
 		// If the distance is less than the radius, they intersect
 		return distanceSquared < Square(radius);
 	}
@@ -59,7 +59,7 @@ namespace CLX
 	{
 		const Vector3f rayOriginToSphere = sphere.GetCenter() - ray.GetOrigin();
 
-        const float radius = sphere.GetRadius().Value();
+        const float radius = sphere.GetRadius().value();
 		const float sphereRadiusSqr = Square(radius);
 		if (LengthSquared(rayOriginToSphere) <= sphereRadiusSqr)
 		{
@@ -226,10 +226,10 @@ namespace CLX
 	constexpr bool DetectCollision(const Sphere<T>& sphere, const Cylinder<T>& cylinder)
 	{
 		const Point3<T>& sphereCenter = sphere.GetCenter();
-		const T sphereRadius = sphere.GetRadius().Value();
+		const T sphereRadius = sphere.GetRadius().value();
 		const Point3<T> cylinderP0 = cylinder.GetLowerPoint();
 		const Point3<T> cylinderP1 = cylinder.GetUpperPoint();
-		const T cylinderRadius = cylinder.GetRadius().Value();
+		const T cylinderRadius = cylinder.GetRadius().value();
 
 		const UnitVector3<T>& cylinderAxis = cylinder.GetAxis();
 		//const Vector3<T> cylinderAxis = cylinderP1 - cylinderP0;

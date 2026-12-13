@@ -1,34 +1,33 @@
 #pragma once
 #include "Engine/Math/Math.hpp"
-#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {
 
-    template<typename T, T Min, T Max>
+    template<auto Min, auto Max>
     struct Clamper
     {
+        template<typename T>
         constexpr T operator()(const T& value) const
         {
-            return Clamp(value, Min, Max);
+            return Clamp(value, static_cast<T>(Min), static_cast<T>(Max));
         }
     };
 
     template<int Min, int Max>
-    using Clamper_i = Clamper<int, Min, Max>;
+    using Clamper_i = Clamper<Min, Max>;
 
     template<unsigned int Min, unsigned int Max>
-    using Clamper_ui = Clamper<unsigned int, Min, Max>;
+    using Clamper_ui = Clamper<Min, Max>;
 
     template<unsigned long long Min, unsigned long long Max>
-    using Clamper_ull = Clamper<unsigned long long, Min, Max>;
+    using Clamper_ull = Clamper<Min, Max>;
 
     template<float Min, float Max>
-    using Clamper_f = Clamper<float, Min, Max>;
+    using Clamper_f = Clamper<Min, Max>;
 
     template<double Min, double Max>
-    using Clamper_d = Clamper<double, Min, Max>;
-
+    using Clamper_d = Clamper<Min, Max>;
 
     template<typename T, T N>
     using MaxF = decltype([](const T& value) -> T { return Max(value, N); });
@@ -42,15 +41,12 @@ namespace CLX
     template<typename T>
     using NegativeOrZeroChecker = MinF<T, 0>;
 
-    template<typename T>
-    struct PositiveOrZeroAsserter
+    struct NonNegativeChecker
     {
-        constexpr void operator()(const T& value) const
+        template<typename T>
+        [[nodiscard]] constexpr bool operator()(const T& value) const
         {
-            if (value < 0)
-            {
-                ASSERT(false, "Value must be 0 or positive");
-            }
+            return value >= 0;
         }
     };
 

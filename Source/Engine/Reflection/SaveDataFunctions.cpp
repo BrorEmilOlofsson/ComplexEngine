@@ -85,9 +85,9 @@ namespace CLX
         json["Position"]["y"] = position.y;
         json["Position"]["z"] = position.z;
 
-        json["Rotation"]["x"] = rotation.Pitch().Value();
-        json["Rotation"]["y"] = rotation.Yaw().Value();
-        json["Rotation"]["z"] = rotation.Roll().Value();
+        json["Rotation"]["x"] = rotation.Pitch().value();
+        json["Rotation"]["y"] = rotation.Yaw().value();
+        json["Rotation"]["z"] = rotation.Roll().value();
 
         json["Scale"]["x"] = scale.x;
         json["Scale"]["y"] = scale.y;
@@ -244,7 +244,7 @@ namespace CLX
 
         json["Position"] = ToJSON(camera.GetPosition());
 
-        json["HorizontalFoV"] = camera.GetHorizontalFOV().Value();
+        json["HorizontalFoV"] = camera.GetHorizontalFOV().value();
         json["NearPlane"] = camera.GetNearPlane();
         json["FarPlane"] = camera.GetFarPlane();
 

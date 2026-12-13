@@ -38,8 +38,8 @@ namespace CLX
 				for (AIAction& action : mActions)
 				{
 					const float evaluation = DistanceSquared(action.GetPoint(), mPoint, 
-						[](const auto& a) -> float { return a ? a->Value() : 0.f; },
-						[](const auto& b) -> float { return b.Value(); });
+						[](const auto& a) -> float { return a ? a->value() : 0.f; },
+						[](const auto& b) -> float { return b.value(); });
 					if (evaluation < min)
 					{
 						min = evaluation;

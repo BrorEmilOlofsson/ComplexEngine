@@ -31,7 +31,7 @@ namespace CLX
             ImGui::Text("Drag Navmesh Here");
             if (auto objAsset = ObjectTarget<AssetPath_OBJ>())
             {
-                const std::filesystem::path navmeshPath = std::filesystem::path(objAsset->Value().View());
+                const std::filesystem::path navmeshPath = std::filesystem::path(objAsset->value().View());
                 navmesh = Navmesh(NavmeshLoader::LoadMesh(navmeshPath));
                 activeScene.SetNavmeshPath(navmeshPath);
             }

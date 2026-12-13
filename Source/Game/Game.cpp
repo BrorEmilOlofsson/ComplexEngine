@@ -236,7 +236,7 @@ namespace CLX
 
 		for (const FootballMatchID footballMatchID : competitionMatches)
 		{
-			const FootballMatch& match = pMatches[footballMatchID.Value()];
+			const FootballMatch& match = pMatches[footballMatchID.value()];
 
 			TeamTableData& team1Data = table[idMap.at(match.GetTeam1ID())];
 			TeamTableData& team2Data = table[idMap.at(match.GetTeam2ID())];
@@ -255,7 +255,7 @@ namespace CLX
 		std::cout << "Name | " << "MP" << " | " << "P" << " | " << "GS" << std::endl;
 		for (auto& teamTableData : pTable)
 		{
-			std::cout << pTeams[teamTableData.mTeamID.Value()].GetName() << "\t | " << teamTableData.mMatchesPlayed <<
+			std::cout << pTeams[teamTableData.mTeamID.value()].GetName() << "\t | " << teamTableData.mMatchesPlayed <<
 				" | " << teamTableData.mPoints << " | " << teamTableData.mGoalsScored << "\n";
 		}
 	}
@@ -285,7 +285,7 @@ namespace CLX
 	{
 		for (auto& playerID : pSquad.GetPlayers())
 		{
-			PrintPlayer(pPlayers[playerID.Value()]);
+			PrintPlayer(pPlayers[playerID.value()]);
 		}
 	}
 

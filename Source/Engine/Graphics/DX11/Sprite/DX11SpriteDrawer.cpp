@@ -66,7 +66,7 @@ namespace CLX
 			ToXMFloat2(sprite.GetPosition()), // position
 			&uvRect, // UV RECT
 			ToXMVector(sprite.GetColor()), // Color
-			sprite.GetRotation().Value(), // Rotation
+			sprite.GetRotation().value(), // Rotation
 			ToXMFloat2(sprite.GetPivot()), // Pivot
 			ToXMFloat2(sprite.GetScale()), // Scale
 			DirectX::SpriteEffects_None, // SpriteEffect Flip X,Y

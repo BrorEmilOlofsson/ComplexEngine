@@ -1,14 +1,10 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
+#include "Engine/CLXSTL/strong_type.hpp"
 #include "Height.hpp"
 #include "Engine/Utility/Clamper.hpp"
 
-using FootballPlayerStat = CLX::StrongCheckedType<float, CLX::Clamper_f<0.f, 100.f>, struct STFootballPlayerStat>;
-
-FootballPlayerStat Add(FootballPlayerStat a, FootballPlayerStat b);
-FootballPlayerStat Subtract(FootballPlayerStat a, FootballPlayerStat b);
-FootballPlayerStat& AddEqual(FootballPlayerStat& a, FootballPlayerStat b);
-FootballPlayerStat& SubtractEqual(FootballPlayerStat& a, FootballPlayerStat b);
+using FootballPlayerStat = clxstd::strong_checked_type<float, CLX::Clamper_f<0.f, 100.f>, struct STFootballPlayerStat,
+    clxstd::st::addable, clxstd::st::subtractable>;
 
 class FootballPlayerStats final
 {

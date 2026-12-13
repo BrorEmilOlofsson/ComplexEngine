@@ -166,7 +166,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T Sin(const Radians<T>& angle) noexcept
     {
-        return std::sin(angle.Value());
+        return std::sin(angle.value());
     }
 
     template<typename T>
@@ -178,7 +178,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T Cos(const Radians<T>& angle) noexcept
     {
-        return std::cos(angle.Value());
+        return std::cos(angle.value());
     }
 
     template<typename T>
@@ -190,7 +190,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T Tan(const Radians<T>& angle) noexcept
     {
-        return std::tan(angle.Value());
+        return std::tan(angle.value());
     }
 
     template<typename T>

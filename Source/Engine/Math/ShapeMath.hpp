@@ -354,7 +354,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr AABB3<T> GetBounds(const Sphere<T>& sphere)
     {
-        const T diameter = sphere.GetDiameter().Value();
+        const T diameter = sphere.GetDiameter().value();
         return AABB3<T>::from_center_and_extent(
             sphere.GetCenter(),
             Vector3<T>(diameter, diameter, diameter)
@@ -365,7 +365,7 @@ namespace CLX
     [[nodiscard]] constexpr AABB3<T> GetBounds(const Cylinder<T> cylinder)
     {
         const Point3<T> center = cylinder.GetCenter();
-        const T radius = cylinder.GetRadius().Value();
+        const T radius = cylinder.GetRadius().value();
         //const T halfHeight = cylinder.GetHeight() / T{ 2 };
         const UnitVector3<T> axis = cylinder.GetAxis();
         const Point3<T> topCenter = cylinder.GetUpperPoint();
@@ -400,7 +400,7 @@ namespace CLX
     {
         const UnitVector3<T> normal = disk.GetNormal();
         const Point3<T> center = disk.GetCenter();
-        const T radius = disk.GetRadius().Value();
+        const T radius = disk.GetRadius().value();
 
         auto axisExtent = [&](T nComp) constexpr -> T
             {
@@ -511,7 +511,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T GetArea(const Circle<T>& circle) noexcept
     {
-        return PI<T> *Square(circle.GetRadius().Value());
+        return PI<T> *Square(circle.GetRadius().value());
     }
 
     template<typename Ret = float, typename T>
@@ -537,13 +537,13 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T GetVolume(const Sphere<T>& sphere) noexcept
     {
-        return static_cast<T>((4.0 / 3.0) * PI<T> *Cube(sphere.GetRadius().Value()));
+        return static_cast<T>((4.0 / 3.0) * PI<T> *Cube(sphere.GetRadius().value()));
     }
 
     template<typename T>
     [[nodiscard]] constexpr T GetVolume(const Cylinder<T>& cylinder) noexcept
     {
-        return PI<T> *Square(cylinder.GetRadius().Value()) * cylinder.GetHeight();
+        return PI<T> *Square(cylinder.GetRadius().value()) * cylinder.GetHeight();
     }
 
     template<typename T>
@@ -633,13 +633,13 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T GetSurfaceArea(const Sphere<T>& sphere) noexcept
     {
-        return static_cast<T>(4.0f * PI<T> *Square(sphere.GetRadius().Value()));
+        return static_cast<T>(4.0f * PI<T> *Square(sphere.GetRadius().value()));
     }
 
     template<typename T>
     [[nodiscard]] constexpr T GetSurfaceArea(const SphericalCap<T>& cap) noexcept
     {
-        return static_cast<T>(2.0f * PI<T> *cap.GetSphereRadius().Value() * cap.GetHeight().Value());
+        return static_cast<T>(2.0f * PI<T> *cap.GetSphereRadius().value() * cap.GetHeight().value());
     }
 
     enum class eSliceSphereError
@@ -654,12 +654,12 @@ namespace CLX
         const UnitVector3<T> normal = plane.GetNormal();
 
         const auto distance = GetDistance(plane, sphere.GetCenter());
-        if (distance >= sphere.GetRadius().Value())
+        if (distance >= sphere.GetRadius().value())
         {
             return std::unexpected(eSliceSphereError::NoIntersection);
         }
 
-        const T height = sphere.GetRadius().Value() - distance;
+        const T height = sphere.GetRadius().value() - distance;
 
         return SphericalCap<T>::FromSphereAndNormalAndHeight(sphere, normal, Height<T>(height));
     }
@@ -677,7 +677,7 @@ namespace CLX
             return std::unexpected(eSphereDiskFacingPointError::PointEqualsCenter);
         }
         const UnitVector3<T> toPoint = GetUnitVector(sphere.GetCenter(), point);
-        return Disk<T>(sphere.GetCenter() + toPoint * sphere.GetRadius().Value(), toPoint, sphere.GetRadius());
+        return Disk<T>(sphere.GetCenter() + toPoint * sphere.GetRadius().value(), toPoint, sphere.GetRadius());
     }
 
     enum class eGetVisibleSphereDiskFacingPointError
@@ -692,7 +692,7 @@ namespace CLX
         // Vector from point to sphere center
         const Vector3<T> V = sphere.GetCenter() - point;
         const T d2 = Dot(V, V);
-        const T r = sphere.GetRadius().Value();
+        const T r = sphere.GetRadius().value();
         const T r2 = r * r;
 
         // If the point is inside or on the sphere, return an empty disk
@@ -748,7 +748,7 @@ namespace CLX
     [[nodiscard]] constexpr Transform3<T> ToTransform(const Sphere<T>& sphere)
     {
         Transform3<T> transform = Transform3<T>::FromPosition(sphere.GetCenter());
-        transform.SetScale(Vector3<T>(sphere.GetRadius().Value()));
+        transform.SetScale(Vector3<T>(sphere.GetRadius().value()));
         return transform;
     }
 
@@ -765,7 +765,7 @@ namespace CLX
     {
         Transform3<T> transform = Transform3<T>::FromPosition(cylinder.GetCenter());
         transform.SetRotation(RotationMatrix3<T>::FromY(cylinder.GetAxis()));
-        const Vector3<T> scale = Vector3<T>(cylinder.GetRadius().Value(), cylinder.GetHeight() / T{ 2 }, cylinder.GetRadius().Value());
+        const Vector3<T> scale = Vector3<T>(cylinder.GetRadius().value(), cylinder.GetHeight() / T{ 2 }, cylinder.GetRadius().value());
         transform.SetScale(scale);
         return transform;
     }

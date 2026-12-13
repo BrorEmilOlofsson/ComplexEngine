@@ -1,5 +1,6 @@
 #pragma once
 #include <limits>
+#include <optional>
 #include "Engine/Math/Shapes/AABB3.hpp"
 #include "Engine/Math/Shapes/Plane.hpp"
 #include "Engine/Math/Shapes/Sphere.hpp"
@@ -25,7 +26,7 @@ namespace CLX
 	[[nodiscard]] constexpr std::optional<RayHitResult> IntersectionRaySphere(const Ray3f& ray, const Spheref& sphere)
 	{
 		const float b = 2.0f * Dot(ray.GetOrigin() - sphere.GetCenter(), ray.GetDirection());
-		const float c = DistanceSquared(ray.GetOrigin(), sphere.GetCenter()) - Square(sphere.GetRadius().Value());
+		const float c = DistanceSquared(ray.GetOrigin(), sphere.GetCenter()) - Square(sphere.GetRadius().value());
 		const float discriminant = b * b - 4.0f * c;
 
 		if (discriminant < 0.0f)
@@ -157,7 +158,7 @@ namespace CLX
 
 		if (planeResult)
 		{
-			if (IsInRange(planeResult->hitPoint, disk.GetCenter(), disk.GetRadius().Value()))
+			if (IsInRange(planeResult->hitPoint, disk.GetCenter(), disk.GetRadius().value()))
 			{
 				return planeResult;
 			}

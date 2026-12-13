@@ -100,7 +100,7 @@ namespace CLX
 
     static ViewAndEditResult CustomDragFloat3(const char* label, Rotatorf& rotator)
     {
-        return CustomDragFloat3(label, rotator.Pitch().Value(), rotator.Yaw().Value(), rotator.Roll().Value());
+        return CustomDragFloat3(label, rotator.Pitch().value(), rotator.Yaw().value(), rotator.Roll().value());
     }
 }
 
@@ -615,7 +615,7 @@ namespace CLX
         float nearPlane = camera.GetNearPlane();
         float farPlane = camera.GetFarPlane();
 
-        if (ImGui::DragFloat("HorizontalFoV", &horizontalFoV.Value(), 0.1f, 0.f, 179.f))
+        if (ImGui::DragFloat("HorizontalFoV", &horizontalFoV.value(), 0.1f, 0.f, 179.f))
         {
             camera.SetHorizontalFOV(ToRadians(horizontalFoV));
             viewAndEditResult.isEdited = true;

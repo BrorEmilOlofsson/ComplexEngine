@@ -1,9 +1,4 @@
 #pragma once
-#include "Engine/Utility/StrongType.hpp"
+#include "Engine/CLXSTL/strong_type.hpp"
 
-using FootballPlayerID = CLX::StrongType<std::size_t, struct STFootballPlayerID>;
-
-inline bool operator==(FootballPlayerID a, FootballPlayerID b)
-{
-	return a.Value() == b.Value();
-}
+using FootballPlayerID = clxstd::strong_type<std::size_t, struct STFootballPlayerID, clxstd::st::equality_comparable>;

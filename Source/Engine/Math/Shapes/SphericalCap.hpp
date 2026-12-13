@@ -51,7 +51,7 @@ namespace CLX
         , mNormal(normal)
         , mHeight(height)
     {
-        ASSERT(height.Value() <= sphere.GetDiameter().Value(), "Height of spherical cap cannot be greater than the diameter of the sphere");
+        ASSERT(height.value() <= sphere.GetDiameter().value(), "Height of spherical cap cannot be greater than the diameter of the sphere");
     }
 
     template<typename T>
@@ -87,13 +87,13 @@ namespace CLX
     template<typename T>
     constexpr Point3<T> SphericalCap<T>::GetApex() const noexcept
     {
-        return mSphere.GetCenter() + mNormal * mSphere.GetRadius().Value();
+        return mSphere.GetCenter() + mNormal * mSphere.GetRadius().value();
     }
 
     template<typename T>
     constexpr Point3<T> SphericalCap<T>::GetBaseCenter() const noexcept
     {
-        return mSphere.GetCenter() + mNormal * (mSphere.GetRadius().Value() - mHeight.Value());
+        return mSphere.GetCenter() + mNormal * (mSphere.GetRadius().value() - mHeight.value());
     }
 
     template<typename T>
