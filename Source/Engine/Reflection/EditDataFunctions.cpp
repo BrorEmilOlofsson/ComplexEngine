@@ -359,7 +359,12 @@ namespace CLX
             const Point3f start = origin;
             const Point3f end = start + value;
             const Color color = Colors::Orange;
-            renderList.AddArrow(DrawArrow{ start, end, color });
+            renderList.AddArrow(DrawArrow
+                {
+                    .arrow = Arrow3f::FromStartAndEndAndThickness(start, end, Radiusf(1.f)),
+                    .color = color
+                }
+            );
         }
 
         return viewAndEditResult;

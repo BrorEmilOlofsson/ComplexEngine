@@ -4,6 +4,7 @@
 #include "Engine/Math/Shapes/Sphere.hpp"
 #include "Engine/Math/Shapes/Cylinder.hpp"
 #include "Engine/Math/Shapes/Plane.hpp"
+#include "Engine/Math/Shapes/Arrow3.hpp"
 #include "Engine/Utility/Color.hpp"
 
 namespace CLX
@@ -23,10 +24,8 @@ namespace CLX
 
 	struct DrawArrow
 	{
-		Point3f startPoint;
-		Point3f endPoint = Point3f(0, 1, 0);
+		Arrow3f arrow;
 		Color color;
-		float thickness = 1.f;
 	};
 
 	struct DrawPyramid

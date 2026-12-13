@@ -503,9 +503,9 @@ namespace CLX
         mArrowRenderer.Render(*mDeviceContext.Get(), unlitPixelShader, vertexShader, renderList.GetArrows(), colorCB,
             [](const DrawArrow& drawArrow)
             {
-                RotationMatrix3f matrix = RotationMatrix3f::FromY(GetUnitVector(drawArrow.startPoint, drawArrow.endPoint));
-                Point3f position = drawArrow.startPoint;
-                Vector3f scale = Vector3f(drawArrow.thickness, Distance(drawArrow.startPoint, drawArrow.endPoint), drawArrow.thickness);
+                RotationMatrix3f matrix = RotationMatrix3f::FromY(GetUnitVector(drawArrow.arrow.Start(), drawArrow.arrow.End()));
+                Point3f position = drawArrow.arrow.Start();
+                Vector3f scale = Vector3f(drawArrow.arrow.Thickness().value(), Distance(drawArrow.arrow.Start(), drawArrow.arrow.End()), drawArrow.arrow.Thickness().value());
                 return  Matrix4x4f::CreateTRSMatrix(position, matrix, scale);
             }
         );

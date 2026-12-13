@@ -304,12 +304,14 @@ namespace CLX
         ecs.ForEach([&](const EntityID entityID, const ArrowComponent& arrowComponent)
             {
                 const Transform& worldTransform = GetEntityWorldTransform(ecs, entityID);
+
+                const Point3f startPoint = worldTransform.GetPosition();
+                const Point3f endPoint = worldTransform.GetPosition() + worldTransform.GetForwardVector() * arrowComponent.length;
+
                 DrawArrow arrow
                 {
-                    .startPoint = worldTransform.GetPosition(),
-                    .endPoint = worldTransform.GetPosition() + worldTransform.GetForwardVector() * arrowComponent.length,
+                    .arrow = Arrow3f::FromStartAndEndAndThickness(startPoint, endPoint, Radiusf(arrowComponent.thickness)),
                     .color = arrowComponent.color,
-                    .thickness = arrowComponent.thickness,
                 };
                 renderList.AddArrow(arrow);
             });
