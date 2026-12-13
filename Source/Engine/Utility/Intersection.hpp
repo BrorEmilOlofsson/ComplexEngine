@@ -71,8 +71,8 @@ namespace CLX
 		const Point3f& rayOrigin = ray.GetOrigin();
 		const UnitVector3f& rayDirection = ray.GetDirection();
 
-		const Point3f& min = aabb.GetMin();
-		const Point3f& max = aabb.GetMax();
+		const Point3f& min = aabb.get_min();
+		const Point3f& max = aabb.get_max();
 
 		if (Abs(rayDirection.X()) < std::numeric_limits<float>::epsilon())
 		{

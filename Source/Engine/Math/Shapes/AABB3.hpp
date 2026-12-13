@@ -1,10 +1,11 @@
 #pragma once
-#include "Engine/CLXSTL/Bounds.hpp"
+#include <cstdint>
+#include <limits>
+#include <array>
+#include <type_traits>
+#include "Engine/CLXSTL/bounds.hpp"
 #include "Engine/Math/Point3.hpp"
 #include "Engine/Math/VectorMath.hpp"
-#include <limits>
-#include <span>
-#include <array>
 
 namespace CLX
 {
@@ -42,13 +43,13 @@ namespace CLX
 			max = Max(max, p);
 		}
 
-		return AABB3<T>::FromMinAndMax(min, max);
+		return AABB3<T>::from_min_and_max(min, max);
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr AABB3<T> MinMax(const AABB3<T>& a, const AABB3<T>& b)
 	{
-		return AABB3<T>::FromMinAndMax(Min(a.GetMin(), b.GetMin()), Max(a.GetMax(), b.GetMax()));
+		return AABB3<T>::from_min_and_max(Min(a.get_min(), b.get_min()), Max(a.get_max(), b.get_max()));
 	}
 
 	template<typename T>
@@ -61,14 +62,14 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] constexpr bool IsInside(const Point3<T>& point, const AABB3<T>& aabb) noexcept
 	{
-		return IsInside(point, aabb.GetMin(), aabb.GetMax());
+		return IsInside(point, aabb.get_min(), aabb.get_max());
 	}
 
 	template<typename T, typename ContainerT = std::array<Point3<T>, 8>>
 	[[nodiscard]] constexpr ContainerT GetCorners(const AABB3<T>& aabb)
 	{
-		const Point3<T> min = aabb.GetMin();
-		const Point3<T> max = aabb.GetMax();
+		const Point3<T> min = aabb.get_min();
+		const Point3<T> max = aabb.get_max();
 		return ContainerT
 		{
 			Point3<T>(min.x, min.y, min.z),
@@ -85,18 +86,18 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] constexpr T GetWidth(const AABB3<T>& aabb) noexcept
 	{
-		return aabb.GetMax().x - aabb.GetMin().x;
+		return aabb.get_max().x - aabb.get_min().x;
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr T GetHeight(const AABB3<T>& aabb) noexcept
 	{
-		return aabb.GetMax().y - aabb.GetMin().y;
+		return aabb.get_max().y - aabb.get_min().y;
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr T GetDepth(const AABB3<T>& aabb) noexcept
 	{
-		return aabb.GetMax().z - aabb.GetMin().z;
+		return aabb.get_max().z - aabb.get_min().z;
 	}
 }

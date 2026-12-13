@@ -12,21 +12,21 @@
 namespace clxstd
 {
 
-    using InplaceConstructFunction = function_ptr<void(void*), struct InplaceFTag>;
-    using DestroyFunction = function_ptr<void(void*), struct DestructFTag>;
-    using CopyConstructFunction = function_ptr<void(void*, const void*), struct CopyConstructFTag>;
-    using CopyAssignFunction = function_ptr<void(void*, const void*), struct CopyAssignFTag>;
-    using MoveConstructFunction = function_ptr<void(void*, void*), struct MoveConstructFTag>;
-    using MoveAssignFunction = function_ptr<void(void*, void*), struct MoveAssignFTag>;
-    using SwapFunction = function_ptr<void(void*, void*), struct SwapFTag>;
-    using EqualsFunction = function_ptr<bool(const void*, const void*), struct EqualsFTag>;
-    using ToAnyFunction = function_ptr<std::any(const void*), struct ToAnyFTag>;
-    using FromAnyFunction = function_ptr<void(void*, const std::any&), struct FromAnyFTag>;
+    using default_construct_func = function_ptr<void(void*), struct default_construct_tag>;
+    using destroy_func = function_ptr<void(void*), struct destroy_tag>;
+    using copy_construct_func = function_ptr<void(void*, const void*), struct copy_construct_tag>;
+    using copy_assign_func = function_ptr<void(void*, const void*), struct copy_assign_tag>;
+    using move_construct_func = function_ptr<void(void*, void*), struct move_construct_tag>;
+    using move_assign_func = function_ptr<void(void*, void*), struct move_assign_tag>;
+    using swap_func = function_ptr<void(void*, void*), struct swap_tag>;
+    using equals_func = function_ptr<bool(const void*, const void*), struct equals_tag>;
+    using to_any_func = function_ptr<std::any(const void*), struct to_any_tag>;
+    using from_any_func = function_ptr<void(void*, const std::any&), struct from_any_tag>;
 
-    template<typename T>
-    [[nodiscard]] constexpr InplaceConstructFunction CreateInplaceConstructFunction()
+    template<typename T> requires std::is_default_constructible_v<T>
+    [[nodiscard]] constexpr default_construct_func create_default_construct_func()
     {
-        return InplaceConstructFunction(
+        return default_construct_func(
             [](void* ptr) -> void
             {
                 T* constructAtPtr = reinterpret_cast<T*>(ptr);
@@ -34,10 +34,10 @@ namespace clxstd
             });
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr DestroyFunction CreateDestroyFunction()
+    template<typename T> requires std::is_destructible_v<T>
+    [[nodiscard]] constexpr destroy_func create_destroy_func()
     {
-        return DestroyFunction(
+        return destroy_func(
             [](void* ptr) -> void
             {
                 T* destroyAtPtr = reinterpret_cast<T*>(ptr);
@@ -45,10 +45,10 @@ namespace clxstd
             });
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr CopyConstructFunction CreateCopyConstructFunction()
+    template<typename T> requires  std::is_copy_constructible_v<T>
+    [[nodiscard]] constexpr copy_construct_func create_copy_construct_func()
     {
-        return CopyConstructFunction(
+        return copy_construct_func(
             [](void* destinationPtr, const void* sourcePtr) -> void
             {
                 const T& sourceValue = *reinterpret_cast<const T*>(sourcePtr);
@@ -56,10 +56,10 @@ namespace clxstd
             });
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr CopyAssignFunction CreateCopyAssignFunction()
+    template<typename T> requires std::is_copy_assignable_v<T>
+    [[nodiscard]] constexpr copy_assign_func create_copy_assign_func()
     {
-        return CopyAssignFunction(
+        return copy_assign_func(
             [](void* destinationPtr, const void* sourcePtr) -> void
             {
                 if constexpr (std::is_trivially_copyable_v<T>)
@@ -75,10 +75,10 @@ namespace clxstd
             });
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr MoveConstructFunction CreateMoveConstructFunction()
+    template<typename T> requires std::is_move_constructible_v<T>
+    [[nodiscard]] constexpr move_construct_func create_move_construct_func()
     {
-        return MoveConstructFunction(
+        return move_construct_func(
             [](void* destinationPtr, void* sourcePtr) -> void
             {
                 T& sourceValue = *reinterpret_cast<T*>(sourcePtr);
@@ -86,10 +86,10 @@ namespace clxstd
             });
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr MoveAssignFunction CreateMoveAssignFunction()
+    template<typename T> requires std::is_move_assignable_v<T>
+    [[nodiscard]] constexpr move_assign_func create_move_assign_func()
     {
-        return MoveAssignFunction(
+        return move_assign_func(
             [](void* destinationPtr, void* sourcePtr) -> void
             {
                 T& sourceValue = *reinterpret_cast<T*>(sourcePtr);
@@ -99,9 +99,9 @@ namespace clxstd
     }
 
     template<typename T>
-    [[nodiscard]] constexpr SwapFunction CreateSwapFunction()
+    [[nodiscard]] constexpr swap_func create_swap_func()
     {
-        return SwapFunction(
+        return swap_func(
             [](void* dataPtr1, void* dataPtr2) -> void
             {
                 T& value1 = *reinterpret_cast<T*>(dataPtr1);
@@ -113,9 +113,9 @@ namespace clxstd
     }
 
     template<std::equality_comparable T>
-    [[nodiscard]] constexpr EqualsFunction CreateEqualsFunction()
+    [[nodiscard]] constexpr equals_func create_equals_func()
     {
-        return EqualsFunction(
+        return equals_func(
             [](const void* dataPtr1, const void* dataPtr2) -> bool
             {
                 const T& value1 = *reinterpret_cast<const T*>(dataPtr1);
@@ -125,9 +125,9 @@ namespace clxstd
     }
 
     template<typename T>
-    [[nodiscard]] constexpr ToAnyFunction CreateToAnyFunction()
+    [[nodiscard]] constexpr to_any_func create_to_any_func()
     {
-        return ToAnyFunction(
+        return to_any_func(
             [](const void* dataPtr) -> std::any
             {
                 const T& value = *reinterpret_cast<const T*>(dataPtr);
@@ -136,9 +136,9 @@ namespace clxstd
     }
 
     template<typename T>
-    [[nodiscard]] constexpr FromAnyFunction CreateFromAnyFunction()
+    [[nodiscard]] constexpr from_any_func create_from_any_func()
     {
-        return FromAnyFunction(
+        return from_any_func(
             [](void* dataPtr, const std::any& any) -> void
             {
                 T& value = *reinterpret_cast<T*>(dataPtr);

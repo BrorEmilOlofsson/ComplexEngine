@@ -40,9 +40,9 @@ namespace CLX
 		// Find the closest point to the sphere within the AABB
 		Point3f closestPoint
 		{
-			Max(aabb.GetMin().x, Min(sphereCenter.x, aabb.GetMax().x)),
-			Max(aabb.GetMin().y, Min(sphereCenter.y, aabb.GetMax().y)),
-			Max(aabb.GetMin().z, Min(sphereCenter.z, aabb.GetMax().z))
+			Max(aabb.get_min().x, Min(sphereCenter.x, aabb.get_max().x)),
+			Max(aabb.get_min().y, Min(sphereCenter.y, aabb.get_max().y)),
+			Max(aabb.get_min().z, Min(sphereCenter.z, aabb.get_max().z))
 		};
 
 		// Calculate the distance between the closest point and the sphere's center
@@ -83,19 +83,19 @@ namespace CLX
 	constexpr bool DetectCollision(const AABB3f& aabb1, const AABB3f& aabb2)
 	{
 		// Check for overlap along the x-axis
-		if (aabb1.GetMax().x < aabb2.GetMin().x || aabb1.GetMin().x > aabb2.GetMax().x)
+		if (aabb1.get_max().x < aabb2.get_min().x || aabb1.get_min().x > aabb2.get_max().x)
 		{
 			return false; // No overlap
 		}
 
 		// Check for overlap along the y-axis
-		if (aabb1.GetMax().y < aabb2.GetMin().y || aabb1.GetMin().y > aabb2.GetMax().y)
+		if (aabb1.get_max().y < aabb2.get_min().y || aabb1.get_min().y > aabb2.get_max().y)
 		{
 			return false; // No overlap
 		}
 
 		// Check for overlap along the z-axis
-		if (aabb1.GetMax().z < aabb2.GetMin().z || aabb1.GetMin().z > aabb2.GetMax().z)
+		if (aabb1.get_max().z < aabb2.get_min().z || aabb1.get_min().z > aabb2.get_max().z)
 		{
 			return false; // No overlap
 		}
@@ -113,8 +113,8 @@ namespace CLX
 	{
 		const UnitVector3f rayDir = ray.GetDirection();
 		const Point3f rayOrigin = ray.GetOrigin();
-		const Point3f aabbMin = aabb.GetMin();
-		const Point3f aabbMax = aabb.GetMax();
+		const Point3f aabbMin = aabb.get_min();
+		const Point3f aabbMax = aabb.get_max();
 
 		const float invX = 1.f / rayDir.X();
 		float tMin = (aabbMin.x - rayOrigin.x) * invX;

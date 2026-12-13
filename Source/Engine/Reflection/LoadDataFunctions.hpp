@@ -130,7 +130,7 @@ namespace CLX
 		Point2<T> max;
 		FromJSON(min, json.at("Min"));
 		FromJSON(max, json.at("Max"));
-		aabb = AABB2<T>::FromMinAndMax(min, max);
+		aabb = AABB2<T>::from_min_and_max(min, max);
 	}
 
 	template<typename T>
@@ -140,7 +140,7 @@ namespace CLX
 		Point3<T> max;
 		FromJSON(min, json.at("Min"));
 		FromJSON(max, json.at("Max"));
-		aabb = AABB3<T>::FromMinAndMax(min, max);
+		aabb = AABB3<T>::from_min_and_max(min, max);
 	}
 
 	template<typename T>

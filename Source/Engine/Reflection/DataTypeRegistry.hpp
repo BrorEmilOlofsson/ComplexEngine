@@ -73,7 +73,7 @@ namespace CLX
         nlohmann::json SaveDataJSON(const DataType& dataType, const void* dataPtr, const Blackboard& blackboard) const;
         nlohmann::json SaveDataJSON(DataTypeID dataTypeID, const void* dataPtr, const Blackboard& blackboard) const;
 
-        void InplaceAllocateData(DataTypeID dataTypeID, void* destinationPtr) const;
+        void DefaultConstructData(DataTypeID dataTypeID, void* destinationPtr) const;
         void CopyConstructData(DataTypeID dataTypeID, void* destinationPtr, const void* sourcePtr) const;
         void CopyAssignData(DataTypeID dataTypeID, void* destinationPtr, const void* sourcePtr) const;
         void MoveConstructData(DataTypeID dataTypeID, void* destinationPtr, void* sourcePtr) const;
@@ -86,9 +86,9 @@ namespace CLX
         void FromAny(DataTypeID dataTypeID, void* dataPtr, const std::any& any) const;
 
         [[nodiscard]] size_t GetDataTypeSize(DataTypeID dataTypeID) const;
-        [[nodiscard]] clxstd::InplaceConstructFunction GetInplaceConstructFunction(DataTypeID dataTypeID) const;
-        [[nodiscard]] clxstd::DestroyFunction GetDestroyFunction(DataTypeID dataTypeID) const;
-        [[nodiscard]] clxstd::CopyAssignFunction GetCopyAssignFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::default_construct_func GetDefaultConstructFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::destroy_func GetDestroyFunction(DataTypeID dataTypeID) const;
+        [[nodiscard]] clxstd::copy_assign_func GetCopyAssignFunction(DataTypeID dataTypeID) const;
 
         [[nodiscard]] DataType* Find(DataTypeID dataTypeID);
         [[nodiscard]] const DataType* Find(DataTypeID dataTypeID) const;
@@ -175,34 +175,34 @@ namespace CLX
             containingValueDataTypeID = GetDataTypeID<typename T::value_type>();
         }
 
-        clxstd::EqualsFunction equalsFunction;
+        clxstd::equals_func equalsFunction;
         if constexpr (IsVector<T>)
         {
             using ValueType = typename T::value_type;
             if constexpr (std::equality_comparable<ValueType>)
             {
-                equalsFunction = clxstd::CreateEqualsFunction<T>();
+                equalsFunction = clxstd::create_equals_func<T>();
             }
         }
         else if constexpr (std::equality_comparable<T>)
         {
-            equalsFunction = clxstd::CreateEqualsFunction<T>();
+            equalsFunction = clxstd::create_equals_func<T>();
         }
 
         DataType dataType
         {
             .name = std::move(name),
             .prettyName = std::move(prettyName),
-            .inplaceConstruct = clxstd::CreateInplaceConstructFunction<T>(),
-            .destroy = clxstd::CreateDestroyFunction<T>(),
-            .copyConstruct = clxstd::CreateCopyConstructFunction<T>(),
-            .copyAssign = clxstd::CreateCopyAssignFunction<T>(),
-            .moveConstruct = clxstd::CreateMoveConstructFunction<T>(),
-            .moveAssign = clxstd::CreateMoveAssignFunction<T>(),
-            .swap = clxstd::CreateSwapFunction<T>(),
+            .defaultConstruct = clxstd::create_default_construct_func<T>(),
+            .destroy = clxstd::create_destroy_func<T>(),
+            .copyConstruct = clxstd::create_copy_construct_func<T>(),
+            .copyAssign = clxstd::create_copy_assign_func<T>(),
+            .moveConstruct = clxstd::create_move_construct_func<T>(),
+            .moveAssign = clxstd::create_move_assign_func<T>(),
+            .swap = clxstd::create_swap_func<T>(),
             .equals = equalsFunction,
-            .toAny = clxstd::CreateToAnyFunction<T>(),
-            .fromAny = clxstd::CreateFromAnyFunction<T>(),
+            .toAny = clxstd::create_to_any_func<T>(),
+            .fromAny = clxstd::create_from_any_func<T>(),
             .size = sizeof(T),
             .alignment = alignof(T),
             .type = std::type_index(typeInfo),

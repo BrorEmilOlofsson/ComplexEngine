@@ -74,8 +74,8 @@ namespace CLX
 		struct MemoryObject
 		{
 			DynamicMemoryArenaHandle handle;
-			clxstd::DestroyFunction destroy = nullptr;
-			clxstd::CopyAssignFunction copyAssign = nullptr;
+			clxstd::destroy_func destroy = nullptr;
+			clxstd::copy_assign_func copyAssign = nullptr;
 #ifdef _DEBUG
 			std::type_index type;
 #endif
@@ -96,7 +96,7 @@ namespace CLX
 		template<typename T, typename... Args>
 		[[nodiscard]] DynamicMemoryArenaHandle Allocate(Args&&... args);
 
-		[[nodiscard]] DynamicMemoryArenaHandle AllocateUnsafe(size_t size, clxstd::InplaceConstructFunction inplaceAllocateFunction, clxstd::DestroyFunction destructFunction, clxstd::CopyAssignFunction copyAssignFunction, std::type_index type);
+		[[nodiscard]] DynamicMemoryArenaHandle AllocateUnsafe(size_t size, clxstd::default_construct_func defaultConstructFunction, clxstd::destroy_func destructorFunction, clxstd::copy_assign_func copyAssignFunction, std::type_index type);
 
 		template<typename T>
 		[[nodiscard]] T& At(DynamicMemoryArenaHandle handle);

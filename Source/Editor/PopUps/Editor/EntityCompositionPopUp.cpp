@@ -139,7 +139,7 @@ namespace CLX
             }
 
             mRenderState.SetRenderRect(renderRect);
-            if (renderRect.GetExtent().y == 0.f)
+            if (renderRect.get_extent().y == 0.f)
             {
 
             }

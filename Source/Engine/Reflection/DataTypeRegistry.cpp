@@ -168,9 +168,9 @@ namespace CLX
         return SaveDataJSON(*dataType, dataPtr, blackboard);
     }
 
-    void DataTypeRegistry::InplaceAllocateData(DataTypeID dataTypeID, void* dataPtr) const
+    void DataTypeRegistry::DefaultConstructData(DataTypeID dataTypeID, void* dataPtr) const
     {
-        mDataTypes.at(dataTypeID).inplaceConstruct(dataPtr);
+        mDataTypes.at(dataTypeID).defaultConstruct(dataPtr);
     }
 
     void DataTypeRegistry::CopyConstructData(DataTypeID dataTypeID, void* destination, const void* source) const
@@ -210,7 +210,7 @@ namespace CLX
         {
             throw std::runtime_error("Data Type is not registered");
         }
-        if (clxstd::EqualsFunction equalsFunction = dataType->equals)
+        if (clxstd::equals_func equalsFunction = dataType->equals)
         {
             return equalsFunction(dataPtr1, dataPtr2);
         }
@@ -244,17 +244,17 @@ namespace CLX
         return mDataTypes.at(dataTypeID).size;
     }
 
-    clxstd::InplaceConstructFunction DataTypeRegistry::GetInplaceConstructFunction(DataTypeID dataTypeID) const
+    clxstd::default_construct_func DataTypeRegistry::GetDefaultConstructFunction(DataTypeID dataTypeID) const
     {
-        return mDataTypes.at(dataTypeID).inplaceConstruct;
+        return mDataTypes.at(dataTypeID).defaultConstruct;
     }
 
-    clxstd::DestroyFunction DataTypeRegistry::GetDestroyFunction(DataTypeID dataTypeID) const
+    clxstd::destroy_func DataTypeRegistry::GetDestroyFunction(DataTypeID dataTypeID) const
     {
         return mDataTypes.at(dataTypeID).destroy;
     }
 
-    clxstd::CopyAssignFunction DataTypeRegistry::GetCopyAssignFunction(DataTypeID dataTypeID) const
+    clxstd::copy_assign_func DataTypeRegistry::GetCopyAssignFunction(DataTypeID dataTypeID) const
     {
         return mDataTypes.at(dataTypeID).copyAssign;
     }

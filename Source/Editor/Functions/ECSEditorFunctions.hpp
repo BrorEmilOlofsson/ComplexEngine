@@ -4,10 +4,13 @@
 #include <functional>
 #include <optional>
 #include <any>
+#include <cstdint>
+
+#include "Engine/CLXSTL/fixed_string.hpp"
+#include "Engine/CLXSTL/index_variant.hpp"
 
 #include "Engine/ECS/EntityID.hpp"
 #include "Engine/Utility/Blackboard.hpp"
-#include "Engine/ECSEngine/Utility/ECSUtilityFunctions.hpp"
 #include "Engine/ECS/ECSHandle.hpp"
 #include "Engine/Math/TransformMode.hpp"
 #include "Engine/Math/TransformOperation.hpp"
@@ -36,15 +39,15 @@ namespace CLX
 	void DestroyEntityHierarchy(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker);
     void DestroyEntityHierarchies(ECS& ecs, const std::set<EntityID>& entityIDs, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker);
 
-	EntityID PasteEntityHierarchy(ECS& ecs, const ECS& sourceECS, const EntityID entityID, const EntityID targetParentID, std::vector<EntityID>& rootEntities, IndexVariant childIndex, const class DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
-    EntityID DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, IndexVariant childIndex, const class DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
+	EntityID PasteEntityHierarchy(ECS& ecs, const ECS& sourceECS, const EntityID entityID, const EntityID targetParentID, std::vector<EntityID>& rootEntities, clxstd::index_variant childIndex, const class DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
+    EntityID DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, clxstd::index_variant childIndex, const class DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker);
 
 	void SetEntitySelection(const std::set<EntityID>& entityID, std::set<EntityID>& selectedEntityIDs, EditorCommandTracker& commandTracker);
 	void SetEntitySelection(EntityID entityID, std::set<EntityID>& selectedEntityIDs, EditorCommandTracker& commandTracker);
     void ClearEntitySelection(std::set<EntityID>& selectedEntityIDs, EditorCommandTracker& commandTracker);
 
 	void ReorderEntity(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, const std::size_t newIndex, EditorCommandTracker& commandTracker);
-	void SetParentEntity(ECS& ecs, const EntityID parentID, const EntityID childID, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker, IndexVariant childIndex);
+	void SetParentEntity(ECS& ecs, const EntityID parentID, const EntityID childID, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker, clxstd::index_variant childIndex);
 
 	void UpdateRootEntities(const ECS& ecs, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker);
 

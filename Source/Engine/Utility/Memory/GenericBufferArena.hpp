@@ -34,7 +34,7 @@ namespace CLX
         {
         }
 
-        MemoryObject(void* dataPtr, const clxstd::DestroyFunction destroyFunction, clxstd::CopyConstructFunction copyConstructFunction, [[maybe_unused]] const std::type_index type);
+        MemoryObject(void* dataPtr, const clxstd::destroy_func destroyFunction, clxstd::copy_construct_func copyConstructFunction, [[maybe_unused]] const std::type_index type);
 
         ~MemoryObject();
 
@@ -48,8 +48,8 @@ namespace CLX
 
     public:
         void* mDataPtr = nullptr;
-        clxstd::DestroyFunction mRelease;
-        clxstd::CopyConstructFunction mCopyConstruct;
+        clxstd::destroy_func mRelease;
+        clxstd::copy_construct_func mCopyConstruct;
 #ifdef _DEBUG
         std::type_index mType;
 #endif
@@ -146,11 +146,11 @@ namespace CLX
             return p;
         }
 
-        void RegisterMemoryObject(void* dataPtr, const clxstd::DestroyFunction destroyFuncton, const clxstd::CopyConstructFunction copyConstructFunction, std::type_index type)
+        void RegisterMemoryObject(void* dataPtr, const clxstd::destroy_func destroyFunction, const clxstd::copy_construct_func copyConstructFunction, std::type_index type)
         {
             assert(GetPointerDiff(dataPtr, GetDataPtr()) < Capacity);
 
-            mMemoryObjects.emplace_back(MemoryObject(dataPtr, destroyFuncton, copyConstructFunction, type));
+            mMemoryObjects.emplace_back(MemoryObject(dataPtr, destroyFunction, copyConstructFunction, type));
         }
 
         [[nodiscard]] size_t GetSizeLeft() const
@@ -216,13 +216,13 @@ namespace CLX
         template<MemSizeLessEqual<BufferCapacity> T, typename... Args>
         T& Allocate(Args&&... args);
 
-        void* AllocateTypeErased(std::size_t size, std::size_t alignment, const clxstd::DestroyFunction destroyFuncton, const clxstd::CopyConstructFunction copyConstructFunction, std::type_index type);
+        void* AllocateTypeErased(std::size_t size, std::size_t alignment, const clxstd::destroy_func destroyFuncton, const clxstd::copy_construct_func copyConstructFunction, std::type_index type);
 
         // Returns a raw pointer to a memory block at the start of the allocated size.
         void* AllocateSizeAligned(std::size_t size, std::size_t alignment);
 
 
-        void RegisterMemoryObject(void* dataPtr, const clxstd::DestroyFunction destroyFuncton, const clxstd::CopyConstructFunction copyConstructFunction, std::type_index type);
+        void RegisterMemoryObject(void* dataPtr, const clxstd::destroy_func destroyFuncton, const clxstd::copy_construct_func copyConstructFunction, std::type_index type);
 
         [[nodiscard]] void* GetRenewedPointer(const void* dataPtr, const GenericBufferArena& previous) const;
 
@@ -285,10 +285,10 @@ namespace CLX
     }
 
     template<size_t BufferCapacity>
-    inline void* GenericBufferArena<BufferCapacity>::AllocateTypeErased(std::size_t size, std::size_t alignment, const clxstd::DestroyFunction destroyFuncton, const clxstd::CopyConstructFunction copyConstructFunction, std::type_index type)
+    inline void* GenericBufferArena<BufferCapacity>::AllocateTypeErased(std::size_t size, std::size_t alignment, const clxstd::destroy_func destroyFunction, const clxstd::copy_construct_func copyConstructFunction, std::type_index type)
     {
         void* dataPtr = AllocateSizeAligned(size, alignment);
-        RegisterMemoryObject(dataPtr, destroyFuncton, copyConstructFunction, type);
+        RegisterMemoryObject(dataPtr, destroyFunction, copyConstructFunction, type);
         return dataPtr;
     }
 
@@ -309,7 +309,7 @@ namespace CLX
     }
 
     template<size_t BufferCapacity>
-    inline void GenericBufferArena<BufferCapacity>::RegisterMemoryObject(void* const dataPtr, const clxstd::DestroyFunction destroyFunction, const clxstd::CopyConstructFunction copyConstructFunction, std::type_index type)
+    inline void GenericBufferArena<BufferCapacity>::RegisterMemoryObject(void* const dataPtr, const clxstd::destroy_func destroyFunction, const clxstd::copy_construct_func copyConstructFunction, std::type_index type)
     {
         MemoryBuffer& buffer = GetCurrentBuffer();
         buffer.RegisterMemoryObject(dataPtr, destroyFunction, copyConstructFunction, type);

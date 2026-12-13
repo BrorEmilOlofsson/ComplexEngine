@@ -4,8 +4,9 @@
 #include <variant>
 
 #include "Engine/CLXSTL/assert.hpp"
-#include "Engine/Utility/Index.hpp"
-#include "Engine/Utility/Visitor.hpp"
+#include "Engine/CLXSTL/visitor.hpp"
+#include "Engine/CLXSTL/index.hpp"
+#include "Engine/CLXSTL/index_variant.hpp"
 
 #include "Engine/Math/Transform3.hpp"
 #include "Engine/ECS/EntityID.hpp"
@@ -23,7 +24,6 @@ namespace CLX
     {
         return std::ranges::find(a, value) != end(a);
     }
-
 
     inline bool IsEntityDescendant(const ECS& ecs, const EntityID isChildID, const EntityID parentID)
     {
@@ -60,46 +60,46 @@ namespace CLX
         return true;
     }
 
-    constexpr void AddBasedOnChildIndexVariant(std::vector<EntityID>& entities, const EntityID entityID, IndexVariant childIndex)
+    constexpr void AddBasedOnChildIndexVariant(std::vector<EntityID>& entities, const EntityID entityID, clxstd::index_variant childIndex)
     {
-        std::visit(Visitor
+        std::visit(clxstd::visitor
             {
-            [&](const FirstIndex&)
-            {
-                entities.insert(begin(entities), entityID);
-            },
-            [&](const Index& index)
-            {
-                ASSERT(index.value <= entities.size(), "Index is out of bounds");
-                entities.insert(begin(entities) + index.value, entityID);
-            },
-            [&](const LastIndex&)
-            {
-                entities.push_back(entityID);
+                [&](const clxstd::first_index&)
+                {
+                    entities.insert(begin(entities), entityID);
+                },
+                [&](const clxstd::index& index)
+                {
+                    ASSERT(index.value <= entities.size(), "Index is out of bounds");
+                    entities.insert(begin(entities) + index.value, entityID);
+                },
+                [&](const clxstd::last_index&)
+                {
+                    entities.push_back(entityID);
                 }
             }, childIndex);
     }
 
-    constexpr void RemoveBasedOnIndexVariant(std::vector<EntityID>& entities, IndexVariant childIndex)
+    constexpr void RemoveBasedOnIndexVariant(std::vector<EntityID>& entities, clxstd::index_variant childIndex)
     {
-        std::visit(Visitor
+        std::visit(clxstd::visitor
             {
-                [&](const FirstIndex&)
+                [&](const clxstd::first_index&)
                 {
                     entities.erase(entities.begin());
                 },
-                [&](const Index& index)
+                [&](const clxstd::index& index)
                 {
                    entities.erase(begin(entities) + index.value);
                 },
-                [&](const LastIndex&)
+                [&](const clxstd::last_index&)
                 {
                    entities.pop_back();
                 }
             }, childIndex);
     }
 
-    inline bool SetParentEntity(ECS& ecs, const EntityID childID, const EntityID parentID, IndexVariant childIndex = LastIndex{})
+    inline bool SetParentEntity(ECS& ecs, const EntityID childID, const EntityID parentID, clxstd::index_variant childIndex = clxstd::last_index{})
     {
         if (parentID == InvalidEntityID)
         {

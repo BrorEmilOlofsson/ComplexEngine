@@ -3,6 +3,7 @@
 #include "Editor/Functions/ECSEditorFunctions.hpp"
 #include "Engine/ECS/ECS.hpp"
 #include "Engine/ECS/ECSRegistry.hpp"
+#include "Engine/ECSEngine/Utility/ECSUtilityFunctions.hpp"
 #include "Engine/ECSEngine/Components/AllEngineComponents.hpp"
 #include "Editor/Command/Core/EditorCommandTracker.hpp"
 #include "Engine/Reflection/DataTypeRegistry.hpp"
@@ -92,7 +93,7 @@ TEST_CASE("Add Child Entity")
         rootEntities.push_back(entityID);
     }
 
-    SetParentEntity(ecs, EntityID{ 0 }, EntityID{ 4 }, rootEntities, commandTracker, LastIndex{});
+    SetParentEntity(ecs, EntityID{ 0 }, EntityID{ 4 }, rootEntities, commandTracker, clxstd::last_index{});
 
     REQUIRE(rootEntities.size() == 9);
     REQUIRE(commandTracker.GetUndoSize() == 1);
@@ -113,7 +114,7 @@ TEST_CASE("Add Child Entity")
     REQUIRE(ecs.GetComponent<TransformHierarchyComponent>(EntityID{ 4 })->parent == EntityID{ 0 });
     REQUIRE(ecs.GetComponent<TransformHierarchyComponent>(EntityID{ 0 })->children.size() == 1);
 
-    SetParentEntity(ecs, EntityID{ 1 }, EntityID{ 4 }, rootEntities, commandTracker, LastIndex{});
+    SetParentEntity(ecs, EntityID{ 1 }, EntityID{ 4 }, rootEntities, commandTracker, clxstd::last_index{});
 
     REQUIRE(rootEntities.size() == 9);
     REQUIRE(commandTracker.GetUndoSize() == 2);
@@ -121,7 +122,7 @@ TEST_CASE("Add Child Entity")
     REQUIRE(ecs.GetComponent<TransformHierarchyComponent>(EntityID{ 0 })->children.size() == 0);
     REQUIRE(ecs.GetComponent<TransformHierarchyComponent>(EntityID{ 1 })->children.size() == 1);
 
-    SetParentEntity(ecs, EntityID{ 1 }, EntityID{ 0 }, rootEntities, commandTracker, LastIndex{});
+    SetParentEntity(ecs, EntityID{ 1 }, EntityID{ 0 }, rootEntities, commandTracker, clxstd::last_index{});
 
     REQUIRE(rootEntities.size() == 8);
     REQUIRE(commandTracker.GetUndoSize() == 3);
@@ -141,7 +142,7 @@ TEST_CASE("Add Child Entity")
 
     commandTracker.RedoCommand();
 
-    SetParentEntity(ecs, EntityID{ 2 }, EntityID{ 4 }, rootEntities, commandTracker, LastIndex{});
+    SetParentEntity(ecs, EntityID{ 2 }, EntityID{ 4 }, rootEntities, commandTracker, clxstd::last_index{});
 
     REQUIRE(rootEntities.size() == 8);
     REQUIRE(commandTracker.GetUndoSize() == 4);
@@ -220,10 +221,10 @@ TEST_CASE("Instantiate Entity Composition")
         const EntityID child2 = composition.GetECS().CreateEntity();
         const EntityID child3 = composition.GetECS().CreateEntity();
         const EntityID child4 = composition.GetECS().CreateEntity();
-        SetParentEntity(composition.GetECS(), child1, composition.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition.GetECS(), child2, composition.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition.GetECS(), child3, composition.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition.GetECS(), child4, composition.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition.GetECS(), child1, composition.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition.GetECS(), child2, composition.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition.GetECS(), child3, composition.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition.GetECS(), child4, composition.GetRootEntity(), clxstd::last_index{});
 
         EditorCommandTracker commandTracker;
         const DataTypeRegistry dataTypeRegistry = CreateDataTypeRegistry();
@@ -276,10 +277,10 @@ TEST_CASE("Instantiate Entity Composition")
         const EntityID child2 = composition1.GetECS().CreateEntity();
         const EntityID child3 = composition1.GetECS().CreateEntity();
         const EntityID child4 = composition1.GetECS().CreateEntity();
-        SetParentEntity(composition1.GetECS(), child1, composition1.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition1.GetECS(), child2, composition1.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition1.GetECS(), child3, composition1.GetRootEntity(), LastIndex{});
-        SetParentEntity(composition1.GetECS(), child4, composition1.GetRootEntity(), LastIndex{});
+        SetParentEntity(composition1.GetECS(), child1, composition1.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition1.GetECS(), child2, composition1.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition1.GetECS(), child3, composition1.GetRootEntity(), clxstd::last_index{});
+        SetParentEntity(composition1.GetECS(), child4, composition1.GetRootEntity(), clxstd::last_index{});
 
         EditorCommandTracker commandTracker;
         const DataTypeRegistry dataTypeRegistry = CreateDataTypeRegistry();

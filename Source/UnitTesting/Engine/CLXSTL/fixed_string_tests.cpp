@@ -14,7 +14,7 @@ TEST_CASE("fixed_string: construction from string literal", "[fixed_string]")
 TEST_CASE("fixed_string: construction from std::string_view", "[fixed_string]")
 {
     constexpr std::string_view sv = "World";
-    constexpr fixed_string<10> str = fixed_string<10>::FromStringView(sv);
+    constexpr fixed_string<10> str = fixed_string<10>::from_string_view(sv);
     REQUIRE(str.size() == 5);
     REQUIRE(str.capacity() == 10);
     REQUIRE(str.view() == "World");
@@ -23,7 +23,7 @@ TEST_CASE("fixed_string: construction from std::string_view", "[fixed_string]")
 TEST_CASE("fixed_string: construction from std::string", "[fixed_string]")
 {
     std::string s = "FixedString";
-    fixed_string<20> str = fixed_string<20>::FromString(s);
+    fixed_string<20> str = fixed_string<20>::from_string(s);
     REQUIRE(str.size() == 11);
     REQUIRE(str.capacity() == 20);
     REQUIRE(str.view() == "FixedString");

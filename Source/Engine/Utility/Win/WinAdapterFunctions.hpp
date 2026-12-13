@@ -86,10 +86,10 @@ namespace CLX
 	{
 		return RECT
 		{
-			.left = static_cast<LONG>(aabb.GetMin().x),
-            .top = static_cast<LONG>(aabb.GetMin().y),
-            .right = static_cast<LONG>(aabb.GetMax().x),
-            .bottom = static_cast<LONG>(aabb.GetMax().y)
+			.left = static_cast<LONG>(aabb.get_min().x),
+            .top = static_cast<LONG>(aabb.get_min().y),
+            .right = static_cast<LONG>(aabb.get_max().x),
+            .bottom = static_cast<LONG>(aabb.get_max().y)
 		};
 	}
 
@@ -97,17 +97,17 @@ namespace CLX
 	{
 		return RECT
 		{
-			.left = aabb.GetMin().x,
-			.top = aabb.GetMin().y,
-			.right = aabb.GetMax().x,
-			.bottom = aabb.GetMax().y
+			.left = aabb.get_min().x,
+			.top = aabb.get_min().y,
+			.right = aabb.get_max().x,
+			.bottom = aabb.get_max().y
 		};
 	}
 
 	template<typename T = float>
 	inline AABB2<T> ToAABB(const RECT& rect)
 	{
-		return AABB2<T>::FromMinAndMax
+        return AABB2<T>::from_min_and_max
 		(
 			Point2<T>(rect.left, rect.top),
 			Point2<T>(rect.right, rect.bottom)

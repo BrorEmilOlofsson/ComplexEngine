@@ -110,18 +110,18 @@ namespace CLX
         std::optional<clxstd::bounds<uint64_t>> usedSerializationIDBounds = entityIDGenerator.GetUsedIDBounds();
         if (usedSerializationIDBounds)
         {
-            if (usedSerializationIDBounds->Contains(loadedSerializationID.id) && entityIDGenerator.IsIDUsed(loadedSerializationID))
+            if (usedSerializationIDBounds->contains(loadedSerializationID.id) && entityIDGenerator.IsIDUsed(loadedSerializationID))
             {
                 ASSERT(false, "Duplicate serialization ID detected");
             }
             else
             {
-                usedSerializationIDBounds->ExpandToContain(loadedSerializationID.id);
+                usedSerializationIDBounds->expand_to_contain(loadedSerializationID.id);
             }
         }
         else
         {
-            entityIDGenerator.SetUsedIDBounds(clxstd::bounds<uint64_t>::FromMinAndMax(loadedSerializationID.id, loadedSerializationID.id));
+            entityIDGenerator.SetUsedIDBounds(clxstd::bounds<uint64_t>::from_min_and_max(loadedSerializationID.id, loadedSerializationID.id));
         }
     }
 

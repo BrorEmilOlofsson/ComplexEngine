@@ -3,19 +3,17 @@
 #include <string_view>
 #include <variant>
 #include <format>
+#include <string>
 
-//#include "Engine/ECS/EntityID.hpp"
-#include "Engine/Utility/Index.hpp"
+#include "Engine/CLXSTL/index.hpp"
+#include "Engine/CLXSTL/visitor.hpp"
 
-//#include "Engine/ECS/ECS.hpp"
-//#include "DataTypeRegistry.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
-#include "Engine/Utility/Visitor.hpp"
 
 namespace CLX
 {
 
-    using PropertyElement = std::variant<std::string_view, Index>;
+    using PropertyElement = std::variant<std::string_view, clxstd::index>;
 
     struct PropertyPath final
     {
@@ -30,13 +28,13 @@ namespace CLX
             return false;
         }
 
-        return std::visit(Visitor
+        return std::visit(clxstd::visitor
             {
                 [&](const std::string_view memberNameLhs, const std::string_view memberNameRhs)
                 {
                     return memberNameLhs == memberNameRhs;
                 },
-                [&](const Index indexLhs, const Index indexRhs)
+                [&](const clxstd::index indexLhs, const clxstd::index indexRhs)
                 {
                     return indexLhs.value == indexRhs.value;
                 },
@@ -112,13 +110,13 @@ struct std::formatter<CLX::PropertyPath> : std::formatter<std::string, char>
         for (const auto& element : propertyPath.elements)
         {
             result += " -> ";
-            std::visit(CLX::Visitor
+            std::visit(clxstd::visitor
                 {
                     [&](const std::string_view memberName)
                     {
                         result += memberName;
                     },
-                    [&](const CLX::Index& index)
+                    [&](const clxstd::index& index)
                     {
                         result += "[" + std::to_string(index.value) + "]";
                     }

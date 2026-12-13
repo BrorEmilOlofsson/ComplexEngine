@@ -94,7 +94,7 @@ namespace CLX
 
 		[[nodiscard]] Dimension2u GetClientSize() const noexcept
 		{
-			return ToDimension2(GetClientBounds().GetExtent());
+			return ToDimension2(GetClientBounds().get_extent());
 		}
 
 		[[nodiscard]] float GetAspectRatio() const noexcept
@@ -139,7 +139,7 @@ namespace CLX
 
 		[[nodiscard]] Dimension2u GetClientSize() const noexcept
 		{
-			return ToDimension2(GetClientBounds().GetExtent());
+			return ToDimension2(GetClientBounds().get_extent());
 		}
 
 		[[nodiscard]] AABB2i GetBounds() const noexcept

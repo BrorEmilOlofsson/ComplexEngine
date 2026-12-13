@@ -41,7 +41,7 @@ namespace CLX
     struct ECSComponentTypeNew final
     {
         ComponentPoolNew(*createComponentPool)() = nullptr;
-        clxstd::CopyAssignFunction copyAssign = nullptr;
+        clxstd::copy_assign_func copyAssign = nullptr;
         void* (*addComponent)(class ECSNew& ecs, const EntityID entityID, const void* defaultValue) = nullptr;
         void(*removeComponent)(class ECSNew& ecs, const EntityID entityID) = nullptr;
         eECSComponentTraitNew traits = eECSComponentTraitNew::None;

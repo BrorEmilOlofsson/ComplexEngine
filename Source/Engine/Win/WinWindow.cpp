@@ -23,10 +23,10 @@ namespace CLX
 			windowClassName.c_str(),
 			name.c_str(),
 			windowStyle,
-			rect.GetMin().x,
-			rect.GetMin().y,
-			rect.GetExtent().x,
-			rect.GetExtent().y,
+			rect.get_min().x,
+			rect.get_min().y,
+			rect.get_extent().x,
+			rect.get_extent().y,
 			nullptr,
 			nullptr,
 			hInstance,
@@ -244,7 +244,7 @@ namespace CLX
 			mResizeBuffer.fullScreen = false;
 			mResizeBuffer.windowedFullScreen = false;
 			const AABB2i currentClientRect = GetClientBounds();
-			const Vector2f scale = static_cast<Vector2f>(ToVector2(windowSize)) / static_cast<Vector2f>(currentClientRect.GetExtent());
+			const Vector2f scale = static_cast<Vector2f>(ToVector2(windowSize)) / static_cast<Vector2f>(currentClientRect.get_extent());
 			const AABB2i scaledClientAABB = ScaleAABB(currentClientRect, scale);
 			mResizeBuffer.windowedRect = GetAdjustedWindowRect(scaledClientAABB, GetStyle());
 			mResizeBuffer.windowedStyle = GetStyle();

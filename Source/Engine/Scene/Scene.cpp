@@ -58,7 +58,7 @@ namespace CLX
 	{
 		const AABB2f renderAABBf = ToAABB<float>(renderAABB);
 
-		const Point2f mousePos = Remap(Point2f(mouseScreenPos), renderAABBf, AABB2f::FromDefaultAndExtent(static_cast<Vector2f>(ToVector2(windowSize))));
+		const Point2f mousePos = Remap(Point2f(mouseScreenPos), renderAABBf, AABB2f::from_default_and_extent(static_cast<Vector2f>(ToVector2(windowSize))));
 		const Point2f correctedMousePos = InvertY(mousePos, static_cast<float>(windowSize.GetHeight()));
 		return CalculateMouseRay(camera, Point2i(correctedMousePos), windowSize);
 	}
@@ -69,7 +69,7 @@ namespace CLX
 		{
 			mMouseRay = CalculateMouseRay(
 				*mRenderState.GetCamera(),
-				 mRenderState.GetRenderRect().value_or(AABB2i::FromDefaultAndExtent(ToVector2(clientSize))),
+				 mRenderState.GetRenderRect().value_or(AABB2i::from_default_and_extent(ToVector2(clientSize))),
 				clientSize,
 				mouseScreenPos
 			);

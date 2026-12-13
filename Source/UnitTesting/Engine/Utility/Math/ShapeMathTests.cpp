@@ -49,8 +49,8 @@ TEST_CASE("ShapeMath::ToPlane (Triangle3 -> Plane)", "ShapeMath")
 
 TEST_CASE("ShapeMath::Remap (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d from = AABB2d::FromMinAndMax(Point2d(0.0f, 0.0f), Point2d(10.0f, 10.0f));
-    constexpr AABB2d to = AABB2d::FromMinAndMax(Point2d(100.0f, 100.0f), Point2d(200.0f, 200.0f));
+    constexpr AABB2d from = AABB2d::from_min_and_max(Point2d(0.0f, 0.0f), Point2d(10.0f, 10.0f));
+    constexpr AABB2d to = AABB2d::from_min_and_max(Point2d(100.0f, 100.0f), Point2d(200.0f, 200.0f));
     constexpr Point2d pointInFrom(5.0f, 5.0f);
     const Point2d remappedPoint = Remap(pointInFrom, from, to);
     REQUIRE(remappedPoint == Point2d(150.0f, 150.0f));
@@ -58,8 +58,8 @@ TEST_CASE("ShapeMath::Remap (AABB2)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::Remap (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d from = AABB3d::FromMinAndMax(Point3d(0.0f, 0.0f, 0.0f), Point3d(10.0f, 10.0f, 10.0f));
-    constexpr AABB3d to = AABB3d::FromMinAndMax(Point3d(100.0f, 100.0f, 100.0f), Point3d(200.0f, 200.0f, 200.0f));
+    constexpr AABB3d from = AABB3d::from_min_and_max(Point3d(0.0f, 0.0f, 0.0f), Point3d(10.0f, 10.0f, 10.0f));
+    constexpr AABB3d to = AABB3d::from_min_and_max(Point3d(100.0f, 100.0f, 100.0f), Point3d(200.0f, 200.0f, 200.0f));
     constexpr Point3d pointInFrom(5.0f, 5.0f, 5.0f);
     const Point3d remappedPoint = Remap(pointInFrom, from, to);
     REQUIRE(remappedPoint == Point3d(150.0f, 150.0f, 150.0f));
@@ -67,7 +67,7 @@ TEST_CASE("ShapeMath::Remap (AABB3)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::Remap0To1 (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d from = AABB2d::FromMinAndMax(Point2d(0.0f, 0.0f), Point2d(10.0f, 10.0f));
+    constexpr AABB2d from = AABB2d::from_min_and_max(Point2d(0.0f, 0.0f), Point2d(10.0f, 10.0f));
     constexpr Point2d pointInFrom(5.0f, 5.0f);
     const Point2d remappedPoint = Remap0To1(pointInFrom, from);
     REQUIRE(remappedPoint == Point2d(0.5f, 0.5f));
@@ -75,7 +75,7 @@ TEST_CASE("ShapeMath::Remap0To1 (AABB2)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::Remap0To1 (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d from = AABB3d::FromMinAndMax(Point3d(0.0f, 0.0f, 0.0f), Point3d(10.0f, 10.0f, 10.0f));
+    constexpr AABB3d from = AABB3d::from_min_and_max(Point3d(0.0f, 0.0f, 0.0f), Point3d(10.0f, 10.0f, 10.0f));
     constexpr Point3d pointInFrom(5.0f, 5.0f, 5.0f);
     const Point3d remappedPoint = Remap0To1(pointInFrom, from);
     REQUIRE(remappedPoint == Point3d(0.5f, 0.5f, 0.5f));
@@ -83,84 +83,84 @@ TEST_CASE("ShapeMath::Remap0To1 (AABB3)", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::OffsetAABB", "[ShapeMath]")
 {
-    constexpr AABB2d aabb = AABB2d::FromMinAndMax(Point2d(1.0f, 1.0f), Point2d(3.0f, 3.0f));
+    constexpr AABB2d aabb = AABB2d::from_min_and_max(Point2d(1.0f, 1.0f), Point2d(3.0f, 3.0f));
     constexpr Vector2d offset(2.0f, 2.0f);
     constexpr AABB2d offsetAABB = OffsetAABB(aabb, offset);
-    REQUIRE(offsetAABB.GetMin() == Point2d(3.0f, 3.0f));
-    REQUIRE(offsetAABB.GetMax() == Point2d(5.0f, 5.0f));
+    REQUIRE(offsetAABB.get_min() == Point2d(3.0f, 3.0f));
+    REQUIRE(offsetAABB.get_max() == Point2d(5.0f, 5.0f));
 }
 
 TEST_CASE("ShapeMath::ToAABB2XY", "[ShapeMath]")
 {
-    constexpr AABB3d aabb3 = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb3 = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr AABB2d aabb2xy = ToAABB2XY(aabb3);
-    REQUIRE(aabb2xy.GetMin() == Point2d(1.0f, 2.0f));
-    REQUIRE(aabb2xy.GetMax() == Point2d(4.0f, 5.0f));
+    REQUIRE(aabb2xy.get_min() == Point2d(1.0f, 2.0f));
+    REQUIRE(aabb2xy.get_max() == Point2d(4.0f, 5.0f));
 }
 
 TEST_CASE("ShapeMath::ToAABB2YZ", "[ShapeMath]")
 {
-    constexpr AABB3d aabb3 = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb3 = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr AABB2d aabb2yz = ToAABB2YZ(aabb3);
-    REQUIRE(aabb2yz.GetMin() == Point2d(2.0f, 3.0f));
-    REQUIRE(aabb2yz.GetMax() == Point2d(5.0f, 6.0f));
+    REQUIRE(aabb2yz.get_min() == Point2d(2.0f, 3.0f));
+    REQUIRE(aabb2yz.get_max() == Point2d(5.0f, 6.0f));
 }
 
 TEST_CASE("ShapeMath::ToAABB2XZ", "[ShapeMath]")
 {
-    constexpr AABB3d aabb3 = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb3 = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr AABB2d aabb2xz = ToAABB2XZ(aabb3);
-    REQUIRE(aabb2xz.GetMin() == Point2d(1.0f, 3.0f));
-    REQUIRE(aabb2xz.GetMax() == Point2d(4.0f, 6.0f));
+    REQUIRE(aabb2xz.get_min() == Point2d(1.0f, 3.0f));
+    REQUIRE(aabb2xz.get_max() == Point2d(4.0f, 6.0f));
 }
 
 TEST_CASE("ShapeMath::ToAABB2 (LineSegment2)", "[ShapeMath]")
 {
     constexpr LineSegment2d segment = LineSegment2d::FromPoints(Point2d(1.0f, 2.0f), Point2d(4.0f, 5.0f));
     const AABB2d aabb2 = ToAABB2(segment);
-    REQUIRE(aabb2.GetMin() == Point2d(1.0f, 2.0f));
-    REQUIRE(aabb2.GetMax() == Point2d(4.0f, 5.0f));
+    REQUIRE(aabb2.get_min() == Point2d(1.0f, 2.0f));
+    REQUIRE(aabb2.get_max() == Point2d(4.0f, 5.0f));
 }
 
 TEST_CASE("ShapeMath::ToAABB3 (LineSegment3)", "[ShapeMath]")
 {
     constexpr LineSegment3d segment = LineSegment3d::FromPoints(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     const AABB3d aabb3 = ToAABB3(segment);
-    REQUIRE(aabb3.GetMin() == Point3d(1.0f, 2.0f, 3.0f));
-    REQUIRE(aabb3.GetMax() == Point3d(4.0f, 5.0f, 6.0f));
+    REQUIRE(aabb3.get_min() == Point3d(1.0f, 2.0f, 3.0f));
+    REQUIRE(aabb3.get_max() == Point3d(4.0f, 5.0f, 6.0f));
 }
 
 TEST_CASE("ShapeMath::GetWidth (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d aabb = AABB2d::FromMinAndMax(Point2d(1.0f, 2.0f), Point2d(4.0f, 5.0f));
+    constexpr AABB2d aabb = AABB2d::from_min_and_max(Point2d(1.0f, 2.0f), Point2d(4.0f, 5.0f));
     constexpr double width = GetWidth(aabb);
     REQUIRE(width == 3.0f);
 }
 
 TEST_CASE("ShapeMath::GetHeight (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d aabb = AABB2d::FromMinAndMax(Point2d(1.0f, 2.0f), Point2d(4.0f, 5.0f));
+    constexpr AABB2d aabb = AABB2d::from_min_and_max(Point2d(1.0f, 2.0f), Point2d(4.0f, 5.0f));
     constexpr double height = GetHeight(aabb);
     REQUIRE(height == 3.0f);
 }
 
 TEST_CASE("ShapeMath::GetWidth (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr double width = GetWidth(aabb);
     REQUIRE(width == 3.0f);
 }
 
 TEST_CASE("ShapeMath::GetHeight (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr double height = GetHeight(aabb);
     REQUIRE(height == 3.0f);
 }
 
 TEST_CASE("ShapeMath::GetDepth (AABB3)", "[ShapeMath]")
 {
-    constexpr AABB3d aabb = AABB3d::FromMinAndMax(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
+    constexpr AABB3d aabb = AABB3d::from_min_and_max(Point3d(1.0f, 2.0f, 3.0f), Point3d(4.0f, 5.0f, 6.0f));
     constexpr double depth = GetDepth(aabb);
     REQUIRE(depth == 3.0f);
 }
@@ -511,7 +511,7 @@ TEST_CASE("ShapeMath::GetIntersectionLine", "[ShapeMath]")
 
 TEST_CASE("ShapeMath::GetArea (AABB2)", "[ShapeMath]")
 {
-    constexpr AABB2d aabb = AABB2d::FromMinAndMax(Point2d(0, 0), Point2d(5, 10));
+    constexpr AABB2d aabb = AABB2d::from_min_and_max(Point2d(0, 0), Point2d(5, 10));
     constexpr double area = GetArea(aabb);
     REQUIRE(area == 50.0);
 }

@@ -86,28 +86,28 @@ namespace clxstd
 
 		constexpr bounds() = default;
 
-		constexpr void SetCenterAndExtent(const T& center, const extent_t& extent);
-		constexpr void SetCenter(const T& center);
-		constexpr void SetExtent(const extent_t& extent);
-		constexpr void SetMin(const T& min);
-		constexpr void SetMax(const T& max);
-		constexpr void SetMinAndMax(const T& min, const T& max);
-		constexpr void SetMinAndExtent(const T& min, const extent_t& extent);
+		constexpr void set_center_and_extent(const T& center, const extent_t& extent);
+		constexpr void set_center(const T& center);
+		constexpr void set_extent(const extent_t& extent);
+		constexpr void set_min(const T& min);
+		constexpr void set_max(const T& max);
+		constexpr void set_min_and_max(const T& min, const T& max);
+		constexpr void set_min_and_extent(const T& min, const extent_t& extent);
 
-		[[nodiscard]] constexpr const T& GetMin() const noexcept;
-		[[nodiscard]] constexpr const T& GetMax() const noexcept;
-		[[nodiscard]] constexpr T GetCenter() const noexcept;
-		[[nodiscard]] constexpr extent_t GetExtent() const noexcept;
+		[[nodiscard]] constexpr const T& get_min() const noexcept;
+		[[nodiscard]] constexpr const T& get_max() const noexcept;
+		[[nodiscard]] constexpr T get_center() const noexcept;
+		[[nodiscard]] constexpr extent_t get_extent() const noexcept;
 
-		[[nodiscard]] constexpr bool Contains(const T& value) const noexcept;
-        constexpr void ExpandToContain(const T& value) noexcept;
+		[[nodiscard]] constexpr bool contains(const T& value) const noexcept;
+        constexpr void expand_to_contain(const T& value) noexcept;
 
 	public:
 
-		[[nodiscard]] static constexpr bounds FromMinAndExtent(const T& min, const extent_t& extent);
-		[[nodiscard]] static constexpr bounds FromDefaultAndExtent(const extent_t& extent);
-		[[nodiscard]] static constexpr bounds FromCenterAndExtent(const T& center, const extent_t& extent);
-		[[nodiscard]] static constexpr bounds FromMinAndMax(const T& min, const T& max);
+		[[nodiscard]] static constexpr bounds from_min_and_extent(const T& min, const extent_t& extent);
+		[[nodiscard]] static constexpr bounds from_default_and_extent(const extent_t& extent);
+		[[nodiscard]] static constexpr bounds from_center_and_extent(const T& center, const extent_t& extent);
+		[[nodiscard]] static constexpr bounds from_min_and_max(const T& min, const T& max);
 
 	private:
 
@@ -125,7 +125,7 @@ namespace clxstd
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetCenterAndExtent(const T& center, const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::set_center_and_extent(const T& center, const extent_t& extent)
 	{
 		auto min = center - extent / static_cast<scalar_t>(2);
 		auto max = center + extent / static_cast<scalar_t>(2);
@@ -134,33 +134,33 @@ namespace clxstd
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetCenter(const T& center)
+	constexpr void bounds<T, BoundsChecker>::set_center(const T& center)
 	{
-		SetCenterAndExtent(center, GetExtent());
+		set_center_and_extent(center, get_extent());
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetExtent(const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::set_extent(const extent_t& extent)
 	{
-		SetCenterAndExtent(GetCenter(), extent);
+		set_center_and_extent(get_center(), extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetMin(const T& min)
+	constexpr void bounds<T, BoundsChecker>::set_min(const T& min)
 	{
 		mMin = min;
 		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetMax(const T& max)
+	constexpr void bounds<T, BoundsChecker>::set_max(const T& max)
 	{
 		mMax = max;
 		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetMinAndMax(const T& min, const T& max)
+	constexpr void bounds<T, BoundsChecker>::set_min_and_max(const T& min, const T& max)
 	{
 		mMin = min;
 		mMax = max;
@@ -168,7 +168,7 @@ namespace clxstd
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::SetMinAndExtent(const T& min, const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::set_min_and_extent(const T& min, const extent_t& extent)
 	{
 		mMin = min;
 		mMax = min + extent;
@@ -176,39 +176,39 @@ namespace clxstd
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr const T& bounds<T, BoundsChecker>::GetMin() const noexcept
+	constexpr const T& bounds<T, BoundsChecker>::get_min() const noexcept
 	{
 		return mMin;
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr const T& bounds<T, BoundsChecker>::GetMax() const noexcept
+	constexpr const T& bounds<T, BoundsChecker>::get_max() const noexcept
 	{
 		return mMax;
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr T bounds<T, BoundsChecker>::GetCenter() const noexcept
+	constexpr T bounds<T, BoundsChecker>::get_center() const noexcept
 	{
-		return mMin + GetExtent() / static_cast<scalar_t>(2);
+		return mMin + get_extent() / static_cast<scalar_t>(2);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr typename bounds<T, BoundsChecker>::extent_t bounds<T, BoundsChecker>::GetExtent() const noexcept
+	constexpr typename bounds<T, BoundsChecker>::extent_t bounds<T, BoundsChecker>::get_extent() const noexcept
 	{
 		return static_cast<extent_t>(mMax - mMin);
 	}
 
     template<typename T, typename BoundsChecker>
-    constexpr bool bounds<T, BoundsChecker>::Contains(const T& value) const noexcept
+    constexpr bool bounds<T, BoundsChecker>::contains(const T& value) const noexcept
     {
 		return BoundsChecker{}(mMin, value) && BoundsChecker{}(value, mMax);
     }
 
 	template<typename T, typename BoundsChecker>
-	constexpr void bounds<T, BoundsChecker>::ExpandToContain(const T& value) noexcept
+	constexpr void bounds<T, BoundsChecker>::expand_to_contain(const T& value) noexcept
 	{
-		if (!Contains(value))
+		if (!contains(value))
 		{
 			if (BoundsChecker{}(value, mMin))
 			{
@@ -222,27 +222,27 @@ namespace clxstd
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromMinAndExtent(const T& min, const extent_t& extent)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::from_min_and_extent(const T& min, const extent_t& extent)
 	{
 		return bounds<T, BoundsChecker>(min, min + extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromDefaultAndExtent(const extent_t& extent)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::from_default_and_extent(const extent_t& extent)
 	{
 		constexpr T d = T{};
 		return bounds<T, BoundsChecker>(d, d + extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromCenterAndExtent(const T& center, const extent_t& extent)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::from_center_and_extent(const T& center, const extent_t& extent)
 	{
 		const auto halfExtent = extent / static_cast<scalar_t>(2);
 		return bounds<T, BoundsChecker>(center - halfExtent, center + halfExtent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromMinAndMax(const T& min, const T& max)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::from_min_and_max(const T& min, const T& max)
 	{
 		return bounds<T, BoundsChecker>(min, max);
 	}
@@ -250,7 +250,7 @@ namespace clxstd
 	template<typename T, typename BoundsChecker> requires std::equality_comparable<T>
 	[[nodiscard]] constexpr bool operator==(const bounds<T, BoundsChecker>& a, const bounds<T, BoundsChecker>& b)
 	{
-		return a.GetMin() == b.GetMin() && a.GetMax() == b.GetMax();
+		return a.get_min() == b.get_min() && a.get_max() == b.get_max();
 	}
 }
 

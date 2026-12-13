@@ -19,7 +19,7 @@ namespace CLX
 
 	[[nodiscard]] inline AABB2i GetDefaultClientRect(const Dimension2u windowSize)
 	{
-        return AABB2i::FromMinAndExtent(Point2i(100, 100), ToVector2(windowSize));
+        return AABB2i::from_min_and_extent(Point2i(100, 100), ToVector2(windowSize));
 	}
 
 	[[nodiscard]] inline AABB2i GetAdjustedWindowRect(const AABB2i& rect, DWORD style)
@@ -39,7 +39,7 @@ namespace CLX
 
 	[[nodiscard]] inline Vector2u GetWindowSize(HWND hWND)
 	{
-		return GetWindowRect(hWND).GetExtent();
+		return GetWindowRect(hWND).get_extent();
 	}
 
 	[[nodiscard]] inline AABB2i GetClientRect(HWND hWND)
@@ -66,10 +66,10 @@ namespace CLX
 	{
 		const AABB2i aabb = GetClientRect(hWND);
 
-		const Point2i min = GetClientToScreenPos(hWND, aabb.GetMin());
-		const Point2i max = GetClientToScreenPos(hWND, aabb.GetMax());
+		const Point2i min = GetClientToScreenPos(hWND, aabb.get_min());
+		const Point2i max = GetClientToScreenPos(hWND, aabb.get_max());
 
-		return AABB2i::FromMinAndMax(min, max);
+		return AABB2i::from_min_and_max(min, max);
 	}
 
 	[[nodiscard]] inline DWORD GetWindowStyleCustom(HWND hWND)
@@ -84,10 +84,10 @@ namespace CLX
 
 	inline void SetWindowRect(HWND hWND, const AABB2i& rect, unsigned int flags)
 	{
-		const int x = rect.GetMin().x;
-		const int y = rect.GetMin().y;
-		const unsigned int width = rect.GetExtent().x;
-		const unsigned int height = rect.GetExtent().y;
+		const int x = rect.get_min().x;
+		const int y = rect.get_min().y;
+		const unsigned int width = rect.get_extent().x;
+		const unsigned int height = rect.get_extent().y;
 		SetWindowPos(hWND, nullptr, x, y, width, height, flags);
 	}
 

@@ -16,15 +16,15 @@ namespace CLX
         [[nodiscard]] EntitySerializationID Generate()
         {
             EntitySerializationID id;
-            if (mUsedBounds.GetMin() > 0)
+            if (mUsedBounds.get_min() > 0)
             {
-                id = EntitySerializationID{ mUsedBounds.GetMin() - 1 };
-                mUsedBounds.SetMin(id.id);
+                id = EntitySerializationID{ mUsedBounds.get_min() - 1 };
+                mUsedBounds.set_min(id.id);
             }
-            else if (mUsedBounds.GetMax() < std::numeric_limits<uint64_t>::max())
+            else if (mUsedBounds.get_max() < std::numeric_limits<uint64_t>::max())
             {
-                id = EntitySerializationID{ mUsedBounds.GetMax() + 1 };
-                mUsedBounds.SetMax(id.id);
+                id = EntitySerializationID{ mUsedBounds.get_max() + 1 };
+                mUsedBounds.set_max(id.id);
             }
             else
             {
@@ -37,7 +37,7 @@ namespace CLX
 
         void MarkIDAsUsed(const EntitySerializationID id)
         {
-            mUsedBounds.ExpandToContain(id.id);
+            mUsedBounds.expand_to_contain(id.id);
             auto [_, inserted] = mUsedIDs.insert(id);
             ASSERT(inserted, "ID has already been marked as used");
         }
@@ -54,7 +54,7 @@ namespace CLX
 
         [[nodiscard]] std::optional<clxstd::bounds<uint64_t>> GetUsedIDBounds() const
         {
-            if (mUsedBounds.GetExtent() == 0)
+            if (mUsedBounds.get_extent() == 0)
             {
                 return std::nullopt;
             }
@@ -65,7 +65,7 @@ namespace CLX
     private:
 
         std::unordered_set<EntitySerializationID> mUsedIDs;
-        clxstd::bounds<uint64_t> mUsedBounds = clxstd::bounds<uint64_t>::FromMinAndMax(0, 0);
+        clxstd::bounds<uint64_t> mUsedBounds = clxstd::bounds<uint64_t>::from_min_and_max(0, 0);
     };
 
 }

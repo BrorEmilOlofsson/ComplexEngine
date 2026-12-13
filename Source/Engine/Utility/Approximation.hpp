@@ -44,13 +44,13 @@ namespace CLX
     }
 
     template<typename T, std::floating_point U, U Epsilon>
-    [[nodiscard]] constexpr bool operator==(const T& a, const Approximation<T, U, Epsilon>& b) noexcept(NearlyEqual(a, b.value, Tolerance(Epsilon)))
+    [[nodiscard]] constexpr bool operator==(const T& a, const Approximation<T, U, Epsilon>& b)
     {
         return NearlyEqual(a, b.value, Tolerance(Epsilon));
     }
 
     template<typename T, std::floating_point U, U Epsilon>
-    [[nodiscard]] constexpr bool operator==(const Approximation<T, U, Epsilon>& a, const T& b) noexcept
+    [[nodiscard]] constexpr bool operator==(const Approximation<T, U, Epsilon>& a, const T& b)
     {
         return b == a;
     }

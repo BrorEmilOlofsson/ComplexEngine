@@ -25,13 +25,13 @@ namespace CLX
 	template<template<typename> typename AABBType, template<typename> typename PointType, template<typename> typename VectorType>
 	constexpr AABBType<unsigned int> GetAABBGridCoordinatesByAABB(const AABBType<float>& aabb, const PointType<float>& min, const VectorType<float>& cellSize, const VectorType<float>& offset, const VectorType<unsigned int>& gridSize)
 	{
-		const PointType<int> minCoords = GetGridCoordinatesByPosition(aabb.GetMin(), min, cellSize, offset);
-		const PointType<int> maxCoords = GetGridCoordinatesByPosition(aabb.GetMax(), min, cellSize, offset);
+		const PointType<int> minCoords = GetGridCoordinatesByPosition(aabb.get_min(), min, cellSize, offset);
+		const PointType<int> maxCoords = GetGridCoordinatesByPosition(aabb.get_max(), min, cellSize, offset);
 
 		const PointType<int> clampedMinCoords = Max(minCoords, PointType<int>::Zero());
 		const PointType<int> clampedMaxCoords = Min(maxCoords, PointType<int>::Zero() + VectorType<int>(gridSize) - VectorType<int>::One());
 
-		return AABBType<unsigned int>::FromMinAndMax(PointType<unsigned int>(clampedMinCoords), PointType<unsigned int>(clampedMaxCoords));
+		return AABBType<unsigned int>::from_min_and_max(PointType<unsigned int>(clampedMinCoords), PointType<unsigned int>(clampedMaxCoords));
 	}
 
 	template<typename T, typename Types>
@@ -178,7 +178,7 @@ namespace CLX
 	{
 		const AABBTypeui aabbui = GetAABBGridCoordinatesByAABB<AABBType, PointType, VectorType>(aabb, mMinPos, mCellSize, mOffset, mGridSize);
 
-		const VectorTypeui extent = aabbui.GetExtent();
+		const VectorTypeui extent = aabbui.get_extent();
 
 		std::vector<const GridCell<T>*> cells;
 		cells.reserve(static_cast<std::size_t>(GetVolume(extent)));

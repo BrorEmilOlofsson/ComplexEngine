@@ -139,8 +139,8 @@ namespace CLX
 	{
 		nlohmann::json json;
 
-		json["Min"] = ToJSON(aabb.GetMin());
-		json["Max"] = ToJSON(aabb.GetMax());
+		json["Min"] = ToJSON(aabb.get_min());
+		json["Max"] = ToJSON(aabb.get_max());
 
 		return json;
 	}
@@ -150,8 +150,8 @@ namespace CLX
 	{
 		nlohmann::json json;
 
-		json["Min"] = ToJSON(aabb.GetMin());
-		json["Max"] = ToJSON(aabb.GetMax());
+		json["Min"] = ToJSON(aabb.get_min());
+		json["Max"] = ToJSON(aabb.get_max());
 
 		return json;
 	}

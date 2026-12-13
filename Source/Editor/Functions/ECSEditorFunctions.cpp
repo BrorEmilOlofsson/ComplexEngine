@@ -12,7 +12,7 @@
 #include "Engine/ECS/EntityComposition.hpp"
 #include "Engine/ECSEngine/Components/EntityCompositionInstantiationComponent.hpp"
 #include "Engine/ECSEngine/Utility/ECSEntityCompositionUtility.hpp"
-#include "Engine/Utility/Visitor.hpp"
+#include "Engine/CLXSTL/visitor.hpp"
 #include "Engine/Reflection/PropertyPath.hpp"
 #include "Engine/Utility/AssetPath.hpp"
 #include "Engine/Asset/AssetManager.hpp"
@@ -98,7 +98,7 @@ namespace CLX
         ecs.DestroyEntity(entityID);
     }
 
-    std::map<EntityID, EntityID> DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, const IndexVariant childIndex, const DataTypeRegistry& dataTypeRegistry)
+    std::map<EntityID, EntityID> DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, const clxstd::index_variant childIndex, const DataTypeRegistry& dataTypeRegistry)
     {
         const EntityID createdEntityID = ecs.DuplicateEntity(entityID);
         std::map<EntityID, EntityID> oldToNewEntityIDMap;
@@ -132,7 +132,7 @@ namespace CLX
 
 
     static std::map<EntityID, EntityID> PasteEntityHierarchy(ECS& targetECS, const ECS& sourceECS, const EntityID entityID, const EntityID targetParentID,
-        const IndexVariant childIndex, const DataTypeRegistry& dataTypeRegistry)
+        const clxstd::index_variant childIndex, const DataTypeRegistry& dataTypeRegistry)
     {
         const EntityID createdEntityID = sourceECS.CopyEntity(entityID, targetECS);
         std::map<EntityID, EntityID> oldToNewEntityIDMap;
@@ -189,7 +189,7 @@ namespace CLX
         }
     }
 
-    EntityID PasteEntityHierarchy(ECS& ecs, const ECS& sourceECS, const EntityID entityID, const EntityID targetParentID, std::vector<EntityID>& rootEntities, const IndexVariant childIndex, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
+    EntityID PasteEntityHierarchy(ECS& ecs, const ECS& sourceECS, const EntityID entityID, const EntityID targetParentID, std::vector<EntityID>& rootEntities, const clxstd::index_variant childIndex, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
     {
         std::map<EntityID, EntityID> oldToNewEntityIDMap = PasteEntityHierarchy(ecs, sourceECS, entityID, targetParentID, childIndex, dataTypeRegistry);
         const EntityID newEntityID = oldToNewEntityIDMap.at(entityID);
@@ -201,7 +201,7 @@ namespace CLX
             std::reference_wrapper<ECS> ecs;
             std::reference_wrapper<std::vector<EntityID>> rootEntities;
             EntityID parentID;
-            IndexVariant indexVariant;
+            clxstd::index_variant indexVariant;
         };
 
         DuplicateEntityHierarchyData data
@@ -240,7 +240,7 @@ namespace CLX
     }
 
 
-    EntityID DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, const IndexVariant indexVariant, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
+    EntityID DuplicateEntityHierarchy(ECS& ecs, const EntityID entityID, std::vector<EntityID>& rootEntities, const clxstd::index_variant indexVariant, const DataTypeRegistry& dataTypeRegistry, EditorCommandTracker& commandTracker)
     {
         return PasteEntityHierarchy(
             ecs,
@@ -805,7 +805,7 @@ namespace CLX
         commandTracker.ExecuteCommand(EditorCommand(data, doCommand, undoCommand, "Reorder Entity"));
     }
 
-    void SetParentEntity(ECS& ecs, const EntityID parentID, const EntityID childID, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker, IndexVariant indexVariant = LastIndex{})
+    void SetParentEntity(ECS& ecs, const EntityID parentID, const EntityID childID, std::vector<EntityID>& rootEntities, EditorCommandTracker& commandTracker, clxstd::index_variant indexVariant = clxstd::last_index{})
     {
         if (!IsEntityChildable(ecs, parentID, childID))
         {
@@ -823,7 +823,7 @@ namespace CLX
             EntityID oldParentID;
             std::reference_wrapper<std::vector<EntityID>> rootEntities;
             std::size_t childIndex = 0;
-            IndexVariant indexVariant;
+            clxstd::index_variant indexVariant;
         };
 
         const EntityID oldParent = GetParentEntity(ecs, childID);
@@ -880,7 +880,7 @@ namespace CLX
 
         auto undoCommand = [](const SetParentEntityData& data)
             {
-                SetParentEntity(data.ecs, data.childID, data.oldParentID, Index{ data.childIndex });
+                SetParentEntity(data.ecs, data.childID, data.oldParentID, clxstd::index{ data.childIndex });
 
                 if (data.oldParentID == InvalidEntityID)
                 {
@@ -1020,7 +1020,7 @@ namespace CLX
 
                 editorActions.push_back([&ecs, entityID, parentOfParentID, &rootEntities, insertionIndex](EditorCommandTracker& commandTracker)
                     {
-                        SetParentEntity(ecs, parentOfParentID, entityID, rootEntities, commandTracker, Index{ insertionIndex });
+                        SetParentEntity(ecs, parentOfParentID, entityID, rootEntities, commandTracker, clxstd::index{ insertionIndex });
                     });
             }
             ImGui::EndDisabled();
@@ -1030,7 +1030,7 @@ namespace CLX
                 editorActions.push_back([&ecs, entityID, &rootEntities, &selectedEntities, &dataTypeRegistry](EditorCommandTracker& commandTracker)
                     {
                         commandTracker.BeginComposite("Duplicate Entity Composite");
-                        const Index index = Index{ GetEntityIndexInParent(ecs, entityID, rootEntities) + 1 };
+                        const clxstd::index index = clxstd::index{ GetEntityIndexInParent(ecs, entityID, rootEntities) + 1 };
                         const EntityID newEntityID = DuplicateEntityHierarchy(ecs, entityID, rootEntities, index, dataTypeRegistry, commandTracker);
                         SetEntitySelection({ newEntityID }, selectedEntities, commandTracker);
                         commandTracker.EndComposite();
@@ -1065,7 +1065,7 @@ namespace CLX
         }
         else
         {
-            SetParentEntity(ecs, parentID, droppedEntityID, rootEntities, commandTracker, Index{ insertionIndex + (droppedAfter ? 1 : 0) });
+            SetParentEntity(ecs, parentID, droppedEntityID, rootEntities, commandTracker, clxstd::index{ insertionIndex + (droppedAfter ? 1 : 0) });
         }
 
         SetEntitySelection(droppedEntityID, selectedEntityIDs, commandTracker);
@@ -1508,7 +1508,7 @@ namespace CLX
         std::vector<EntityID>& entityIDVector = *static_cast<std::vector<EntityID>*>(destinationPtr);
         entityIDVector;
 
-        std::visit(Visitor{
+        std::visit(clxstd::visitor{
                 [&](const VectorEditOperations::PushBack&)
                 {
                     entityIDVector.push_back(InvalidEntityID);
@@ -1691,20 +1691,20 @@ namespace CLX
     {
         DynamicMemoryArena arena(512);
 
-        auto inplaceConstructFunc = dataTypeRegistry.GetInplaceConstructFunction(componentTypeID);
+        auto defaultConstructFunc = dataTypeRegistry.GetDefaultConstructFunction(componentTypeID);
         auto destructFunc = dataTypeRegistry.GetDestroyFunction(componentTypeID);
         auto copyFunc = dataTypeRegistry.GetCopyAssignFunction(componentTypeID);
 
         DynamicMemoryArenaHandle handle1 = arena.AllocateUnsafe(
             dataTypeRegistry.GetDataTypeSize(componentTypeID),
-            inplaceConstructFunc,
+            defaultConstructFunc,
             destructFunc,
             copyFunc,
             componentTypeID.typeIndex
         );
         DynamicMemoryArenaHandle handle2 = arena.AllocateUnsafe(
             dataTypeRegistry.GetDataTypeSize(componentTypeID),
-            inplaceConstructFunc,
+            defaultConstructFunc,
             destructFunc,
             copyFunc,
             componentTypeID.typeIndex
@@ -2507,7 +2507,7 @@ namespace CLX
         ImGuizmo::SetOrthographic(false);
         ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
         //const Point2f topLeft = Point2f(GetTopLeftCorner(renderRect));
-        ImGuizmo::SetRect((float)renderRect.GetMin().x, (float)renderRect.GetMin().y, (float)renderRect.GetExtent().x, (float)renderRect.GetExtent().y);
+        ImGuizmo::SetRect((float)renderRect.get_min().x, (float)renderRect.get_min().y, (float)renderRect.get_extent().x, (float)renderRect.get_extent().y);
 
         const Matrix4x4f viewMatrix = camera.GetViewMatrix();
         const Matrix4x4f projMatrix = camera.GetProjectionMatrix();

@@ -102,23 +102,23 @@ namespace CLX
 		ViewAndEditResult viewAndEditResult;
 
 		{
-			Point2<T> center = aabb.GetCenter();
+			Point2<T> center = aabb.get_center();
 			ViewAndEditResult centerViewAndEditResult = ViewAndEditValue(center, "Center");
 			viewAndEditResult.isEdited |= centerViewAndEditResult.isEdited;
 			viewAndEditResult.isActive |= centerViewAndEditResult.isActive;
 			if (centerViewAndEditResult.isEdited)
 			{
-				aabb.SetCenter(center);
+				aabb.set_center(center);
 			}
 		}
 		{
-			auto extent = aabb.GetExtent();
+			auto extent = aabb.get_extent();
 			ViewAndEditResult extentViewAndEditResult = ViewAndEditValue(extent, "Extent");
 			viewAndEditResult.isEdited |= extentViewAndEditResult.isEdited;
 			viewAndEditResult.isActive |= extentViewAndEditResult.isActive;
 			if (extentViewAndEditResult.isEdited)
 			{
-				aabb.SetExtent(extent);
+				aabb.set_extent(extent);
 			}
 		}
 
@@ -187,23 +187,23 @@ namespace CLX
 		ViewAndEditResult viewAndEditResult;
 
 		{
-			Point3<T> center = aabb.GetCenter();
+			Point3<T> center = aabb.get_center();
 			ViewAndEditResult centerViewAndEditResult = ViewAndEditValue(center, "Center");
             viewAndEditResult.isEdited |= centerViewAndEditResult.isEdited;
             viewAndEditResult.isActive |= centerViewAndEditResult.isActive;
 			if (centerViewAndEditResult.isEdited)
 			{
-				aabb.SetCenter(center);
+				aabb.set_center(center);
 			}
 		}
 		{
-			Vector3<T> extent = aabb.GetExtent();
+			Vector3<T> extent = aabb.get_extent();
 			ViewAndEditResult extentViewAndEditResult = ViewAndEditValue(extent, "Extent");
             viewAndEditResult.isEdited |= extentViewAndEditResult.isEdited;
             viewAndEditResult.isActive |= extentViewAndEditResult.isActive;
 			if (extentViewAndEditResult.isEdited)
 			{
-				aabb.SetExtent(extent);
+				aabb.set_extent(extent);
 			}
 		}
 

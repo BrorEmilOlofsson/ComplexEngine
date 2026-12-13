@@ -141,7 +141,7 @@ namespace CLX
     std::optional<Point3f> Navmesh::FindClosestPointInNavmesh(const Point3f& position, const Vector2f& searchExtent) const
     {
         const Point2f pos2D = ToPoint2XZ(position);
-        const AABB2f aabb = AABB2f::FromCenterAndExtent(pos2D, searchExtent);
+        const AABB2f aabb = AABB2f::from_center_and_extent(pos2D, searchExtent);
         return FindClosestPointInNavmesh(position, aabb);
     }
 

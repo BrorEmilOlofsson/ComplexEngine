@@ -35,7 +35,7 @@ TEST_CASE("GetRandomBool")
 TEST_CASE("GetRandomNumber (Bounds<int>)")
 {
     auto randomEngine = CreateDefaultRandomEngine();
-    const Bounds<int> bounds = Bounds<int>::FromMinAndMax(5, 10);
+    const clxstd::bounds<int> bounds = clxstd::bounds<int>::FromMinAndMax(5, 10);
     const int i = GetRandomNumber(bounds, randomEngine);
     REQUIRE(i >= 5);
     REQUIRE(i <= 10);
@@ -44,7 +44,7 @@ TEST_CASE("GetRandomNumber (Bounds<int>)")
 TEST_CASE("GetRandomNumber (Bounds<float>)")
 {
     auto randomEngine = CreateDefaultRandomEngine();
-    const Bounds<float> bounds = Bounds<float>::FromMinAndMax(5.0f, 10.0f);
+    const clxstd::bounds<float> bounds = clxstd::bounds<float>::FromMinAndMax(5.0f, 10.0f);
     const float f = GetRandomNumber(bounds, randomEngine);
     REQUIRE(f >= 5.0f);
     REQUIRE(f <= 10.0f);

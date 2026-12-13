@@ -20,7 +20,7 @@ namespace CLX
 
 		Transform mTransform;
 		Vector2f mScale = Vector2f::One();
-		AABB2i mUVAABB = AABB2i::FromDefaultAndExtent(Vector2u(512, 512));
+		AABB2i mUVAABB = AABB2i::from_default_and_extent(Vector2u(512, 512));
 		Color mColor = Colors::White;
 		Vector2f mPivot;
 		AssetID<Texture> mTextureAssetID;

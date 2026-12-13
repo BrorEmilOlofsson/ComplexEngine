@@ -3,7 +3,7 @@
 #include <string_view>
 #include <cstdint>
 #include "Engine/CLXSTL/enum_utility.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

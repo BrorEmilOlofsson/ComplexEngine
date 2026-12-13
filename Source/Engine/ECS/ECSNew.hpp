@@ -507,7 +507,7 @@ namespace CLX
                 return ComponentPoolNew::Create<T>();
             };
 
-        componentType.copyAssign = clxstd::CreateCopyAssignFunction<T>();
+        componentType.copyAssign = clxstd::create_copy_assign_func<T>();
 
         //componentType.addComponent = [](ECS& ecs, const EntityID entityID, const void* defaultValuePtr) -> void*
         //    {

@@ -27,16 +27,16 @@ namespace CLX
         nlohmann::json(*toJSON)(const void* dataPtr, const Blackboard& blackboard) = nullptr;
         void(*fromJSON)(void* dataPtr, const nlohmann::json& json, const Blackboard& blackboard) = nullptr;
 
-        clxstd::InplaceConstructFunction inplaceConstruct;
-        clxstd::DestroyFunction destroy;
-        clxstd::CopyConstructFunction copyConstruct;
-        clxstd::CopyAssignFunction copyAssign;
-        clxstd::MoveConstructFunction moveConstruct;
-        clxstd::MoveAssignFunction moveAssign;
-        clxstd::SwapFunction swap;
-        clxstd::EqualsFunction equals;
-        clxstd::ToAnyFunction toAny;
-        clxstd::FromAnyFunction fromAny;
+        clxstd::default_construct_func defaultConstruct;
+        clxstd::destroy_func destroy;
+        clxstd::copy_construct_func copyConstruct;
+        clxstd::copy_assign_func copyAssign;
+        clxstd::move_construct_func moveConstruct;
+        clxstd::move_assign_func moveAssign;
+        clxstd::swap_func swap;
+        clxstd::equals_func equals;
+        clxstd::to_any_func toAny;
+        clxstd::from_any_func fromAny;
 
         std::size_t size = std::numeric_limits<std::size_t>::max();
         std::size_t alignment = std::numeric_limits<std::size_t>::max();

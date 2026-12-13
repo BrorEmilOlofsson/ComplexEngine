@@ -28,8 +28,8 @@ namespace CLX
         {
             AABB3f transformedAABB = aabb;
             const Transform worldTransform = ToWorldSpace(ToTransform(aabb), entityWorldTransform);
-            transformedAABB.SetCenter(worldTransform.GetPosition());
-            transformedAABB.SetExtent(aabb.GetExtent() * worldTransform.GetScale());
+            transformedAABB.set_center(worldTransform.GetPosition());
+            transformedAABB.set_extent(aabb.get_extent() * worldTransform.GetScale());
             return transformedAABB;
         }
     };

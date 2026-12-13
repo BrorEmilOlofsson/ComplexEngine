@@ -23,7 +23,7 @@ TEST_CASE("Inplace construct function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        InplaceConstructFunction f = CreateInplaceConstructFunction<TrivialType>();
+        default_construct_func f = create_default_construct_func<TrivialType>();
         {
             std::byte bytes[sizeof(TrivialType)]{};
             void* firstByte = &bytes[0];
@@ -40,7 +40,7 @@ TEST_CASE("Inplace construct function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        InplaceConstructFunction f = CreateInplaceConstructFunction<NonTrivialType>();
+        default_construct_func f = create_default_construct_func<NonTrivialType>();
         {
             std::byte bytes[sizeof(NonTrivialType)]{};
             void* firstByte = &bytes[0];
@@ -82,7 +82,7 @@ TEST_CASE("Destroy function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        DestroyFunction f = CreateDestroyFunction<TrivialType>();
+        destroy_func f = create_destroy_func<TrivialType>();
         {
             TrivialType trivial;
             f(&trivial);
@@ -96,7 +96,7 @@ TEST_CASE("Destroy function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        DestroyFunction f = CreateDestroyFunction<NonTrivialType>();
+        destroy_func f = create_destroy_func<NonTrivialType>();
         {
             NonTrivialType nonTrivial;
             f(&nonTrivial);
@@ -110,7 +110,7 @@ TEST_CASE("Destroy function")
 
             // Test that the destructor is called
 
-            DestroyFunction f = CreateDestroyFunction<DestroyTrivialType>();
+            destroy_func f = create_destroy_func<DestroyTrivialType>();
             bool wasCalled = false;
             DestroyTrivialType value{ std::ref(wasCalled) };
 
@@ -122,7 +122,7 @@ TEST_CASE("Destroy function")
         {
             // Test that the destructor is called
 
-            DestroyFunction f = CreateDestroyFunction<DestroyNonTrivialType>();
+            destroy_func f = create_destroy_func<DestroyNonTrivialType>();
             bool wasCalled = false;
             DestroyNonTrivialType value{ std::ref(wasCalled) };
 
@@ -141,7 +141,7 @@ TEST_CASE("Copy construct function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        CopyConstructFunction f = CreateCopyConstructFunction<TrivialType>();
+        copy_construct_func f = create_copy_construct_func<TrivialType>();
         {
             std::byte bytes[sizeof(TrivialType)]{};
             void* firstByte = &bytes[0];
@@ -160,7 +160,7 @@ TEST_CASE("Copy construct function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        CopyConstructFunction f = CreateCopyConstructFunction<NonTrivialType>();
+        copy_construct_func f = create_copy_construct_func<NonTrivialType>();
         {
             std::byte bytes[sizeof(NonTrivialType)]{};
             void* firstByte = &bytes[0];
@@ -182,7 +182,7 @@ TEST_CASE("Copy assign function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        CopyAssignFunction f = CreateCopyAssignFunction<TrivialType>();
+        copy_assign_func f = create_copy_assign_func<TrivialType>();
         {
             TrivialType trivial;
             TrivialType source{ 50 };
@@ -198,7 +198,7 @@ TEST_CASE("Copy assign function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        CopyAssignFunction f = CreateCopyAssignFunction<NonTrivialType>();
+        copy_assign_func f = create_copy_assign_func<NonTrivialType>();
         {
             NonTrivialType nonTrivial;
             NonTrivialType source{ "SFDKFFSJF" };
@@ -217,7 +217,7 @@ TEST_CASE("Move construct function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        MoveConstructFunction f = CreateMoveConstructFunction<TrivialType>();
+        move_construct_func f = create_move_construct_func<TrivialType>();
         {
             std::byte bytes[sizeof(TrivialType)]{};
             void* firstByte = &bytes[0];
@@ -236,7 +236,7 @@ TEST_CASE("Move construct function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        MoveConstructFunction f = CreateMoveConstructFunction<NonTrivialType>();
+        move_construct_func f = create_move_construct_func<NonTrivialType>();
         {
             std::byte bytes[sizeof(NonTrivialType)]{};
             void* firstByte = &bytes[0];
@@ -258,7 +258,7 @@ TEST_CASE("Move function")
 
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
-        MoveAssignFunction f = CreateMoveAssignFunction<TrivialType>();
+        move_assign_func f = create_move_assign_func<TrivialType>();
         {
             TrivialType trivial;
             TrivialType source{ 50 };
@@ -275,7 +275,7 @@ TEST_CASE("Move function")
 
         static_assert(!std::is_trivially_copyable_v<NonTrivialType>);
 
-        MoveAssignFunction f = CreateMoveAssignFunction<NonTrivialType>();
+        move_assign_func f = create_move_assign_func<NonTrivialType>();
         {
             NonTrivialType nonTrivial;
             NonTrivialType source{ "SFDKFFSJF" };
@@ -295,7 +295,7 @@ TEST_CASE("Swap function")
         static_assert(std::is_trivially_copyable_v<TrivialType>);
 
         {
-            SwapFunction f = CreateSwapFunction<TrivialType>();
+            swap_func f = create_swap_func<TrivialType>();
             TrivialType t1{ 30 };
             TrivialType t2{ 50 };
             f(&t1, &t2);
@@ -305,7 +305,7 @@ TEST_CASE("Swap function")
         }
 
         {
-            SwapFunction f = CreateSwapFunction<NonTrivialType>();
+            swap_func f = create_swap_func<NonTrivialType>();
             NonTrivialType t1{ "Hello1" };
             NonTrivialType t2{ "Hello2" };
             f(&t1, &t2);

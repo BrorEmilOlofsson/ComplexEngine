@@ -34,7 +34,7 @@ namespace CLX
 	template<typename T, typename U>
 	[[nodiscard]] constexpr AABB2<T> ToAABB(const AABB2<U>& aabb)
 	{
-		return AABB2<T>::FromMinAndMax(Point2<T>(aabb.GetMin()), Point2<T>(aabb.GetMax()));
+		return AABB2<T>::from_min_and_max(Point2<T>(aabb.get_min()), Point2<T>(aabb.get_max()));
 	}
 
 	template<std::ranges::range R>
@@ -51,18 +51,18 @@ namespace CLX
 			max = Max(max, p);
 		}
 
-		return AABB2<T>::FromMinAndMax(min, max);
+		return AABB2<T>::from_min_and_max(min, max);
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr AABB2<T> ScaleAABB(const AABB2<T>& aabb, Vector2f scale, Vector2f pivot = Vector2f(0.5f, 0.5f))
 	{
-		const Vector2f extent = static_cast<Vector2f>(aabb.GetExtent()) * scale;
-		const Point2<T> min = aabb.GetMin();
-		const Point2<T> max = aabb.GetMax();
+		const Vector2f extent = static_cast<Vector2f>(aabb.get_extent()) * scale;
+		const Point2<T> min = aabb.get_min();
+		const Point2<T> max = aabb.get_max();
 		const Point2<T> center = Point2<T>(Lerp(min, max, pivot));
         using ExtentType = typename AABB2<T>::extent_t;
-		return AABB2<T>::FromCenterAndExtent(center, static_cast<ExtentType>(extent));
+		return AABB2<T>::from_center_and_extent(center, static_cast<ExtentType>(extent));
 	}
 
 	template<typename T>
@@ -81,26 +81,26 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] constexpr bool IsInside(const Point2<T>& point, const AABB2<T>& aabb) noexcept
 	{
-		return IsInside(point, aabb.GetMin(), aabb.GetMax());
+		return IsInside(point, aabb.get_min(), aabb.get_max());
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr Point2<T> GetTopLeftCorner(const AABB2<T>& aabb) noexcept
 	{
-		return Point2<T>(aabb.GetMin().x, aabb.GetMax().y);
+		return Point2<T>(aabb.get_min().x, aabb.get_max().y);
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr Point2<T> GetBottomRightCorner(const AABB2<T>& aabb) noexcept
 	{
-		return Point2<T>(aabb.GetMin().x, aabb.GetMax().y);
+		return Point2<T>(aabb.get_min().x, aabb.get_max().y);
 	}
 
 	template<typename T, typename ContainerT = std::array<Point2<T>, 4>>
 	[[nodiscard]] constexpr ContainerT GetCorners(const AABB2<T>& aabb)
 	{
-		const Point3<T> min = aabb.GetMin();
-		const Point3<T> max = aabb.GetMax();
+		const Point2<T> min = aabb.get_min();
+		const Point2<T> max = aabb.get_max();
 		return
 		{
 			min,
@@ -113,13 +113,13 @@ namespace CLX
 	template<typename T>
 	[[nodiscard]] constexpr T GetWidth(const AABB2<T>& aabb) noexcept
 	{
-		return aabb.GetMax().x - aabb.GetMin().x;
+		return aabb.get_max().x - aabb.get_min().x;
 	}
 
 	template<typename T>
 	[[nodiscard]] constexpr T GetHeight(const AABB2<T>& aabb) noexcept
 	{
-		return aabb.GetMax().y - aabb.GetMin().y;
+		return aabb.get_max().y - aabb.get_min().y;
 	}
 
 	template<typename T>

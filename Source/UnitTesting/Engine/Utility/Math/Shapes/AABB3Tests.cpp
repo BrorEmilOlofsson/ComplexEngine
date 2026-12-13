@@ -1,5 +1,6 @@
 #include <External/Catch2/catch_amalgamated.hpp>
 #include "Engine/Math/Shapes/AABB3.hpp"
+#include <span>
 
 using namespace CLX;
 

@@ -197,19 +197,18 @@ namespace CLX
 
     [[nodiscard]] AABB2f CalculateDimensions(std::span<const Point2f> vertices)
     {
+        constexpr Vector2f Dimensions_Offset = Vector2f(1.f, 1.f);
         if (!vertices.empty())
         {
             AABB2f dimensions = CreateAABB2FromPoints(vertices);
-            dimensions.SetMin(dimensions.GetMin() + Vector2f(-Navmesh::Dimensions_Offset, -Navmesh::Dimensions_Offset));
-            dimensions.SetMax(dimensions.GetMax() + Vector2f(Navmesh::Dimensions_Offset, Navmesh::Dimensions_Offset));
-            return dimensions;
+            const Point2f min = dimensions.get_min() - Dimensions_Offset;
+            const Point2f max = dimensions.get_max() + Dimensions_Offset;
+            return AABB2f::from_min_and_max(min, max);
         }
         else
         {
-            AABB2f dimensions;
-            dimensions.SetMin(dimensions.GetMin() + Vector2f(-Navmesh::Dimensions_Offset, -Navmesh::Dimensions_Offset));
-            dimensions.SetMax(dimensions.GetMax() + Vector2f(Navmesh::Dimensions_Offset, Navmesh::Dimensions_Offset));
-            return dimensions;
+            const Point2f center = Point2f(0.f, 0.f);
+            return AABB2f::from_min_and_max(center - Dimensions_Offset, center + Dimensions_Offset);
         }
     }
 
@@ -217,11 +216,11 @@ namespace CLX
     {
         PROFILER_FUNCTION(profiler::colors::Grey300);
         const size_t nodeSize = nodes.size();
-        const Vector2f extent = dimensions.GetExtent();
+        const Vector2f extent = dimensions.get_extent();
         const unsigned int numTilesPerDimension = static_cast<unsigned int>(Sqrt(static_cast<float>(nodeSize))) + 1;
         const Vector2u gridSize(numTilesPerDimension, numTilesPerDimension);
         const Vector2f cellSize(extent.x / gridSize.x, extent.y / gridSize.y);
-        const Point2f startPos = dimensions.GetMin();
+        const Point2f startPos = dimensions.get_min();
         Grid2<NavmeshNodeIndex> nodeGrid(gridSize, cellSize, startPos);
 
         for (NavmeshNodeIndex nodeIndex = 0; nodeIndex < nodes.size(); ++nodeIndex)
@@ -244,11 +243,11 @@ namespace CLX
     {
         PROFILER_FUNCTION(profiler::colors::Grey300);
         const size_t vertexSize = vertices.size();
-        const Vector2f diffMaxMin = dimensions.GetMax() - dimensions.GetMin();
+        const Vector2f diffMaxMin = dimensions.get_extent();
         const unsigned int numTilesPerDimension = static_cast<unsigned int>(sqrt(vertexSize)) + 1;
         const Vector2u gridSize(numTilesPerDimension, numTilesPerDimension);
         const Vector2f cellSize(diffMaxMin.x / gridSize.x, diffMaxMin.y / gridSize.y);
-        const Point2f startPos = dimensions.GetMin();
+        const Point2f startPos = dimensions.get_min();
         Grid2<NavmeshVertexIndex> vertexGrid(gridSize, cellSize, startPos);
 
         for (const auto& [vertexIndex, vertexPos] : std::views::enumerate(vertices))
@@ -270,11 +269,11 @@ namespace CLX
         AABB2f scaledDimensions = ScaleAABB(dimensions, 1.5f);
 
         const size_t wallSize = walls.size();
-        const Vector2f diffMaxMin = dimensions.GetExtent();
+        const Vector2f diffMaxMin = dimensions.get_extent();
         const unsigned int numTilesPerDimension = static_cast<unsigned int>(sqrt(wallSize)) + 10u;
         const Vector2u gridSize(numTilesPerDimension, numTilesPerDimension);
         const Vector2f cellSize(diffMaxMin.x / gridSize.x, diffMaxMin.y / gridSize.y);
-        const Point2f startPos = dimensions.GetMin();
+        const Point2f startPos = dimensions.get_min();
         Grid2<NavmeshWallIndex> wallGrid(gridSize, cellSize, startPos);
 
         for (NavmeshWallIndex wallIndex = 0; wallIndex < walls.size(); ++wallIndex)

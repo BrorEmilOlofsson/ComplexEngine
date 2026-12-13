@@ -12,6 +12,7 @@
 #include "Engine/Utility/DebugShapes.hpp"
 #include "Engine/Asset/AssetManager.hpp"
 #include "Editor/Functions/NavmeshEditor.hpp"
+#include "Engine/Math/RotationMath.hpp"
 #include <External/AwsomeFontIcons/IconFontDefines.h>
 
 namespace CLX
@@ -213,9 +214,9 @@ namespace CLX
 
         const bool isFocused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
         AABB2i renderRect = GetImGuiRenderRect();
-        if (renderRect.GetExtent().x == 0 || renderRect.GetExtent().y == 0)
+        if (renderRect.get_extent().x == 0 || renderRect.get_extent().y == 0)
         {
-            renderRect = AABB2i::FromDefaultAndExtent(Vector2u(100, 100));
+            renderRect = AABB2i::from_default_and_extent(Vector2u(100, 100));
         }
 
 
@@ -337,7 +338,7 @@ namespace CLX
     {
         if (testRenderContext == nullptr)
         {
-            RenderContext ctx = gfx.CreateRenderContext(ToDimension2(sceneRenderState.GetRenderRect()->GetExtent()));
+            RenderContext ctx = gfx.CreateRenderContext(ToDimension2(sceneRenderState.GetRenderRect()->get_extent()));
             testRenderContext = std::make_unique<RenderContext>(std::move(ctx));
         }
 
@@ -359,7 +360,7 @@ namespace CLX
 
             testRenderState.SetRenderRect(r);
 
-            if (r.GetExtent() != Vector2u::Zero())
+            if (r.get_extent() != Vector2u::Zero())
             {
                 gfx.Render(testRenderState, *testRenderContext);
             }
@@ -464,7 +465,7 @@ namespace CLX
         {
 
             // Actual size of render target
-            ImVec2 size = ToImVec2(sceneRenderState.GetRenderRect()->GetExtent());
+            ImVec2 size = ToImVec2(sceneRenderState.GetRenderRect()->get_extent());
             const ImVec2 available = ImGui::GetContentRegionAvail();
             constexpr int columns = 3;
             float m = (available.x / columns) / size.x;

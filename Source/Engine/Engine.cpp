@@ -43,7 +43,7 @@ namespace CLX
 
         ProjectSettings settings
         {
-            .usedEntityIDBounds = clxstd::bounds<uint64_t>::FromMinAndMax(min, max)
+            .usedEntityIDBounds = clxstd::bounds<uint64_t>::from_min_and_max(min, max)
         };
         return settings;
     }
@@ -60,8 +60,8 @@ namespace CLX
         }
 
         nlohmann::json json;
-        json["Used EntityID Bounds"]["Min"] = settings.usedEntityIDBounds.GetMin();
-        json["Used EntityID Bounds"]["Max"] = settings.usedEntityIDBounds.GetMax();
+        json["Used EntityID Bounds"]["Min"] = settings.usedEntityIDBounds.get_min();
+        json["Used EntityID Bounds"]["Max"] = settings.usedEntityIDBounds.get_max();
         file << json;
     }
 

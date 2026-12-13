@@ -695,23 +695,23 @@ namespace CLX
         ViewAndEditResult viewAndEditResult;
 
         {
-            Point3f center = aabb.GetCenter();
+            Point3f center = aabb.get_center();
             ViewAndEditResult centerViewAndEditResult = ViewAndEditValue(center, "Center");
             viewAndEditResult.isEdited |= centerViewAndEditResult.isEdited;
             viewAndEditResult.isActive |= centerViewAndEditResult.isActive;
             if (centerViewAndEditResult.isEdited)
             {
-                aabb.SetCenter(center);
+                aabb.set_center(center);
             }
         }
         {
-            Vector3f extent = aabb.GetExtent();
+            Vector3f extent = aabb.get_extent();
             ViewAndEditResult extentViewAndEditResult = ViewAndEditValue(extent, "Extent");
             viewAndEditResult.isEdited |= extentViewAndEditResult.isEdited;
             viewAndEditResult.isActive |= extentViewAndEditResult.isActive;
             if (extentViewAndEditResult.isEdited)
             {
-                aabb.SetExtent(extent);
+                aabb.set_extent(extent);
             }
         }
 

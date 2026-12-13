@@ -19,8 +19,8 @@ namespace CLX
 	void DX11WireBoxDrawer::Render(const AABB3f& aabb, const Matrix4x4f& modelToWorldMatrix, const Color& color, ID3D11DeviceContext& context, AssetManager& assetManager)
 	{
 		PROFILER_FUNCTION();
-		const Point3f minPoint = aabb.GetMin();
-		const Point3f maxPoint = aabb.GetMax();
+		const Point3f minPoint = aabb.get_min();
+		const Point3f maxPoint = aabb.get_max();
 
 		Vertex down_SouthWest;
 		down_SouthWest.position = { minPoint.x, minPoint.y, minPoint.z };

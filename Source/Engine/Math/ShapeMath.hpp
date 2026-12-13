@@ -91,49 +91,49 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr Point2<T> Remap(const Point2<T>& point, const AABB2<T>& from, const AABB2<T>& to)
     {
-        return Remap(point, from.GetMin(), from.GetMax(), to.GetMin(), to.GetMax());
+        return Remap(point, from.get_min(), from.get_max(), to.get_min(), to.get_max());
     }
 
     template<typename T>
     [[nodiscard]] constexpr Point3<T> Remap(const Point3<T>& point, const AABB3<T>& from, const AABB3<T>& to)
     {
-        return Remap(point, from.GetMin(), from.GetMax(), to.GetMin(), to.GetMax());
+        return Remap(point, from.get_min(), from.get_max(), to.get_min(), to.get_max());
     }
 
     template<typename T>
     [[nodiscard]] constexpr Point2<T> Remap0To1(const Point2<T>& point, const AABB2<T>& from)
     {
-        return Remap(point, from.GetMin(), from.GetMax(), Point2<T>::Zero(), Point2<T>::One());
+        return Remap(point, from.get_min(), from.get_max(), Point2<T>::Zero(), Point2<T>::One());
     }
 
     template<typename T>
     [[nodiscard]] constexpr Point3<T> Remap0To1(const Point3<T>& point, const AABB3<T>& from)
     {
-        return Remap(point, from.GetMin(), from.GetMax(), Point3<T>::Zero(), Point3<T>::One());
+        return Remap(point, from.get_min(), from.get_max(), Point3<T>::Zero(), Point3<T>::One());
     }
 
     template<typename T>
     [[nodiscard]] constexpr AABB2<T> OffsetAABB(const AABB2<T>& aabb, const Vector2<T>& offset)
     {
-        return AABB2<T>::FromMinAndMax(aabb.GetMin() + offset, aabb.GetMax() + offset);
+        return AABB2<T>::from_min_and_max(aabb.get_min() + offset, aabb.get_max() + offset);
     }
 
     template<typename T>
     [[nodiscard]] constexpr AABB2<T> ToAABB2XY(const AABB3<T>& aabb)
     {
-        return AABB2<T>::FromMinAndMax(ToPoint2XY(aabb.GetMin()), ToPoint2XY(aabb.GetMax()));
+        return AABB2<T>::from_min_and_max(ToPoint2XY(aabb.get_min()), ToPoint2XY(aabb.get_max()));
     }
 
     template<typename T>
     [[nodiscard]] constexpr AABB2<T> ToAABB2XZ(const AABB3<T>& aabb)
     {
-        return AABB2<T>::FromMinAndMax(ToPoint2XZ(aabb.GetMin()), ToPoint2XZ(aabb.GetMax()));
+        return AABB2<T>::from_min_and_max(ToPoint2XZ(aabb.get_min()), ToPoint2XZ(aabb.get_max()));
     }
 
     template<typename T>
     [[nodiscard]] constexpr AABB2<T> ToAABB2YZ(const AABB3<T>& aabb)
     {
-        return AABB2<T>::FromMinAndMax(ToPoint2YZ(aabb.GetMin()), ToPoint2YZ(aabb.GetMax()));
+        return AABB2<T>::from_min_and_max(ToPoint2YZ(aabb.get_min()), ToPoint2YZ(aabb.get_max()));
     }
 
     template<typename T>
@@ -384,7 +384,7 @@ namespace CLX
         );
         const Point3<T> min = Min(bottomCenter - axisExtents, topCenter - axisExtents);
         const Point3<T> max = Max(bottomCenter + axisExtents, topCenter + axisExtents);
-        return AABB3<T>::FromMinAndMax(min, max);
+        return AABB3<T>::from_min_and_max(min, max);
     }
 
     template<typename T>
@@ -504,7 +504,7 @@ namespace CLX
     template<typename T>
     [[nodiscard]] constexpr T GetArea(const AABB2<T>& aabb) noexcept
     {
-        const Vector2<T> size = aabb.GetExtent();
+        const Vector2<T> size = aabb.get_extent();
         return size.x * size.y;
     }
 
@@ -755,8 +755,8 @@ namespace CLX
     template<std::floating_point T>
     [[nodiscard]] constexpr Transform3<T> ToTransform(const AABB3<T>& aabb)
     {
-        Transform3<T> transform = Transform3<T>::FromPosition(aabb.GetCenter());
-        transform.SetScale(aabb.GetExtent());
+        Transform3<T> transform = Transform3<T>::FromPosition(aabb.get_center());
+        transform.SetScale(aabb.get_extent());
         return transform;
     }
 

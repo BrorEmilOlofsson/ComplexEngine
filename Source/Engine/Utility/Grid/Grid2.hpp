@@ -56,8 +56,8 @@ namespace CLX
 	template<typename Func>
 	constexpr void ForEachGridCell(const AABB2u& aabb, Func&& function)
 	{
-		const Point2u& minCoords = aabb.GetMin();
-		const Point2u& maxCoords = aabb.GetMax();
+		const Point2u& minCoords = aabb.get_min();
+		const Point2u& maxCoords = aabb.get_max();
 		for (unsigned int y = minCoords.y; y <= maxCoords.y; ++y)
 		{
 			for (unsigned int x = minCoords.x; x <= maxCoords.x; ++x)

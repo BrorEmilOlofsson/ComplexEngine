@@ -79,7 +79,7 @@ namespace CLX
             {
                 commandTracker.BeginComposite("Paste Entity + Select Entity");
 
-                EntityID createdEntityID = PasteEntityHierarchy(ecs, ecsBuffer, copiedEntityID, InvalidEntityID, rootEntities, LastIndex{}, dataTypeRegistry, commandTracker);
+                EntityID createdEntityID = PasteEntityHierarchy(ecs, ecsBuffer, copiedEntityID, InvalidEntityID, rootEntities, clxstd::last_index{}, dataTypeRegistry, commandTracker);
 
                 SetEntitySelection(createdEntityID, selectedEntityIDs, commandTracker);
                 commandTracker.EndComposite();
@@ -91,7 +91,7 @@ namespace CLX
             {
                 const EntityID entityID = *selectedEntityIDs.begin();
                 commandTracker.BeginComposite("Duplicate Entity + Select Entity");
-                const Index index = Index{ GetEntityIndexInParent(ecs, entityID, rootEntities) + 1 };
+                const clxstd::index index = clxstd::index{ GetEntityIndexInParent(ecs, entityID, rootEntities) + 1 };
                 const EntityID newEntityID = DuplicateEntityHierarchy(ecs, entityID, rootEntities, index, dataTypeRegistry, commandTracker);
                 SetEntitySelection(newEntityID, selectedEntityIDs, commandTracker);
                 commandTracker.EndComposite();
