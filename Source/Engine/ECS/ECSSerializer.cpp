@@ -107,7 +107,7 @@ namespace CLX
 
     void HandleSerializationID(EntitySerializationIDGenerator& entityIDGenerator, const EntitySerializationID& loadedSerializationID)
     {
-        std::optional<Bounds<uint64_t>> usedSerializationIDBounds = entityIDGenerator.GetUsedIDBounds();
+        std::optional<clxstd::bounds<uint64_t>> usedSerializationIDBounds = entityIDGenerator.GetUsedIDBounds();
         if (usedSerializationIDBounds)
         {
             if (usedSerializationIDBounds->Contains(loadedSerializationID.id) && entityIDGenerator.IsIDUsed(loadedSerializationID))
@@ -121,7 +121,7 @@ namespace CLX
         }
         else
         {
-            entityIDGenerator.SetUsedIDBounds(Bounds<uint64_t>::FromMinAndMax(loadedSerializationID.id, loadedSerializationID.id));
+            entityIDGenerator.SetUsedIDBounds(clxstd::bounds<uint64_t>::FromMinAndMax(loadedSerializationID.id, loadedSerializationID.id));
         }
     }
 

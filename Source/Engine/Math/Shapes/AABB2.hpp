@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <array>
 #include <type_traits>
-#include "Engine/Utility/Bounds.hpp"
+#include "Engine/CLXSTL/bounds.hpp"
 #include "Engine/Math/Point2.hpp"
 #include "Engine/Math/VectorMath.hpp"
 #include "Engine/Math/Dimension2.hpp"
@@ -20,7 +20,7 @@ namespace CLX
 	};
 
 	template<typename T>
-	using AABB2 = Bounds<Point2<T>, AABB2BoundsChecker>;
+	using AABB2 = clxstd::bounds<Point2<T>, AABB2BoundsChecker>;
 
 	using AABB2f = AABB2<float>;
 	using AABB2d = AABB2<double>;

@@ -3,7 +3,7 @@
 #include <memory>
 #include <vector>
 #include <string_view>
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

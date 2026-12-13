@@ -2,9 +2,10 @@
 #include <concepts>
 #include <random>
 #include <cstdint>
+#include <iterator>
+#include "Engine/CLXSTL/bounds.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Utility/Probability/OutcomeTable.hpp"
-#include "Engine/Utility/Bounds.hpp"
-#include "Engine/Utility/Assert.hpp"
 
 namespace CLX
 {
@@ -16,7 +17,7 @@ namespace CLX
 
     // Inclusive of min and max
     template<typename T, typename Rand> requires std::integral<T>
-    [[nodiscard]] constexpr T GetRandomNumber(const Bounds<T>& bounds, Rand&& engine)
+    [[nodiscard]] constexpr T GetRandomNumber(const clxstd::bounds<T>& bounds, Rand&& engine)
     {
         std::uniform_int_distribution<T> dist(bounds.GetMin(), bounds.GetMax());
         return dist(engine);
@@ -24,7 +25,7 @@ namespace CLX
 
     // Inclusive of min and max
     template<typename T, typename Rand> requires std::floating_point<T>
-    [[nodiscard]] constexpr T GetRandomNumber(const Bounds<T>& bounds, Rand&& engine)
+    [[nodiscard]] constexpr T GetRandomNumber(const clxstd::bounds<T>& bounds, Rand&& engine)
     {
         std::uniform_real_distribution<T> dist(bounds.GetMin(), bounds.GetMax());
         return dist(engine);
@@ -34,13 +35,13 @@ namespace CLX
     template<typename T, typename Rand> requires std::integral<T> || std::floating_point<T>
     [[nodiscard]] constexpr T GetRandomNumber(const T & min, const T & max, Rand && engine)
     {
-        return GetRandomNumber(Bounds<T>::FromMinAndMax(min, max), engine);
+        return GetRandomNumber(clxstd::bounds<T>::FromMinAndMax(min, max), engine);
     }
 
     template<typename Rand>
     [[nodiscard]] constexpr bool GetRandomBool(Rand&& engine)
     {
-        return GetRandomNumber(Bounds<uint32_t>::FromMinAndMax(0, 1), engine) == 1;
+        return GetRandomNumber(clxstd::bounds<uint32_t>::FromMinAndMax(0, 1), engine) == 1;
     }
 
     [[nodiscard]] constexpr auto GetRandomIndex(std::ranges::sized_range auto&& range, auto&& randomEngine)

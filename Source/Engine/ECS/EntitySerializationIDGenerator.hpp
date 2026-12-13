@@ -1,7 +1,7 @@
 #pragma once
 #include <unordered_set>
 #include <optional>
-#include "Engine/Utility/Bounds.hpp"
+#include "Engine/CLXSTL/bounds.hpp"
 #include "EntitySerializationID.hpp"
 
 namespace CLX
@@ -47,12 +47,12 @@ namespace CLX
             return mUsedIDs.contains(id);
         }
 
-        void SetUsedIDBounds(const Bounds<uint64_t>& bounds)
+        void SetUsedIDBounds(const clxstd::bounds<uint64_t>& bounds)
         {
             mUsedBounds = bounds;
         }
 
-        [[nodiscard]] std::optional<Bounds<uint64_t>> GetUsedIDBounds() const
+        [[nodiscard]] std::optional<clxstd::bounds<uint64_t>> GetUsedIDBounds() const
         {
             if (mUsedBounds.GetExtent() == 0)
             {
@@ -65,7 +65,7 @@ namespace CLX
     private:
 
         std::unordered_set<EntitySerializationID> mUsedIDs;
-        Bounds<uint64_t> mUsedBounds = Bounds<uint64_t>::FromMinAndMax(0, 0);
+        clxstd::bounds<uint64_t> mUsedBounds = clxstd::bounds<uint64_t>::FromMinAndMax(0, 0);
     };
 
 }

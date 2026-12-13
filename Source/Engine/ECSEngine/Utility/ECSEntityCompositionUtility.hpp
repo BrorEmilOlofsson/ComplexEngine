@@ -5,7 +5,7 @@
 #include <typeindex>
 #include <unordered_map>
 
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/ECS/ECS.hpp"
 #include "Engine/Reflection/DataTypeID.hpp"
 #include "Engine/Reflection/DataType.hpp"

@@ -10,7 +10,7 @@
 #include <type_traits>
 #include "EntityID.hpp"
 #include "Engine/Utility/ByteOffset.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/CLXSTL/sparse_map.hpp"
 
 namespace CLX

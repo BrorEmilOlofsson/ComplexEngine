@@ -3,16 +3,16 @@
 #include <concepts>
 #include <format>
 #include <string>
-#include "Engine/Utility/Assert.hpp"
-#include "Engine/Utility/Rebind.hpp"
+#include "assert.hpp"
+#include "rebind.hpp"
 
-namespace CLX
+namespace clxstd
 {
 
 	template<typename BoundsChecker, typename T>
-	constexpr void AssertBounds([[maybe_unused]] const T& min, [[maybe_unused]] const T& max)
+	constexpr void assert_bounds(const BoundsChecker& checker, [[maybe_unused]] const T& min, [[maybe_unused]] const T& max)
 	{
-		ASSERT(BoundsChecker{}(min, max), "Bounds are invalid");
+		ASSERT(checker(min, max), "Bounds are invalid");
 	}
 
 	template<typename T>
@@ -53,7 +53,7 @@ namespace CLX
 	using make_extent_t = typename make_extent<T>::type;
 
 	template<typename T, typename BoundsChecker = std::less_equal<T>>
-	class Bounds final
+	class bounds final
 	{
 		template<typename U>
 		struct scalar_resolve;
@@ -77,14 +77,14 @@ namespace CLX
 			using type = make_extent_t<difference_type>;
 		};
 
-		constexpr Bounds(const T& min, const T& max);
+		constexpr bounds(const T& min, const T& max);
 
 	public:
 
 		using extent_t = extent_resolve<T>::type;
 		using scalar_t = scalar_resolve<T>::type;
 
-		constexpr Bounds() = default;
+		constexpr bounds() = default;
 
 		constexpr void SetCenterAndExtent(const T& center, const extent_t& extent);
 		constexpr void SetCenter(const T& center);
@@ -102,114 +102,111 @@ namespace CLX
 		[[nodiscard]] constexpr bool Contains(const T& value) const noexcept;
         constexpr void ExpandToContain(const T& value) noexcept;
 
-	private:
-
-		constexpr void Assert();
-
 	public:
 
-		[[nodiscard]] static constexpr Bounds FromMinAndExtent(const T& min, const extent_t& extent);
-		[[nodiscard]] static constexpr Bounds FromDefaultAndExtent(const extent_t& extent);
-		[[nodiscard]] static constexpr Bounds FromCenterAndExtent(const T& center, const extent_t& extent);
-		[[nodiscard]] static constexpr Bounds FromMinAndMax(const T& min, const T& max);
+		[[nodiscard]] static constexpr bounds FromMinAndExtent(const T& min, const extent_t& extent);
+		[[nodiscard]] static constexpr bounds FromDefaultAndExtent(const extent_t& extent);
+		[[nodiscard]] static constexpr bounds FromCenterAndExtent(const T& center, const extent_t& extent);
+		[[nodiscard]] static constexpr bounds FromMinAndMax(const T& min, const T& max);
 
 	private:
 
 		T mMin{};
 		T mMax{};
+        [[no_unique_address]] BoundsChecker mBoundsChecker{};
 	};
 
 	template<typename T, typename BoundsChecker>
-	constexpr Bounds<T, BoundsChecker>::Bounds(const T& min, const T& max)
+	constexpr bounds<T, BoundsChecker>::bounds(const T& min, const T& max)
 		: mMin(min)
 		, mMax(max)
 	{
-		Assert();
+		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetCenterAndExtent(const T& center, const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::SetCenterAndExtent(const T& center, const extent_t& extent)
 	{
-		mMin = center - extent / static_cast<scalar_t>(2);
-		mMax = center + extent / static_cast<scalar_t>(2);
+		auto min = center - extent / static_cast<scalar_t>(2);
+		auto max = center + extent / static_cast<scalar_t>(2);
 
-		Assert();
+        *this = bounds<T, BoundsChecker>(min, max);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetCenter(const T& center)
+	constexpr void bounds<T, BoundsChecker>::SetCenter(const T& center)
 	{
 		SetCenterAndExtent(center, GetExtent());
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetExtent(const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::SetExtent(const extent_t& extent)
 	{
 		SetCenterAndExtent(GetCenter(), extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetMin(const T& min)
+	constexpr void bounds<T, BoundsChecker>::SetMin(const T& min)
 	{
 		mMin = min;
-		Assert();
+		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetMax(const T& max)
+	constexpr void bounds<T, BoundsChecker>::SetMax(const T& max)
 	{
 		mMax = max;
-		Assert();
+		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetMinAndMax(const T& min, const T& max)
+	constexpr void bounds<T, BoundsChecker>::SetMinAndMax(const T& min, const T& max)
 	{
 		mMin = min;
 		mMax = max;
-		Assert();
+		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::SetMinAndExtent(const T& min, const extent_t& extent)
+	constexpr void bounds<T, BoundsChecker>::SetMinAndExtent(const T& min, const extent_t& extent)
 	{
 		mMin = min;
 		mMax = min + extent;
-		Assert();
+		assert_bounds(mBoundsChecker, mMin, mMax);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr const T& Bounds<T, BoundsChecker>::GetMin() const noexcept
+	constexpr const T& bounds<T, BoundsChecker>::GetMin() const noexcept
 	{
 		return mMin;
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr const T& Bounds<T, BoundsChecker>::GetMax() const noexcept
+	constexpr const T& bounds<T, BoundsChecker>::GetMax() const noexcept
 	{
 		return mMax;
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr T Bounds<T, BoundsChecker>::GetCenter() const noexcept
+	constexpr T bounds<T, BoundsChecker>::GetCenter() const noexcept
 	{
 		return mMin + GetExtent() / static_cast<scalar_t>(2);
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr typename Bounds<T, BoundsChecker>::extent_t Bounds<T, BoundsChecker>::GetExtent() const noexcept
+	constexpr typename bounds<T, BoundsChecker>::extent_t bounds<T, BoundsChecker>::GetExtent() const noexcept
 	{
 		return static_cast<extent_t>(mMax - mMin);
 	}
 
     template<typename T, typename BoundsChecker>
-    constexpr bool Bounds<T, BoundsChecker>::Contains(const T& value) const noexcept
+    constexpr bool bounds<T, BoundsChecker>::Contains(const T& value) const noexcept
     {
 		return BoundsChecker{}(mMin, value) && BoundsChecker{}(value, mMax);
     }
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::ExpandToContain(const T& value) noexcept
+	constexpr void bounds<T, BoundsChecker>::ExpandToContain(const T& value) noexcept
 	{
 		if (!Contains(value))
 		{
@@ -225,48 +222,42 @@ namespace CLX
 	}
 
 	template<typename T, typename BoundsChecker>
-	constexpr void Bounds<T, BoundsChecker>::Assert()
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromMinAndExtent(const T& min, const extent_t& extent)
 	{
-		AssertBounds<BoundsChecker>(mMin, mMax);
+		return bounds<T, BoundsChecker>(min, min + extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr Bounds<T, BoundsChecker> Bounds<T, BoundsChecker>::FromMinAndExtent(const T& min, const extent_t& extent)
-	{
-		return Bounds<T, BoundsChecker>(min, min + extent);
-	}
-
-	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr Bounds<T, BoundsChecker> Bounds<T, BoundsChecker>::FromDefaultAndExtent(const extent_t& extent)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromDefaultAndExtent(const extent_t& extent)
 	{
 		constexpr T d = T{};
-		return Bounds<T, BoundsChecker>(d, d + extent);
+		return bounds<T, BoundsChecker>(d, d + extent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr Bounds<T, BoundsChecker> Bounds<T, BoundsChecker>::FromCenterAndExtent(const T& center, const extent_t& extent)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromCenterAndExtent(const T& center, const extent_t& extent)
 	{
 		const auto halfExtent = extent / static_cast<scalar_t>(2);
-		return Bounds<T, BoundsChecker>(center - halfExtent, center + halfExtent);
+		return bounds<T, BoundsChecker>(center - halfExtent, center + halfExtent);
 	}
 
 	template<typename T, typename BoundsChecker>
-	[[nodiscard]] constexpr Bounds<T, BoundsChecker> Bounds<T, BoundsChecker>::FromMinAndMax(const T& min, const T& max)
+	[[nodiscard]] constexpr bounds<T, BoundsChecker> bounds<T, BoundsChecker>::FromMinAndMax(const T& min, const T& max)
 	{
-		return Bounds<T, BoundsChecker>(min, max);
+		return bounds<T, BoundsChecker>(min, max);
 	}
 
 	template<typename T, typename BoundsChecker> requires std::equality_comparable<T>
-	[[nodiscard]] constexpr bool operator==(const Bounds<T, BoundsChecker>& a, const Bounds<T, BoundsChecker>& b)
+	[[nodiscard]] constexpr bool operator==(const bounds<T, BoundsChecker>& a, const bounds<T, BoundsChecker>& b)
 	{
 		return a.GetMin() == b.GetMin() && a.GetMax() == b.GetMax();
 	}
 }
 
 template<typename T, typename BoundsChecker>
-struct std::formatter<CLX::Bounds<T, BoundsChecker>> : std::formatter<std::string>
+struct std::formatter<clxstd::bounds<T, BoundsChecker>> : std::formatter<std::string>
 {
-	auto format(const CLX::Bounds<T, BoundsChecker>& bounds, auto& ctx) const
+	auto format(const clxstd::bounds<T, BoundsChecker>& bounds, auto& ctx) const
 	{
 		return std::format_to(
 			ctx.out(),

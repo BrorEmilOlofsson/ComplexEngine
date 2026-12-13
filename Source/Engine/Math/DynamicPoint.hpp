@@ -1,9 +1,10 @@
 #pragma once
 #include <vector>
 #include <concepts>
+#include <initializer_list>
 #include <type_traits>
 #include "Engine/Utility/ValueType.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Math/DynamicVector.hpp"
 #include "Engine/Math/DynamicUnitVector.hpp"
 

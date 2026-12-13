@@ -4,8 +4,8 @@
 #include <utility>
 #include <ranges>
 
-#include "clx_assert.hpp"
-#include "clx_concepts.hpp"
+#include "assert.hpp"
+#include "concepts.hpp"
 
 namespace clxstd
 {

@@ -1,11 +1,11 @@
 #pragma once
+#include <array>
+#include <concepts>
+#include "Engine/Math/Math.hpp"
 #include "Engine/Math/Matrix3x3.hpp"
 #include "Engine/Math/Vector3.hpp"
 #include "Engine/Math/UnitVector3.hpp"
-//#include "Engine/Math/VectorMath.hpp"
-#include "Engine/Utility/Assert.hpp"
-#include <array>
-#include <limits>
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

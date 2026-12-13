@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <initializer_list>
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

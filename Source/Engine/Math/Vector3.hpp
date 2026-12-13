@@ -5,7 +5,7 @@
 #include <format>
 #include "Engine/Math/Math.hpp"
 #include "Engine/Utility/ValueType.hpp"
-#include "Engine/Utility/Rebind.hpp"
+#include "Engine/CLXSTL/rebind.hpp"
 
 namespace CLX
 {
@@ -39,13 +39,6 @@ namespace CLX
     using Vector3u64 = Vector3<uint64_t>;
     using Vector3i = Vector3i32;
     using Vector3u = Vector3u32;
-
-
-	template<typename T, typename U>
-	struct rebind<Vector3<T>, U>
-	{
-		using type = Vector3<U>;
-	};
 
 	template<typename T>
 	struct ValueType<Vector3<T>> : std::type_identity<T> {};
@@ -278,6 +271,12 @@ namespace CLX
 		return Vector3<T>(Cross(a.x, a.y, a.z, b.x, b.y, b.z));
 	}
 }
+
+template<typename T, typename U>
+struct clxstd::rebind<CLX::Vector3<T>, U>
+{
+	using type = CLX::Vector3<U>;
+};
 
 template<typename T>
 struct std::formatter<CLX::Vector3<T>, char> : std::formatter<std::string, char>

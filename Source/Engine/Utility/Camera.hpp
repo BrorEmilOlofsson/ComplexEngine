@@ -6,7 +6,7 @@
 #include "Engine/Math/Angle.hpp"
 #include "Engine/Math/Dimension2.hpp"
 #include "Engine/Math/VectorMath.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

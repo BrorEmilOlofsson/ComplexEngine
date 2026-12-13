@@ -4,8 +4,8 @@
 #include <string>
 #include <concepts>
 
-#include "Engine/Utility/Assert.hpp"
-#include "Engine/Utility/Rebind.hpp"
+#include "Engine/CLXSTL/assert.hpp"
+#include "Engine/CLXSTL/rebind.hpp"
 #include "Engine/Math/Math.hpp"
 
 namespace CLX
@@ -36,12 +36,6 @@ namespace CLX
 	using Vector2u64 = Vector2<uint64_t>;
     using Vector2i = Vector2i32;
 	using Vector2u = Vector2u32;
-
-	template<typename T, typename U>
-    struct rebind<Vector2<T>, U>
-	{
-		using type = Vector2<U>;
-    };
 
 	template<typename T>
 	constexpr Vector2<T>::Vector2(const T& x, const T& y) noexcept
@@ -259,6 +253,12 @@ namespace CLX
 		return Cross(a.x, a.y, b.x, b.y);
 	}
 }
+
+template<typename T, typename U>
+struct clxstd::rebind<CLX::Vector2<T>, U>
+{
+	using type = CLX::Vector2<U>;
+};
 
 template<typename T>
 struct std::formatter<CLX::Vector2<T>, char> : std::formatter<std::string, char>

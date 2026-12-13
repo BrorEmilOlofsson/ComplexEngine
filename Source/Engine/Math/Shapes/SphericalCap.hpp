@@ -4,7 +4,7 @@
 #include "Engine/Math/Shapes/Sphere.hpp"
 #include "Engine/Utility/Height.hpp"
 #include "Engine/Math/GeometryMath.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

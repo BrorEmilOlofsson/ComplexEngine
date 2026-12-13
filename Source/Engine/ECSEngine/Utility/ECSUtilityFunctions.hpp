@@ -1,8 +1,9 @@
 #pragma once
 #include <vector>
 #include <algorithm>
+#include <variant>
 
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Utility/Index.hpp"
 #include "Engine/Utility/Visitor.hpp"
 

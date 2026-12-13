@@ -21,7 +21,7 @@ namespace CLX
 
     struct ProjectSettings
     {
-        Bounds<uint64_t> usedEntityIDBounds;
+        clxstd::bounds<uint64_t> usedEntityIDBounds;
     };
 
     ProjectSettings LoadProjectSettings()
@@ -43,7 +43,7 @@ namespace CLX
 
         ProjectSettings settings
         {
-            .usedEntityIDBounds = Bounds<uint64_t>::FromMinAndMax(min, max)
+            .usedEntityIDBounds = clxstd::bounds<uint64_t>::FromMinAndMax(min, max)
         };
         return settings;
     }

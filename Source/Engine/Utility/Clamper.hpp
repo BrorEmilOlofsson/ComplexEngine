@@ -1,6 +1,6 @@
 #pragma once
 #include "Engine/Math/Math.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {

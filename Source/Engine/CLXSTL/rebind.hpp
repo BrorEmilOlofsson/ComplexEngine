@@ -1,8 +1,7 @@
 #pragma once
 
-namespace CLX
+namespace clxstd
 {
-
 	template<typename T, typename NewType>
 	struct rebind;
 

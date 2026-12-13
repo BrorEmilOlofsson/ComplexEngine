@@ -10,11 +10,10 @@
 #include <type_traits>
 #include "EntityID.hpp"
 #include "Engine/CLXSTL/byte_offset.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {
-
 
     class ComponentPool final
     {

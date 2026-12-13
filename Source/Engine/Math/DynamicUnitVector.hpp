@@ -4,9 +4,11 @@
 #include <algorithm>
 #include <numeric>
 #include <ranges>
+#include <utility>
 #include "Engine/Math/Math.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Math/DynamicVector.hpp"
+#include <initializer_list>
 
 namespace CLX
 {

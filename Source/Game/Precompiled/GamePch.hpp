@@ -25,7 +25,7 @@
 #include "Engine/Math/Shapes/Ray3.hpp"
 #include "Engine/Math/Shapes/Plane.hpp"
 #include "Engine/Math/ShapeMath.hpp"
-#include "Engine/Utility/Bounds.hpp"
+#include "Engine/CLXSTL/bounds.hpp"
 #include "Engine/Utility/Algorithm.hpp"
 #include "Engine/Input/InputState.hpp"
 

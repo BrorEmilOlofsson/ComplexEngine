@@ -10,7 +10,7 @@
 #include <optional>
 #include "Engine/Math/MathConstants.hpp"
 #include "Engine/Math/Angle.hpp"
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 
 namespace CLX
 {
@@ -131,13 +131,13 @@ namespace CLX
     }
 
     template<typename T, typename U>
-    [[nodiscard]] constexpr auto Lerp(const T& start, const T& end, const U& percent) noexcept(std::is_trivially_constructible_v<T>) -> decltype(start + percent * (end - start))
+    [[nodiscard]] constexpr auto Lerp(const T& start, const T& end, const U& percent) -> decltype(start + percent * (end - start))
     {
         return start + (end - start) * percent;
     }
 
     template<typename T, typename U>
-    [[nodiscard]] constexpr auto LerpClamped(const T& start, const T& end, const U& percent) noexcept(std::is_trivially_constructible_v<T>) -> decltype(start + percent * (end - start))
+    [[nodiscard]] constexpr auto LerpClamped(const T& start, const T& end, const U& percent) -> decltype(start + percent * (end - start))
     {
         return Lerp(start, end, Clamp(percent, U{ 0 }, U{ 1 }));
     }
@@ -151,7 +151,7 @@ namespace CLX
     }
 
     template<typename T>
-    [[nodiscard]] constexpr auto Remap0To1(const T& value, const T& a, const T& b) noexcept(std::is_trivially_constructible_v<T>) -> decltype((value - a) / (b - a))
+    [[nodiscard]] constexpr auto Remap0To1(const T& value, const T& a, const T& b) -> decltype((value - a) / (b - a))
     {
         return (value - a) / (b - a);
     }

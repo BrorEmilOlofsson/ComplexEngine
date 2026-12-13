@@ -5,7 +5,7 @@
 #include <span>
 #include <queue>
 
-#include "Engine/Utility/Assert.hpp"
+#include "Engine/CLXSTL/assert.hpp"
 #include "Engine/Utility/Blackboard.hpp"
 #include "Engine/Utility/TypeList.hpp"
 

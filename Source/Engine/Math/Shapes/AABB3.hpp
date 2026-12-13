@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine/Utility/Bounds.hpp"
+#include "Engine/CLXSTL/Bounds.hpp"
 #include "Engine/Math/Point3.hpp"
 #include "Engine/Math/VectorMath.hpp"
 #include <limits>
@@ -19,7 +19,7 @@ namespace CLX
 	};
 	
 	template<typename T>
-	using AABB3 = Bounds<Point3<T>, AABB3BoundsChecker>;
+	using AABB3 = clxstd::bounds<Point3<T>, AABB3BoundsChecker>;
 
 	using AABB3f = AABB3<float>;
 	using AABB3d = AABB3<double>;
