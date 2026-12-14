@@ -2,10 +2,11 @@
 
 #include "Engine/ECS/ECSNew.hpp"
 #include "Engine/Utility/PrintStruct.hpp"
-#include "Engine/Utility/Random.hpp"
+#include "Engine/CLXSTL/random.hpp"
 #include <iterator>
 
 using namespace CLX;
+using namespace clxstd;
 
 TEST_CASE("ECSNew Constructor")
 {

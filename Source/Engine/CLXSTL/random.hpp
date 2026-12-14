@@ -1,14 +1,19 @@
 #pragma once
+#include <cstdint>
 #include <concepts>
 #include <random>
-#include <cstdint>
 #include <iterator>
 #include <functional>
+#include <algorithm>
+#include <ranges>
+#include <numeric>
+#include <vector>
+#include <type_traits>
 #include "Engine/CLXSTL/bounds.hpp"
 #include "Engine/CLXSTL/assert.hpp"
-#include "Engine/Utility/Probability/OutcomeTable.hpp"
+#include "Engine/CLXSTL/outcome_table.hpp"
 
-namespace CLX
+namespace clxstd
 {
 
     [[nodiscard]] inline auto CreateDefaultRandomEngine()
@@ -190,13 +195,6 @@ namespace CLX
         return GetValueAtWeightIndex(std::views::zip(range, weights), weightIndex);
     }
 
-    template<typename ValueType, typename WeightType, typename Rand>
-    [[nodiscard]] constexpr const ValueType& GetRandomValue(const BasicOutcomeTable<ValueType, WeightType>& table, Rand&& randomEngine)
-    {
-        const auto weightIndex = GetRandomWeightIndex(table.Weights(), randomEngine);
-        return GetValueAtWeightIndex(table.Outcomes(), weightIndex);
-    }
-
     [[nodiscard]] constexpr auto GetRandomValueAndRemove(std::ranges::range auto& values, auto&& randomEngine)
     {
         const auto index = GetRandomIndex(values, randomEngine);
@@ -264,6 +262,15 @@ namespace CLX
         auto copy = values;
         return GetRandomUniqueList(std::move(copy), count, randomEngine);
     }
+
+    template<typename ValueType, typename WeightType, typename Rand>
+    [[nodiscard]] constexpr const ValueType& GetRandomValue(const BasicOutcomeTable<ValueType, WeightType>& table, Rand&& randomEngine)
+    {
+        const auto weightIndex = GetRandomWeightIndex(table.Weights(), randomEngine);
+        return GetValueAtWeightIndex(table.Outcomes(), weightIndex);
+    }
+
+
 
     template<std::same_as<uint32_t> T>
     constexpr uint32_t XorShift(T& state)

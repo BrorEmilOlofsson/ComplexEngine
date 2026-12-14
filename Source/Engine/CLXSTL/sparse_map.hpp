@@ -112,7 +112,7 @@ namespace clxstd
     };
 
 
-    struct default_object_index_transform_func final
+    struct sparse_map_default_object_index_transform_func final
     {
         template<typename T>
         [[nodiscard]] constexpr std::size_t operator()(T index) const noexcept
@@ -121,7 +121,7 @@ namespace clxstd
         }
     };
 
-    template<typename T, typename ObjectIndexType = uint32_t, typename ObjectIndexTransformFunc = default_object_index_transform_func>
+    template<typename T, typename ObjectIndexType = uint32_t, typename ObjectIndexTransformFunc = sparse_map_default_object_index_transform_func>
     class sparse_map final
     {
     public:

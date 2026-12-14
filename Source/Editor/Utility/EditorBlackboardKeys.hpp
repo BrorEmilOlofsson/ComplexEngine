@@ -4,6 +4,7 @@
 #include <vector>
 #include <any>
 #include "Engine/Utility/Blackboard.hpp"
+#include "Engine/Utility/FixedString.hpp"
 
 namespace CLX
 {

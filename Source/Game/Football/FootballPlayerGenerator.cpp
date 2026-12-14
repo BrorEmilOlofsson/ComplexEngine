@@ -4,7 +4,7 @@
 #include "MathExpression.hpp"
 #include "NameGenerator.hpp"
 #include "HumanNames.hpp"
-#include "Engine/Utility/Random.hpp"
+#include "Engine/CLXSTL/random.hpp"
 #include <numbers>
 
 MathExpressionf GaussianExpression()
@@ -28,8 +28,8 @@ Height GenerateHeight()
 
 eNationalAssociation GenerateNationalAssociation()
 {
-    auto randEngine = CLX::CreateDefaultRandomEngine();
-	return static_cast<eNationalAssociation>(CLX::GetRandomNumber(std::size_t{0}, EnumCount<eNationalAssociation>::value - 1, randEngine));
+    auto randEngine = clxstd::CreateDefaultRandomEngine();
+	return static_cast<eNationalAssociation>(clxstd::GetRandomNumber(std::size_t{0}, EnumCount<eNationalAssociation>::value - 1, randEngine));
 }
 
 FootballPlayer GenerateFootballPlayer()

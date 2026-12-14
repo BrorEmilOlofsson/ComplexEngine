@@ -4,9 +4,10 @@
 #include <optional>
 #include <string_view>
 #include <stack>
-#include "Engine/Utility/FixedString.hpp"
 #include <concepts>
 #include <type_traits>
+#include <functional>
+#include <utility>
 
 namespace CLX
 {

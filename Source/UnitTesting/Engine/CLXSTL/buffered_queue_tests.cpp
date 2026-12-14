@@ -1,7 +1,7 @@
 #include <External/Catch2/catch_amalgamated.hpp>
 
 #include "Engine/CLXSTL/buffered_queue.hpp"
-#include "Engine/Utility/Random.hpp"
+#include "Engine/CLXSTL/random.hpp"
 #include <queue>
 
 using namespace clxstd;

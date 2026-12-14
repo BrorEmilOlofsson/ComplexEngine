@@ -1,8 +1,8 @@
 #include <External/Catch2/catch_amalgamated.hpp>
-#include "Engine/Utility/Random.hpp"
+#include "Engine/CLXSTL/random.hpp"
 #include "Engine/CLXSTL/utility.hpp"
 
-using namespace CLX;
+using namespace clxstd;
 
 std::vector<int> GetRandomInts(auto& randomEngine)
 {

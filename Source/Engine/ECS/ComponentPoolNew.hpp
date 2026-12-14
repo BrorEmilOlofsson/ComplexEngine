@@ -6,9 +6,10 @@
 #include <cstddef>
 #include <typeindex>
 #include <span>
-#include <typeinfo>
 #include <type_traits>
 #include <utility>
+#include <stdexcept>
+#include <concepts>
 #include "EntityID.hpp"
 #include "Engine/CLXSTL/assert.hpp"
 #include "Engine/CLXSTL/sparse_map.hpp"
@@ -34,7 +35,7 @@ namespace CLX
             static_assert(alignof(M) <= BufferAlignment);
             static_assert(std::is_nothrow_move_constructible_v<M>, "Model<T> must be nothrow move constructible");
             static_assert(std::is_nothrow_move_assignable_v<M>, "Model<T> must be nothrow move assignable");
-            std::construct_at(reinterpret_cast<M*>(GetConcept()));
+            std::construct_at(reinterpret_cast<M*>(&GetConcept()));
         }
 
         template<typename T>
@@ -45,13 +46,13 @@ namespace CLX
 
         ~ComponentPoolNew()
         {
-            GetConcept()->~Concept();
+            GetConcept().~Concept();
         }
 
         ComponentPoolNew(const ComponentPoolNew& other)
             : mType(other.mType)
         {
-            other.GetConcept()->Clone(GetConcept());
+            other.GetConcept().Clone(&GetConcept());
         }
 
         ComponentPoolNew& operator=(const ComponentPoolNew& other)
@@ -65,15 +66,15 @@ namespace CLX
         ComponentPoolNew(ComponentPoolNew&& other) noexcept
             : mType(std::exchange(other.mType, typeid(void)))
         {
-            other.GetConcept()->Move(GetConcept());
+            other.GetConcept().Move(&GetConcept());
         }
 
         ComponentPoolNew& operator=(ComponentPoolNew&& other) noexcept
         {
             mType = std::exchange(other.mType, typeid(void));
-            GetConcept()->~Concept(); // destroy current
+            GetConcept().~Concept(); // destroy current
             ComponentPoolNew temp(std::move(other));
-            temp.GetConcept()->Move(GetConcept());
+            temp.GetConcept().Move(&GetConcept());
 
             return *this;
         }
@@ -82,7 +83,7 @@ namespace CLX
         T& Add(const EntityID entityID)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->Add(entityID);
+            void* componentPtr = GetConcept().Add(entityID);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
@@ -90,7 +91,7 @@ namespace CLX
         T& Add(const EntityID entityID, const T& defaultValuePtr)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->Add(entityID, &defaultValuePtr);
+            void* componentPtr = GetConcept().Add(entityID, &defaultValuePtr);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
@@ -98,7 +99,7 @@ namespace CLX
         T& Add(const EntityID entityID, T&& defaultValuePtr)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponent: Type mismatch");
-            void* componentPtr = GetConcept()->AddMoved(entityID, &defaultValuePtr);
+            void* componentPtr = GetConcept().AddMoved(entityID, &defaultValuePtr);
             return *reinterpret_cast<T*>(componentPtr);
         }
 
@@ -111,14 +112,14 @@ namespace CLX
 
         void* AddMoved(const EntityID entityID, void* defaultValuePtr)
         {
-            return GetConcept()->AddMoved(entityID, defaultValuePtr);
+            return GetConcept().AddMoved(entityID, defaultValuePtr);
         }
 
         template<typename T>
         [[nodiscard]] T* Get(const EntityID entityID)
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::Get: Type mismatch");
-            void* componentPtr = GetConcept()->Get(entityID);
+            void* componentPtr = GetConcept().Get(entityID);
             return reinterpret_cast<T*>(componentPtr);
         }
 
@@ -126,18 +127,18 @@ namespace CLX
         [[nodiscard]] const T* Get(const EntityID entityID) const
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::Get: Type mismatch");
-            const void* componentPtr = GetConcept()->Get(entityID);
+            const void* componentPtr = GetConcept().Get(entityID);
             return reinterpret_cast<const T*>(componentPtr);
         }
 
         [[nodiscard]] void* Get(const EntityID entityID)
         {
-            return GetConcept()->Get(entityID);
+            return GetConcept().Get(entityID);
         }
 
         [[nodiscard]] const void* Get(const EntityID entityID) const
         {
-            return GetConcept()->Get(entityID);
+            return GetConcept().Get(entityID);
         }
 
         [[nodiscard]] bool Has(const EntityID entityID) const
@@ -147,17 +148,17 @@ namespace CLX
 
         void Remove(const EntityID entityID)
         {
-            GetConcept()->Remove(entityID);
+            GetConcept().Remove(entityID);
         }
 
         [[nodiscard]] std::size_t GetCount() const
         {
-            return GetConcept()->GetCount();
+            return GetConcept().GetCount();
         }
 
         void Reserve(size_t size)
         {
-            GetConcept()->Reserve(size);
+            GetConcept().Reserve(size);
         }
 
         template<typename T>
@@ -165,7 +166,7 @@ namespace CLX
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponents: Type mismatch");
             static_assert(std::same_as<ComponentRangeT<T>, std::vector<T>>, "ComponentRangeT<T> must be std::vector<T>");
-            return std::span<T>(reinterpret_cast<T*>(GetConcept()->Data()), GetConcept()->GetCount());
+            return std::span<T>(reinterpret_cast<T*>(GetConcept().Data()), GetConcept().GetCount());
         }
 
         template<typename T>
@@ -173,17 +174,17 @@ namespace CLX
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolNew::GetComponents: Type mismatch");
             static_assert(std::same_as<ComponentRangeT<T>, std::vector<T>>, "ComponentRangeT<T> must be std::vector<T>");
-            return *reinterpret_cast<const std::vector<T>*>(GetConcept()->GetComponentRangePtr());
+            return *reinterpret_cast<const std::vector<T>*>(GetConcept().GetComponentRangePtr());
         }
 
         [[nodiscard]] std::span<const uint32_t> GetEntityIDsToComponentIndexList() const
         {
-            return GetConcept()->GetEntityIDsToComponentIndexList();
+            return GetConcept().GetEntityIDsToComponentIndexList();
         }
 
         [[nodiscard]] std::span<const EntityID> GetComponentIndexToEntityIDList() const
         {
-            return GetConcept()->GetComponentIndexToEntityIDList();
+            return GetConcept().GetComponentIndexToEntityIDList();
         }
 
         [[nodiscard]] std::type_index GetType() const
@@ -250,15 +251,15 @@ namespace CLX
             {
                 return false;
             }
-            return GetConcept()->Equals(other.GetConcept());
+            return GetConcept().Equals(other.GetConcept());
         }
 
         template<typename T>
         constexpr std::span<T> Iterate()
         {
             ASSERT(mType == std::type_index(typeid(T)), "ComponentPoolSBO::Iterate: Type mismatch");
-            auto c = GetConcept();
-            return std::span<T>(reinterpret_cast<T*>(c->Data()), c->GetCount());
+            auto& c = GetConcept();
+            return std::span<T>(reinterpret_cast<T*>(c.Data()), c.GetCount());
         }
 
     private:
@@ -287,7 +288,7 @@ namespace CLX
 
             virtual void Clone(Concept* memory) const = 0;
             virtual void Move(Concept* memory) noexcept = 0;
-            virtual bool Equals(const Concept* other) const = 0;
+            [[nodiscard]] virtual bool Equals(const Concept& other) const = 0;
             virtual std::type_index GetType() const = 0;
         };
 
@@ -395,16 +396,16 @@ namespace CLX
                 std::construct_at(reinterpret_cast<Model*>(memory), std::move(*this));
             }
 
-            [[nodiscard]] bool Equals(const Concept* other) const override
+            [[nodiscard]] bool Equals(const Concept& other) const override
             {
-                if (typeid(T) != other->GetType())
+                if (std::type_index(typeid(T)) != other.GetType())
                 {
                     return false;
                 }
-                const Model* otherModel = reinterpret_cast<const Model*>(other);
+                const Model& otherModel = reinterpret_cast<const Model&>(other);
                 if constexpr (std::equality_comparable<T>)
                 {
-                    return std::ranges::equal(mComponents, otherModel->mComponents);
+                    return std::ranges::equal(mComponents, otherModel.mComponents);
                 }
                 else
                 {
@@ -432,14 +433,14 @@ namespace CLX
 
     private:
 
-        [[nodiscard]] Concept* GetConcept()
+        [[nodiscard]] Concept& GetConcept()
         {
-            return reinterpret_cast<Concept*>(mBuffer.data());
+            return reinterpret_cast<Concept&>(*mBuffer.data());
         }
 
-        [[nodiscard]] const Concept* GetConcept() const
+        [[nodiscard]] const Concept& GetConcept() const
         {
-            return reinterpret_cast<const Concept*>(mBuffer.data());
+            return reinterpret_cast<const Concept&>(*mBuffer.data());
         }
 
 
@@ -447,8 +448,6 @@ namespace CLX
 
         static constexpr std::size_t BufferSize = sizeof(Model<std::byte>);
         static constexpr std::size_t BufferAlignment = 16;
-
-        static_assert(BufferSize == sizeof(Model<std::string>), "BufferSize must be equal for all Model types");
 
         alignas(BufferAlignment) std::array<std::byte, BufferSize> mBuffer = {};
         std::type_index mType;

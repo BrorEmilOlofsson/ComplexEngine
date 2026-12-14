@@ -1,12 +1,10 @@
 #pragma once
-#include <cstdint>
 #include <unordered_map>
-#include <stdexcept>
-#include <numeric>
+#include <utility>
 #include <concepts>
 #include <ranges>
 
-namespace CLX
+namespace clxstd
 {
 	template<typename ValueType, std::unsigned_integral WeightType>
 	class BasicOutcomeTable final
