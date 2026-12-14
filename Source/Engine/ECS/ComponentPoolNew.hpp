@@ -8,8 +8,8 @@
 #include <span>
 #include <typeinfo>
 #include <type_traits>
+#include <utility>
 #include "EntityID.hpp"
-#include "Engine/Utility/ByteOffset.hpp"
 #include "Engine/CLXSTL/assert.hpp"
 #include "Engine/CLXSTL/sparse_map.hpp"
 
