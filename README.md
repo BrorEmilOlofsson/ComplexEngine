@@ -1,1 +1,1 @@
-An engine written in C++23.
+A game engine written in C++23.
