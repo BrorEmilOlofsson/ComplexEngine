@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <unordered_map>
 #include <utility>
 #include <concepts>
@@ -7,33 +8,33 @@
 namespace clxstd
 {
 	template<typename ValueType, std::unsigned_integral WeightType>
-	class BasicOutcomeTable final
+	class basic_outcome_table final
 	{
 	public:
 
-		constexpr BasicOutcomeTable() = default;
+		constexpr basic_outcome_table() = default;
 
-		constexpr void Insert(const ValueType& value, WeightType weight)
+		constexpr void insert(const ValueType& value, WeightType weight)
 		{
 			mOutcomes.push_back({ value, std::move(weight) });
 		}
 
-		constexpr void Insert(ValueType&& value, WeightType weight)
+		constexpr void insert(ValueType&& value, WeightType weight)
 		{
 			mOutcomes[std::move(value)] = std::move(weight);
 		}
 
-        void Erase(const ValueType& value)
+        void erase(const ValueType& value)
         {
             mOutcomes.erase(value);
         }
 
-		constexpr void Clear() noexcept
+		constexpr void clear() noexcept
 		{
 			mOutcomes.clear();
 		}
 
-		[[nodiscard]] constexpr std::size_t Count() const noexcept
+		[[nodiscard]] constexpr std::size_t count() const noexcept
 		{
 			return mOutcomes.size();
 		}
@@ -53,17 +54,17 @@ namespace clxstd
             return mOutcomes.at(value);
         }
 
-		[[nodiscard]] constexpr auto Values() const
+		[[nodiscard]] constexpr auto values() const
 		{
 			return std::views::keys(mOutcomes);
 		}
 
-		[[nodiscard]] constexpr auto Weights() const
+		[[nodiscard]] constexpr auto weights() const
 		{
 			return std::views::values(mOutcomes);
 		}
 
-        [[nodiscard]] constexpr const auto& Outcomes() const
+        [[nodiscard]] constexpr const auto& outcomes() const
         {
             return mOutcomes;
         }
@@ -74,14 +75,14 @@ namespace clxstd
 	};
 
 	template<typename ValueType>
-	using OutcomeTableUInt32 = BasicOutcomeTable<ValueType, uint32_t>;
+	using outcome_table_uint32 = basic_outcome_table<ValueType, uint32_t>;
 
 	template<typename ValueType>
-	using OutcomeTableUInt = OutcomeTableUInt32<ValueType>;
+	using outcome_table_uint = outcome_table_uint32<ValueType>;
 
 	template<typename ValueType>
-    using OutcomeTableUInt64 = BasicOutcomeTable<ValueType, uint64_t>;
+    using outcome_table_uint64 = basic_outcome_table<ValueType, uint64_t>;
 
 	template<typename ValueType>
-    using OutcomeTable = OutcomeTableUInt64<ValueType>;
+    using outcome_table = outcome_table_uint64<ValueType>;
 }

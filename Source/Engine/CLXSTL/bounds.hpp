@@ -10,7 +10,7 @@ namespace clxstd
 {
 
 	template<typename BoundsChecker, typename T>
-	constexpr void assert_bounds(const BoundsChecker& checker, [[maybe_unused]] const T& min, [[maybe_unused]] const T& max)
+	constexpr void assert_bounds([[maybe_unused]] const BoundsChecker& checker, [[maybe_unused]] const T& min, [[maybe_unused]] const T& max)
 	{
 		ASSERT(checker(min, max), "Bounds are invalid");
 	}

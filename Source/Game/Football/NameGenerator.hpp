@@ -11,9 +11,9 @@ constexpr std::string GenerateName(const std::span<const std::string_view> pFirs
         return "Null Name";
     }
     
-    auto randEngine = clxstd::CreateDefaultRandomEngine();
-    const std::size_t firstNameIndex = clxstd::GetRandomNumber(std::size_t{ 0 }, size(pFirstNames) - 1, randEngine);
-    const std::size_t lastNameIndex = clxstd::GetRandomNumber(std::size_t{ 0 }, size(pLastNames) - 1, randEngine);
+    auto randEngine = clxstd::create_default_random_engine();
+    const std::size_t firstNameIndex = clxstd::get_random_number(std::size_t{ 0 }, size(pFirstNames) - 1, randEngine);
+    const std::size_t lastNameIndex = clxstd::get_random_number(std::size_t{ 0 }, size(pLastNames) - 1, randEngine);
 
     return std::string(pFirstNames[firstNameIndex]) + " " + std::string(pLastNames[lastNameIndex]);
 }

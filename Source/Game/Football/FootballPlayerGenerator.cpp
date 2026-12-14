@@ -28,8 +28,8 @@ Height GenerateHeight()
 
 eNationalAssociation GenerateNationalAssociation()
 {
-    auto randEngine = clxstd::CreateDefaultRandomEngine();
-	return static_cast<eNationalAssociation>(clxstd::GetRandomNumber(std::size_t{0}, EnumCount<eNationalAssociation>::value - 1, randEngine));
+    auto randEngine = clxstd::create_default_random_engine();
+	return static_cast<eNationalAssociation>(clxstd::get_random_number(std::size_t{0}, EnumCount<eNationalAssociation>::value - 1, randEngine));
 }
 
 FootballPlayer GenerateFootballPlayer()

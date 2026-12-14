@@ -5,7 +5,7 @@ using namespace clxstd;
 
 TEST_CASE("sparse_map::add and sparse_map::contains")
 {
-    sparse_map<int> ints;
+    sparse_map<size_t, int> ints;
     REQUIRE(ints.size() == 0);
     REQUIRE(ints.empty());
     ints.insert(10, 42);
@@ -29,7 +29,7 @@ TEST_CASE("sparse_map::add and sparse_map::contains")
 
 TEST_CASE("sparse_map::find")
 {
-    sparse_map<int> ints;
+    sparse_map<size_t, int> ints;
     ints.insert(10, 42);
     ints.insert(5, 100);
     auto [it1, found1] = ints.find(10);
@@ -49,7 +49,7 @@ TEST_CASE("sparse_map::find")
 
 TEST_CASE("sparse_map::lookup")
 {
-    sparse_map<int> ints;
+    sparse_map<size_t, int> ints;
     ints.insert(10, 42);
     ints.insert(5, 100);
     auto value1 = ints.lookup(10);
@@ -60,6 +60,4 @@ TEST_CASE("sparse_map::lookup")
     REQUIRE(*value2 == 100);
     auto value3 = ints.lookup(20);
     REQUIRE(!value3.has_value());
-
-    std::map<int, int> ints2;
 }

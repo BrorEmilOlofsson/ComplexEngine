@@ -83,7 +83,7 @@ namespace CLX
         {
         public:
 
-            AssetStorageView(clxstd::sparse_map<T, GenericAssetID>* map)
+            AssetStorageView(clxstd::sparse_map<GenericAssetID, T>* map)
                 : mMap(map)
             {}
 
@@ -99,7 +99,7 @@ namespace CLX
 
         private:
 
-            clxstd::sparse_map<T, GenericAssetID>* mMap = nullptr;
+            clxstd::sparse_map<GenericAssetID, T>* mMap = nullptr;
 
         };
 
@@ -108,7 +108,7 @@ namespace CLX
         {
             AssertCorrectType<T>();
             void* mapPtr = mConcept->GetRangePtr();
-            return AssetStorageView<T>(reinterpret_cast<clxstd::sparse_map<T, GenericAssetID>*>(mapPtr));
+            return AssetStorageView<T>(reinterpret_cast<clxstd::sparse_map<GenericAssetID, T>*>(mapPtr));
         }
     private:
 
@@ -179,7 +179,7 @@ namespace CLX
                 }
             };
 
-            clxstd::sparse_map<T, GenericAssetID, IDTransformer> mObjects;
+            clxstd::sparse_map<GenericAssetID, T, IDTransformer> mObjects;
         };
 
     private:

@@ -428,7 +428,7 @@ namespace CLX
                 }
             };
 
-            clxstd::sparse_map<T, EntityID, EntityIDToComponentIndexTransformFunc> mComponents;
+            clxstd::sparse_map<EntityID, T, EntityIDToComponentIndexTransformFunc> mComponents;
         };
 
     private:

@@ -6,6 +6,7 @@
 #include <utility>
 #include <optional>
 #include "assert.hpp"
+#include <concepts>
 
 namespace clxstd
 {
@@ -121,17 +122,23 @@ namespace clxstd
         }
     };
 
-    template<typename T, typename ObjectIndexType = uint32_t, typename ObjectIndexTransformFunc = sparse_map_default_object_index_transform_func>
+    template<typename KeyType, typename TransformFunc>
+    concept sparse_map_key_concept = requires (KeyType index, TransformFunc transformFunc)
+    {
+        { transformFunc(index) } -> std::convertible_to<std::size_t>;
+    };
+
+    template<typename KeyType, typename ValueType, typename ObjectIndexTransformFunc = sparse_map_default_object_index_transform_func> requires sparse_map_key_concept<KeyType, ObjectIndexTransformFunc>
     class sparse_map final
     {
     public:
 
-        using object_index_type = ObjectIndexType;
+        using object_index_type = KeyType;
         using array_index_type = uint32_t;
-        using value_type = T;
+        using value_type = ValueType;
         using object_index_transform_func = ObjectIndexTransformFunc;
-        using iterator = sparse_map_iterator<sparse_map<T, object_index_type, object_index_transform_func>, object_index_type>;
-        using const_iterator = sparse_map_const_iterator<sparse_map<T, object_index_type, object_index_transform_func>, object_index_type>;
+        using iterator = sparse_map_iterator<sparse_map<object_index_type, value_type, object_index_transform_func>, object_index_type>;
+        using const_iterator = sparse_map_const_iterator<sparse_map<object_index_type, value_type, object_index_transform_func>, object_index_type>;
         using sentinel = sparse_map_sentinel;
 
         friend class iterator;
@@ -140,7 +147,7 @@ namespace clxstd
         static constexpr array_index_type InvalidArrayIndex = std::numeric_limits<array_index_type>::max();
 
         template<typename... Args>
-        constexpr T& insert(const object_index_type index, Args&&... args)
+        constexpr ValueType& insert(const object_index_type index, Args&&... args)
         {
             const auto objectIndex = to_object_index(index);
             if (mObjectIndexToArrayIndex.size() <= objectIndex)
@@ -150,7 +157,7 @@ namespace clxstd
             const uint32_t previousArrayIndex = mObjectIndexToArrayIndex[objectIndex];
             if (previousArrayIndex != InvalidArrayIndex)
             {
-                mObjects[previousArrayIndex] = T(std::forward<Args>(args)...);
+                mObjects[previousArrayIndex] = value_type(std::forward<Args>(args)...);
                 return mObjects[previousArrayIndex];
             }
 
@@ -220,7 +227,7 @@ namespace clxstd
             auto findResult = find(index);
             if (findResult.second)
             {
-                T& value = (*findResult.first).second;
+                ValueType& value = (*findResult.first).second;
                 return std::optional<std::reference_wrapper<value_type>>{ std::ref(value) };
             }
             return std::nullopt;
@@ -231,7 +238,7 @@ namespace clxstd
             auto findResult = find(index);
             if (findResult.second)
             {
-                const T& value = (*findResult.first).second;
+                const ValueType& value = (*findResult.first).second;
                 return std::optional<std::reference_wrapper<const value_type>>{ std::cref(value) };
             }
             return std::nullopt;
@@ -276,12 +283,12 @@ namespace clxstd
             return mObjectIndexToArrayIndex;
         }
 
-        [[nodiscard]] constexpr T* data()
+        [[nodiscard]] constexpr value_type* data()
         {
             return mObjects.data();
         }
 
-        [[nodiscard]] constexpr const T* data() const
+        [[nodiscard]] constexpr const value_type* data() const
         {
             return mObjects.data();
         }

@@ -9,7 +9,7 @@ std::vector<int> GetRandomInts(auto& randomEngine)
     std::vector<int> values;
     for (int i = 0; i < 100; ++i)
     {
-        values.push_back(GetRandomNumber(1, 100, randomEngine));
+        values.push_back(get_random_number(1, 100, randomEngine));
     }
     return values;
 }
@@ -19,11 +19,11 @@ std::vector<std::string> GetRandomStrings(auto& randomEngine)
     std::vector<std::string> values;
     for (int i = 0; i < 100; ++i)
     {
-        const int length = GetRandomNumber(5, 10, randomEngine);
+        const int length = get_random_number(5, 10, randomEngine);
         std::string str;
         for (int j = 0; j < length; ++j)
         {
-            const char c = static_cast<char>(GetRandomNumber(97, 122, randomEngine));
+            const char c = static_cast<char>(get_random_number(97, 122, randomEngine));
             str.push_back(c);
         }
         values.push_back(str);
@@ -33,12 +33,12 @@ std::vector<std::string> GetRandomStrings(auto& randomEngine)
 
 TEST_CASE("Benchmarking Random")
 {
-    XorShift32 randomEngine(5);
+    xor_shift_32 randomEngine(5);
 
     //std::vector<int> values = GetRandomInts(randomEngine);
     auto values = GetRandomStrings(randomEngine);
 
-    auto defaultValue = GetRandomValue(values, randomEngine);
+    auto defaultValue = get_random_value(values, randomEngine);
     auto filter = [defaultValue](const auto& value) 
         { 
             auto total = 0;
@@ -51,16 +51,16 @@ TEST_CASE("Benchmarking Random")
 
     BENCHMARK("GetRandomValue filtered 1")
     {
-        return GetRandomValue(values, filter, randomEngine);
+        return get_random_value(values, filter, randomEngine);
     };
 
     BENCHMARK("GetRandomValue filtered 2")
     {
-        return GetRandomValue2(values, filter, randomEngine);
+        return get_random_value2(values, filter, randomEngine);
     };
 
     BENCHMARK("GetRandomValue filtered 3")
     {
-        return GetRandomValue3(values, filter, randomEngine);
+        return get_random_value3(values, filter, randomEngine);
     };
 }
