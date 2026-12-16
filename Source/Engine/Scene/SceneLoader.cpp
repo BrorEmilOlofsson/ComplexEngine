@@ -59,7 +59,7 @@ namespace CLX
 			if (shouldSave)
 			{
 				SaveScene(scene, filePath, blackboard);
-				Console::Print(ConvertFilePathToPrettyName(filePath), ConsoleTextColor::Red, false);
+				Console::Print(FileUtility::ConvertFilePathToPrettyName(filePath), ConsoleTextColor::Red, false);
 				Console::Print(" has been updated due to changes in the source code", ConsoleTextColor::White, true);
 			}
 			return scene;

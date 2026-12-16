@@ -85,7 +85,7 @@ namespace CLX
         settings.vSync = json["VSync"];
         settings.fullScreen = json["Full Screen"];
         settings.windowedFullScreen = json["Windowed Full Screen"];
-        settings.windowTitle = ToWString(std::string(json["Window Title"]));
+        settings.windowTitle = clxstd::to_wstring(std::string(json["Window Title"]));
         return settings;
     }
 

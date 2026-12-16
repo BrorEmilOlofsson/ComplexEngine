@@ -2,11 +2,11 @@
 #include <string>
 #include <algorithm>
 #include <cctype>
-#include <filesystem>
 #include <vector>
 #include <ranges>
 #include <typeinfo>
 #include <string_view>
+#include "Engine/CLXSTL/string_utility.hpp"
 
 #ifdef __GNUG__
 #include <cxxabi.h>
@@ -36,22 +36,8 @@ namespace CLX
 	}
 
 
-	constexpr std::wstring ToWString(const std::string& string)
-	{
-		return std::wstring(string.begin(), string.end());
-	}
 
-	constexpr std::wstring ToWString(const std::string_view string)
-	{
-		return std::wstring(string.begin(), string.end());
-	}
-
-	constexpr std::wstring ToWString(const char* string)
-	{
-        return ToWString(std::string(string));
-	}
-
-	constexpr std::string ConvertTypeIndexNameToPrettyName(const std::string& nameFromTypeIndex)
+	[[nodiscard]] constexpr std::string ConvertTypeIndexNameToPrettyName(const std::string& nameFromTypeIndex)
 	{
 		size_t pos = nameFromTypeIndex.find_last_of("::"); //NOTE(v9.30.10): For struct/classes with namespaces
 
@@ -70,7 +56,7 @@ namespace CLX
 		return nameFromTypeIndex;
 	}
 
-	inline std::string ConvertTypeIndexNameToPrettyName(const std::type_info& type)
+	[[nodiscard]] inline std::string ConvertTypeIndexNameToPrettyName(const std::type_info& type)
 	{
 #ifdef __GNUG__
 		const std::unique_ptr<char, decltype(&std::free)> name(
@@ -83,86 +69,8 @@ namespace CLX
 		return ConvertTypeIndexNameToPrettyName(std::string(type.name()));
 	}
 
-	constexpr std::string ConvertFilePathToPrettyName(const std::string& filePath, const bool withExtension = true)
-	{
-		size_t pos = filePath.find_last_of("/"); //NOTE(v9.34.0): I mostly use '/'
-
-		if (pos != std::string::npos && pos + 1 < filePath.length())
-		{
-			std::string newFilePath = filePath.substr(pos + 1);
-
-			if (withExtension == false)
-			{
-				pos = newFilePath.find_last_of('.');
-
-				if (pos != std::string::npos)
-				{
-					newFilePath = newFilePath.substr(0, pos);
-				}
-			}
-
-			return newFilePath;
-		}
-
-		pos = filePath.find_last_of("\\"); //NOTE(v9.35.0): Microsoft sure loves to use '\'
-
-		if (pos != std::string::npos && pos + 1 < filePath.length())
-		{
-			std::string newFilePath = filePath.substr(pos + 1);
-
-			if (withExtension == false)
-			{
-				pos = newFilePath.find_last_of('.');
-
-				if (pos != std::string::npos)
-				{
-					newFilePath = newFilePath.substr(0, pos);
-				}
-			}
-
-			return newFilePath;
-		}
-
-		return filePath;
-	}
-
-	constexpr std::string ConvertFilePathToPrettyName(const std::filesystem::path& filePath, const bool withExtension = true)
-	{
-		return ConvertFilePathToPrettyName(filePath.string(), withExtension);
-	}
-
-	inline std::filesystem::path CheckAndReturnAsAbsolutePath(const std::filesystem::path& filePath)
-	{
-		bool isAbsolutePath = false;
-
-		for (const char c : filePath.string())
-		{
-			if (c == ':') //NOTE(v9.36.4): Assuming we found the symbol such as C: or D: as the ':' is special symbol
-			{
-				isAbsolutePath = true;
-				break;
-			}
-		}
-
-		if (isAbsolutePath == true)
-		{
-			return filePath;
-		}
-		else
-		{
-			return std::filesystem::absolute(filePath);
-		}
-	}
-
-	constexpr std::string ToLower(const std::string& str)
-	{
-		std::string result = str;
-		std::ranges::transform(result, result.begin(), [](unsigned char c) { return std::tolower(c); });
-		return result;
-	}
-
 	// Case insensitive (doesn't matter upper or lower-case
-	constexpr bool FindSuffix(const std::string& name, const std::string& suffixToSearch)
+	[[nodiscard]] constexpr bool FindSuffix(const std::string& name, const std::string& suffixToSearch)
 	{
 		for (size_t i = name.length(); i > 0; i--)
 		{
@@ -170,7 +78,7 @@ namespace CLX
 			{
 				std::string suffix = name.substr(i - 2, 2);
 
-				if (ToLower(suffix) == ToLower(suffixToSearch))
+				if (clxstd::to_lower(suffix) == clxstd::to_lower(suffixToSearch))
 				{
 					return true;
 				}
@@ -182,47 +90,10 @@ namespace CLX
 		return false;
 	}
 
-	inline std::filesystem::path AppendCounterIfAlreadyExist(const std::filesystem::path& fileName)
+	[[nodiscard]] constexpr std::string RemoveSubStringIfExist(const std::string& originalString, const std::string& stringToRemove)
 	{
-		const std::string fileNameOG = fileName.string();
-		std::string fileNameTest = fileName.string();
-		const size_t dotPosition = fileName.string().find_last_of('.');
-		const std::string extension = fileName.string().substr(dotPosition);
-		int index = 0;
-
-		do
-		{
-			fileNameTest = fileNameOG.substr(0, dotPosition) + "(" + std::to_string(index++) + ")" + extension;
-
-		} while (std::filesystem::exists(fileNameTest));
-
-		return std::filesystem::path(fileNameTest);
-	}
-
-	constexpr void AppendStringsInFront(const std::string& stringToAdd, std::vector<std::string>& originalStrings)
-	{
-		for (size_t i = 0; i < originalStrings.size(); ++i)
-		{
-			originalStrings[i] = stringToAdd + originalStrings[i];
-		}
-	}
-
-	constexpr std::string AppendStringBeforeDot(const std::string& stringToAdd, const std::string& originalString)
-	{
-		const size_t dotPosition = originalString.rfind('.');
-
-		if (dotPosition != std::string::npos)
-		{
-			return std::string(originalString.substr(0, dotPosition) + stringToAdd + originalString.substr(dotPosition, originalString.length()));
-		}
-
-		return originalString;
-	}
-
-	constexpr std::string RemoveSubStringIfExist(const std::string& originalString, const std::string& stringToRemove)
-	{
-		std::string modifiedString = ToLower(originalString);
-		const size_t pos = modifiedString.find(ToLower(stringToRemove));
+		std::string modifiedString = clxstd::to_lower(originalString);
+		const size_t pos = modifiedString.find(clxstd::to_lower(stringToRemove));
 
 		if (pos != std::string::npos)
 		{
@@ -234,7 +105,7 @@ namespace CLX
 		return originalString;
 	}
 
-	constexpr std::string ConvertAndAddSpaceToSubStringWithUpperCase(const std::string& string)
+	[[nodiscard]] constexpr std::string ConvertAndAddSpaceToSubStringWithUpperCase(const std::string& string)
     {
         if (string.empty())
         {

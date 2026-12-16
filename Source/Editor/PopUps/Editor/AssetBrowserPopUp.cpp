@@ -193,7 +193,7 @@ namespace CLX
             ImGui::BeginDisabled(std::strlen(name) == 0);
             if (ImGui::Button("Create"))
             {
-                const std::filesystem::path path = directoryPath / (ToWString(name) + std::wstring(AssetExtensions::EntityComposition));
+                const std::filesystem::path path = directoryPath / (clxstd::to_wstring(name) + std::wstring(AssetExtensions::EntityComposition));
                 EntityComposition comp = CreateEntityComposition(ecsManager, ecsRegistry, entityIDGenerator, clxstd::fixed_string_64::from_c_string(name, 64));
                 assetManager.StoreAsset<EntityComposition>(AssetPath::FromPath(path), std::move(comp));
                 auto assetHandle = assetManager.GetAssetID<EntityComposition>(AssetPath::FromPath(path));

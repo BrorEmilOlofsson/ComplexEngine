@@ -302,7 +302,7 @@ namespace CLX
         mShadowRasterizerState = DX11Factory::CreateRasterizerState(*mDevice.Get(), shadowRasterizerDesc);
 
         mWireBoundingBoxDrawer.Init(*mDevice.Get(), assetManager);
-        mTextRenderer.Init(mDeviceContext.Get(), mDevice.Get(), ToWString(Directory::Assets) + std::wstring(L"Fonts/arial.spritefont"));
+        mTextRenderer.Init(mDeviceContext.Get(), mDevice.Get(), clxstd::to_wstring(Directory::Assets) + std::wstring(L"Fonts/arial.spritefont"));
     }
 
     static AssetPath GetShaderPath(std::string_view name)
