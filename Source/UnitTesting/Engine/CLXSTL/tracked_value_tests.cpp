@@ -107,9 +107,10 @@ TEST_CASE("tracked_value value_observer", "[beehive]")
         REQUIRE(i.valueless_after_move() == false);
         value_observer<CounterStruct> b = i;
         REQUIRE(b.expired() == false);
-        auto j = b.lock();
+        auto j = b.try_get();
         REQUIRE(b.expired() == false);
-        REQUIRE(j.value().get().GetString() == "TestTesting123");
+        REQUIRE(j != nullptr);
+        REQUIRE(j->GetString() == "TestTesting123");
     }
     REQUIRE(counter->constructorCount == 1);
     REQUIRE(counter->copyConstructorCount == 0);
@@ -146,8 +147,10 @@ TEST_CASE("value_observer swap", "[beehive]")
         value_observer<CounterStruct> b1 = i;
         value_observer<CounterStruct> b2 = j;
         b1.swap(b2);
-        REQUIRE(b1.lock().value().get().GetString() == "Hello");
-        REQUIRE(b2.lock().value().get().GetString() == "TestTesting123");
+        REQUIRE(b1.try_get() != nullptr);
+        REQUIRE(b2.try_get() != nullptr);
+        REQUIRE(b1.try_get()->GetString() == "Hello");
+        REQUIRE(b2.try_get()->GetString() == "TestTesting123");
     }
     REQUIRE(counter->constructorCount == 2);
     REQUIRE(counter->copyConstructorCount == 0);
@@ -155,4 +158,31 @@ TEST_CASE("value_observer swap", "[beehive]")
     REQUIRE(counter->moveConstructorCount == 0);
     REQUIRE(counter->moveAssignmentCount == 0);
     REQUIRE(counter->destructorCount == 2);
+}
+
+TEST_CASE("value_observer outlive tracked_value", "[beehive]")
+{
+    SECTION("value_observer outlive tracked_value")
+    {
+        value_observer<int> b1;
+        {
+            tracked_value<int> i = tracked_value<int>::make(42);
+            b1 = i;
+            REQUIRE(b1.expired() == false);
+            REQUIRE(b1.try_get() != nullptr);
+            REQUIRE(*b1.try_get() == 42);
+        }
+        REQUIRE(b1.expired() == true);
+        REQUIRE(b1.try_get() == nullptr);
+    }
+
+    SECTION("value_observer outlive tracked_value through implicit destruction")
+    {
+        std::vector<tracked_value<int>> vec;
+        vec.emplace_back(tracked_value<int>::make(42));
+        value_observer<int> b1 = vec[0];
+        vec.clear(); // Destroy the tracked_value<int> in the vector
+        REQUIRE(b1.try_get() == nullptr);
+        REQUIRE(b1.expired() == true);
+    }
 }

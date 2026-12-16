@@ -19,32 +19,32 @@ namespace clxstd
 
         control_block() = default;
 
-        [[nodiscard]] uint32_t total_count() const
+        [[nodiscard]] uint32_t total_count() const noexcept
         {
             return (uint32_t)m_has_strong_ref + m_weak_count;
         }
 
-        [[nodiscard]] uint32_t weak_count() const
+        [[nodiscard]] uint32_t weak_count() const noexcept
         {
             return m_weak_count;
         }
 
-        [[nodiscard]] constexpr bool has_strong_ref() const
+        [[nodiscard]] constexpr bool has_strong_ref() const noexcept
         {
             return m_has_strong_ref;
         }
 
-        void decrement_weak_count()
+        void decrement_weak_count() noexcept
         {
             --m_weak_count;
         }
 
-        void increment_weak_count()
+        void increment_weak_count() noexcept
         {
             ++m_weak_count;
         }
 
-        void deactivate_strong_ref()
+        void deactivate_strong_ref() noexcept
         {
             m_has_strong_ref = false;
         }
@@ -67,7 +67,7 @@ namespace clxstd
 
     private:
 
-        template<typename T>
+        template<typename U>
         friend class value_observer;
 
         constexpr tracked_value(T* object, control_block* control_block)
@@ -234,25 +234,41 @@ namespace clxstd
             , m_control_block(std::exchange(other.m_control_block, nullptr))
         {}
 
-        [[nodiscard]] constexpr std::optional<std::reference_wrapper<T>> lock()
+        constexpr value_observer& operator=(const value_observer& other)
         {
-            if (m_control_block && m_control_block->has_strong_ref())
-            {
-                return std::optional<std::reference_wrapper<T>>(std::ref(*m_object));
-            }
-            return std::nullopt;
+            auto copy = other;
+            swap(copy);
+            return *this;
         }
 
-        [[nodiscard]] constexpr std::optional<std::reference_wrapper<const T>> lock() const
+        constexpr value_observer& operator=(value_observer&& other) noexcept
         {
-            if (m_control_block && m_control_block->has_strong_ref())
+            if (this != &other)
             {
-                return std::optional<std::reference_wrapper<const T>>(std::ref(*m_object));
+                swap(other);
             }
-            return std::nullopt;
+            return *this;
         }
 
-        [[nodiscard]] constexpr bool expired() const
+        [[nodiscard]] constexpr T* try_get() noexcept
+        {
+            if (expired())
+            {
+                return nullptr;
+            }
+            return m_object;
+        }
+
+        [[nodiscard]] constexpr const T* try_get() const noexcept
+        {
+            if (expired())
+            {
+                return nullptr;
+            }
+            return m_object;
+        }
+
+        [[nodiscard]] constexpr bool expired() const noexcept
         {
             return m_control_block == nullptr || !m_control_block->has_strong_ref();
         }
